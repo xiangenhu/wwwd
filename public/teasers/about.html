@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="跟随一次工作署名之争，用两分钟走过阳明何为的四阶问心。" />
+    <title>阳明何为 · 两分钟导览</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #1a1612;
+        --paper: #f4ecdc;
+        --sheet: #fbf6ea;
+        --rule: #cdbfa6;
+        --red: #a8261b;
+        --night: #292a22;
+        --serif: 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', SimSun, Georgia, serif;
+        --sans: 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--serif);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      h1,
+      h2,
+      p,
+      ol,
+      blockquote,
+      figure {
+        margin: 0;
+      }
+      button,
+      a {
+        -webkit-tap-highlight-color: transparent;
+      }
+      button {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid #da7545;
+        outline-offset: 3px;
+      }
+      .player {
+        min-height: 100vh;
+        min-height: 100svh;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+      }
+      .mast,
+      .console {
+        padding-inline: clamp(1.1rem, 5vw, 5rem);
+      }
+      .mast {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        min-height: 4.5rem;
+        border-bottom: 1px solid var(--rule);
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        font-weight: 700;
+        font-size: 1.05rem;
+        letter-spacing: 0.07em;
+      }
+      .mark {
+        background: var(--red);
+        color: var(--paper);
+        outline: 1px solid var(--sheet);
+        outline-offset: -4px;
+        padding: 0.22rem 0.44rem;
+        transform: rotate(-4deg);
+      }
+      .mast h1 {
+        color: #5e5548;
+        font: 550 0.8rem/1.6 var(--sans);
+        letter-spacing: 0.08em;
+      }
+      .screen {
+        display: grid;
+        position: relative;
+      }
+      .scene,
+      .ending {
+        grid-area: 1/1;
+        padding: clamp(2.1rem, 6vmin, 5rem) clamp(1.25rem, 8vw, 8rem);
+        display: grid;
+        align-content: center;
+        color: var(--ink);
+        background: var(--paper);
+        --accent: var(--red);
+        --secondary: #534b40;
+        --keyline: #c6b89d;
+      }
+      .night,
+      .ending {
+        background: var(--night);
+        color: var(--sheet);
+        --accent: #f1bb83;
+        --secondary: #e2d6bf;
+        --keyline: #77735d;
+      }
+      .vermillion {
+        background: #93271e;
+        color: var(--sheet);
+        --accent: #fbd9ab;
+        --secondary: #f3e1cc;
+        --keyline: #c78872;
+      }
+      .compose {
+        margin-inline: auto;
+        width: min(100%, 69rem);
+        position: relative;
+      }
+      .spread {
+        display: grid;
+        grid-template-columns: minmax(0, 1.28fr) minmax(13rem, 0.72fr);
+        gap: clamp(2rem, 6vw, 6rem);
+        align-items: center;
+      }
+      .chapter {
+        font: 600 clamp(0.78rem, 1.5vw, 0.94rem)/1.5 var(--sans);
+        letter-spacing: 0.14em;
+        color: var(--accent);
+        margin-bottom: clamp(1rem, 3vmin, 2rem);
+        display: flex;
+        gap: 0.85rem;
+        align-items: center;
+      }
+      .chapter::before {
+        content: '';
+        width: 2.2rem;
+        height: 2px;
+        background: currentColor;
+      }
+      h2 {
+        font-size: clamp(2.35rem, 5.7vw, 5.6rem);
+        line-height: 1.25;
+        font-weight: 600;
+        letter-spacing: -0.055em;
+        text-wrap: balance;
+      }
+      h2 .line {
+        display: block;
+      }
+      .body {
+        margin-top: clamp(1rem, 3vmin, 2rem);
+        max-width: 37em;
+        font-size: clamp(1.02rem, 1.65vw, 1.35rem);
+        line-height: 1.9;
+        color: var(--secondary);
+      }
+      .body.narrow {
+        max-width: 27em;
+      }
+      .folio {
+        background: var(--sheet);
+        color: var(--ink);
+        border-top: 5px solid var(--red);
+        padding: clamp(1.2rem, 3vw, 2.8rem);
+        transform: rotate(2deg);
+        box-shadow: 6px 7px 0 #0004;
+      }
+      .folio figcaption,
+      .proof figcaption {
+        font: 600 0.8rem/1.6 var(--sans);
+        letter-spacing: 0.12em;
+      }
+      .folio blockquote {
+        border-top: 1px solid var(--rule);
+        margin-top: 1rem;
+        padding-top: 1.15rem;
+        font-size: clamp(1.2rem, 2.2vw, 1.85rem);
+        line-height: 1.75;
+      }
+      .inkline {
+        color: var(--red);
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.24em;
+      }
+      .pillars,
+      .register,
+      .motives,
+      .domains {
+        list-style: none;
+        padding: 0;
+      }
+      .pillars {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: clamp(0.5rem, 2.5vw, 2.4rem);
+        margin-top: clamp(1.5rem, 5vmin, 3rem);
+      }
+      .pillars li {
+        border-top: 2px solid var(--accent);
+        padding-top: 0.75rem;
+        font-size: clamp(1.15rem, 2.45vw, 2rem);
+      }
+      .register li,
+      .motives li {
+        border-top: 1px solid var(--keyline);
+        padding: 0.8rem 0;
+        color: var(--secondary);
+      }
+      .register li {
+        display: flex;
+        gap: 1rem;
+        align-items: baseline;
+        font-size: clamp(1rem, 1.5vw, 1.27rem);
+      }
+      .register b {
+        color: var(--accent);
+        flex: 0 0 auto;
+      }
+      .motives li {
+        font-size: clamp(1.1rem, 2.25vw, 2rem);
+      }
+      .question {
+        border-block: 1px solid var(--keyline);
+        padding-block: clamp(1.4rem, 4vmin, 3rem);
+      }
+      .action {
+        border-left: 3px solid var(--accent);
+        padding-left: clamp(1rem, 2.6vw, 2.4rem);
+      }
+      .action figcaption {
+        font: 550 0.85rem var(--sans);
+        color: var(--accent);
+      }
+      .action blockquote {
+        font-size: clamp(1.15rem, 2vw, 1.62rem);
+        line-height: 1.8;
+        margin-top: 0.85rem;
+      }
+      .proof {
+        color: var(--secondary);
+        padding-block: 1rem;
+        border-block: 1px solid var(--keyline);
+      }
+      .proof figcaption {
+        color: var(--accent);
+      }
+      .proof strong {
+        display: block;
+        color: var(--sheet);
+        font:
+          500 clamp(3rem, 7vw, 5.8rem)/1.2 Georgia,
+          serif;
+      }
+      .proof p {
+        font-size: 1.05rem;
+        line-height: 1.7;
+      }
+      .domains {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        border-top: 1px solid var(--keyline);
+      }
+      .domains li {
+        padding: 0.4rem 0.2rem;
+        border-bottom: 1px solid var(--keyline);
+        font-size: clamp(1rem, 1.7vw, 1.35rem);
+      }
+      .wordmark {
+        font-size: clamp(3.4rem, 9vw, 8.5rem);
+      }
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem 1.4rem;
+        margin-top: 1.65rem;
+        flex-wrap: wrap;
+      }
+      .actions a,
+      .actions button {
+        color: var(--sheet);
+        font: 600 0.94rem/1.5 var(--sans);
+        padding: 0.7rem 0;
+        text-underline-offset: 0.3em;
+      }
+      .actions a.primary {
+        background: var(--sheet);
+        color: var(--ink);
+        padding-inline: 1rem;
+        text-decoration: none;
+      }
+      .actions button {
+        background: none;
+        color: var(--accent);
+        border: 0;
+      }
+      .console {
+        border-top: 1px solid var(--rule);
+        padding-block: 0.65rem 0.55rem;
+        background: var(--sheet);
+      }
+      progress {
+        display: block;
+        width: 100%;
+        height: 3px;
+        border: 0;
+        appearance: none;
+        background: #ddd1bc;
+        accent-color: var(--red);
+      }
+      progress::-webkit-progress-bar {
+        background: #ddd1bc;
+      }
+      progress::-webkit-progress-value {
+        background: var(--red);
+      }
+      progress::-moz-progress-bar {
+        background: var(--red);
+      }
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+      }
+      .toggle {
+        min-width: 4.2rem;
+        padding: 0.5rem 0.35rem;
+        border: 0;
+        color: var(--ink);
+        background: none;
+        font: 600 0.88rem/1.5 var(--sans);
+        min-height: 44px;
+      }
+      .toggle:disabled {
+        color: #746a5c;
+        cursor: default;
+      }
+      .clock {
+        font: 0.87rem/1.5 var(--sans);
+        color: #52483b;
+        font-variant-numeric: tabular-nums;
+      }
+      .dots {
+        display: flex;
+        justify-content: flex-end;
+        margin-left: auto;
+      }
+      .dots button {
+        display: grid;
+        place-items: center;
+        width: clamp(1.55rem, 3.5vw, 2.75rem);
+        min-height: 44px;
+        border: 0;
+        padding: 0;
+        background: none;
+      }
+      .dots button::before {
+        content: '';
+        width: 0.4rem;
+        height: 0.4rem;
+        border: 1px solid #817561;
+        border-radius: 100%;
+      }
+      .dots button[aria-current='step']::before {
+        background: var(--red);
+        border-color: var(--red);
+        width: 0.68rem;
+        height: 0.68rem;
+      }
+      .is-active .compose {
+        animation: enter 0.65s ease-out both;
+      }
+      .is-active .folio {
+        animation: settle 0.9s ease-out both;
+      }
+      .paused .compose,
+      .paused .folio {
+        animation: none;
+      }
+      @keyframes enter {
+        from {
+          opacity: 0.35;
+          transform: translateY(9px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes settle {
+        from {
+          transform: rotate(0) translateY(5px);
+        }
+        to {
+          transform: rotate(2deg) translateY(0);
+        }
+      }
+      @media (max-width: 700px) {
+        .spread {
+          grid-template-columns: 1fr;
+          gap: 1.25rem;
+        }
+        .mast {
+          min-height: 3.4rem;
+        }
+        .chapter {
+          margin-bottom: 0.85rem;
+        }
+        .folio {
+          transform: none;
+          max-width: 25rem;
+        }
+        .folio blockquote {
+          margin-top: 0.65rem;
+          padding-top: 0.6rem;
+        }
+        .register li,
+        .motives li {
+          padding: 0.5rem 0;
+        }
+        .domains {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .proof {
+          display: grid;
+          grid-template-columns: auto 1fr;
+          column-gap: 1rem;
+          align-items: center;
+        }
+        .proof figcaption {
+          grid-column: 1/-1;
+        }
+        .is-active .folio {
+          animation: none;
+        }
+      }
+      @media (max-width: 480px) {
+        .console {
+          padding-inline: 0.85rem;
+        }
+        .controls {
+          gap: 0.1rem 0.6rem;
+        }
+        .dots {
+          width: 100%;
+          justify-content: space-between;
+        }
+        .dots button {
+          width: 9%;
+          min-height: 32px;
+        }
+        .toggle {
+          min-height: 38px;
+        }
+        .scene,
+        .ending {
+          padding-block: 1.7rem;
+        }
+      }
+      @media (max-width: 380px) and (max-height: 650px) {
+        .mast {
+          min-height: 3rem;
+        }
+        .scene,
+        .ending {
+          padding-block: 0.95rem;
+        }
+        .spread {
+          gap: 0.9rem;
+        }
+        h2 {
+          font-size: 2.05rem;
+        }
+        .chapter {
+          margin-bottom: 0.65rem;
+        }
+        .body {
+          font-size: 1rem;
+          line-height: 1.66;
+          margin-top: 0.7rem;
+        }
+      }
+      @media (max-height: 500px) and (min-width: 700px) {
+        .mast {
+          min-height: 2.6rem;
+        }
+        .scene,
+        .ending {
+          padding-block: 1.2rem;
+        }
+        h2 {
+          font-size: clamp(2.25rem, 4vw, 3.35rem);
+        }
+        .chapter,
+        .body {
+          margin-block: 0.6rem;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="player" id="player">
+      <header class="mast">
+        <div class="brand"><span aria-hidden="true" class="mark">问</span>阳明何为</div>
+        <h1>四阶问心 · 两分钟导览</h1>
+      </header>
+      <div class="screen">
+        <section class="scene night" data-dur="10" data-label="会议之后">
+          <div class="compose spread">
+            <div>
+              <p class="chapter">职场 · 同事暗夺其功</p>
+              <h2><span class="line">这份功劳，</span>该不该争？</h2>
+              <p class="body narrow">会已经散了，那句没说出口的话还在。</p>
+            </div>
+            <figure class="folio">
+              <figcaption>当事人的回忆 · 情境改写</figcaption>
+              <blockquote>
+                分析是我做的。<br />会上，主管却<span class="inkline">表扬了他</span>。
+              </blockquote>
+            </figure>
+          </div>
+        </section>
+        <section class="scene" data-dur="10" data-label="开口的顾虑" hidden>
+          <div class="compose">
+            <p class="chapter">会议之后</p>
+            <h2><span class="line">说出来，显得计较。</span>咽下去，又不甘心。</h2>
+            <p class="body">
+              我想让同事说清分工，也怕别人觉得我在讨表扬。这两份心思，可以同时是真的。
+            </p>
+          </div>
+        </section>
+        <section class="scene" data-dur="10" data-label="四阶问心" hidden>
+          <div class="compose">
+            <p class="chapter">阳明心学 · 四句教</p>
+            <h2>把同一件事，分四次看。</h2>
+            <p class="body">
+              阳明何为将王阳明的“四句教”化作四阶问心。AI 帮你整理线索，每一步都回到你的处境。
+            </p>
+            <ol class="pillars">
+              <li>心之体</li>
+              <li>意之动</li>
+              <li>良知</li>
+              <li>知行</li>
+            </ol>
+          </div>
+        </section>
+        <section class="scene night" data-dur="11" data-label="心之体 · 事实" hidden>
+          <div class="compose spread">
+            <div>
+              <p class="chapter">第一阶 · 心之体</p>
+              <h2>会上，<br />究竟发生了什么？</h2>
+              <p class="body">先把亲历的经过写下来。关于他为什么这样做，还有哪些是我的猜测？</p>
+            </div>
+            <ol class="register">
+              <li><b>会前</b>我完成了这份分析。</li>
+              <li><b>会上</b>同事汇报，主管称赞了他。</li>
+              <li><b>当时</b>我没有开口。</li>
+            </ol>
+          </div>
+        </section>
+        <section class="scene" data-dur="11" data-label="意之动 · 动机" hidden>
+          <div class="compose spread">
+            <div>
+              <p class="chapter">第二阶 · 意之动</p>
+              <h2>是什么让我<br />放不下？</h2>
+              <p class="body">试着把这些念头分别说出来。哪一句最难对自己承认？</p>
+            </div>
+            <ol class="motives">
+              <li>我在意分工公平。</li>
+              <li>我也盼着被看见。</li>
+              <li>我怕开口伤了情分。</li>
+            </ol>
+          </div>
+        </section>
+        <section class="scene vermillion" data-dur="12" data-label="良知 · 自问" hidden>
+          <div class="compose">
+            <p class="chapter">第三阶 · 良知</p>
+            <h2 class="question">即使没人表扬我，<br />我仍希望澄清什么？</h2>
+            <p class="body">此刻先听听自己的回答。它会怎样改变你准备说的第一句话？</p>
+          </div>
+        </section>
+        <section class="scene" data-dur="12" data-label="知行 · 下一步" hidden>
+          <div class="compose spread">
+            <div>
+              <p class="chapter">第四阶 · 知行</p>
+              <h2>这周，<br />我可以做哪件事？</h2>
+              <p class="body">系统列出几种七日内可做的事。你决定哪一件值得试，也可以另想一种。</p>
+            </div>
+            <figure class="action">
+              <figcaption>一次私下谈话可以这样开始</figcaption>
+              <blockquote>
+                “昨天那份分析，我们回顾一下各自做了哪些部分？下次汇报时，怎么介绍会更清楚？”
+              </blockquote>
+            </figure>
+          </div>
+        </section>
+        <section class="scene night" data-dur="11" data-label="引文从何而来" hidden>
+          <div class="compose spread">
+            <div>
+              <p class="chapter">经典检索</p>
+              <h2>这一句，<br />从哪里来？</h2>
+              <p class="body">
+                第三阶先获得按语义检索的段落。提示要求模型在有贴切原文时标注出处，找不到就用白话解释。
+              </p>
+            </div>
+            <figure class="proof">
+              <figcaption>随项目附带的开发语料</figcaption>
+              <strong>24</strong>
+              <p>段示例文字，仍待校勘。</p>
+            </figure>
+          </div>
+        </section>
+        <section class="scene" data-dur="11" data-label="八个起始情境" hidden>
+          <div class="compose spread">
+            <div>
+              <p class="chapter">从自己的生活出发</p>
+              <h2>还有哪些事，<br />值得这样想一遍？</h2>
+              <p class="body">
+                可以从八个起始情境里选一件，也可以写下自己的事。初学模式用白话解释心学术语。
+              </p>
+            </div>
+            <ol class="domains">
+              <li>家庭</li>
+              <li>伦理</li>
+              <li>职场</li>
+              <li>关系</li>
+              <li>公民</li>
+              <li>教育</li>
+              <li>己身</li>
+              <li>言默</li>
+            </ol>
+          </div>
+        </section>
+        <section class="scene" data-dur="12" data-label="一起讨论" hidden>
+          <div class="compose">
+            <p class="chapter">把案例带进课堂</p>
+            <h2>你们从哪一步<br />开始意见不同？</h2>
+            <p class="body">
+              两个人读同一场会议，各自写一句谈话的开场白。交换后再问对方，你最想守住的是什么？
+            </p>
+          </div>
+        </section>
+        <section class="scene night" data-dur="10" data-label="阳明何为" hidden>
+          <div class="compose">
+            <p class="chapter">知行合一</p>
+            <h2 class="wordmark">阳明何为</h2>
+            <p class="body">回到那场会议。下一次见到同事，你想怎样开口？</p>
+          </div>
+        </section>
+        <section class="ending" id="ending" aria-label="导览结束" hidden>
+          <div class="compose">
+            <p class="chapter">导览结束</p>
+            <h2>写下你的一件事。</h2>
+            <p class="body">带着自己的处境，走一遍四阶问心。</p>
+            <div class="actions">
+              <a class="primary" href="/">进入问心 →</a><a href="/factsheet.html">阅读产品事实页</a
+              ><button id="replay" type="button">重新播放</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="console" aria-label="播放控制" hidden>
+        <progress id="progress" aria-label="播放进度" max="1" value="0"></progress>
+        <div class="controls">
+          <button class="toggle" id="toggle" type="button">暂停</button>
+          <span class="clock" id="clock" role="timer" aria-label="播放时间"></span>
+          <nav class="dots" id="dots" aria-label="选择场景"></nav>
+        </div>
+      </footer>
+      <noscript
+        ><p style="padding: 1rem">
+          开启 JavaScript 即可播放导览，也可<a href="/factsheet.html">阅读产品事实页</a>。
+        </p></noscript
+      >
+    </main>
+    <script>
+      (() => {
+        const player = document.getElementById('player');
+        const scenes = Array.from(player.querySelectorAll('.scene'));
+        const ending = document.getElementById('ending');
+        const toggle = document.getElementById('toggle');
+        const replay = document.getElementById('replay');
+        const progress = document.getElementById('progress');
+        const clock = document.getElementById('clock');
+        const dots = document.getElementById('dots');
+        let total = 0;
+        const starts = scenes.map((scene) => {
+          const start = total;
+          total += Number(scene.dataset.dur);
+          return start;
+        });
+        const format = (time) =>
+          Math.floor(time / 60) + ':' + String(Math.floor(time % 60)).padStart(2, '0');
+        const endTime = format(total);
+        let elapsed = 0;
+        let active = -1;
+        let playing = true;
+        let frame = null;
+        let previous = null;
+        let lastSecond = -1;
+        const buttons = scenes.map((scene, index) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.title = '第' + (index + 1) + '幕 · ' + scene.dataset.label;
+          button.setAttribute('aria-label', button.title);
+          button.addEventListener('click', () => seek(index));
+          dots.append(button);
+          return button;
+        });
+        progress.max = total;
+        player.querySelector('.console').hidden = false;
+
+        function render() {
+          const finished = elapsed >= total;
+          const index = finished
+            ? scenes.length
+            : starts.findLastIndex((start) => elapsed >= start);
+          if (index !== active) {
+            if (active >= 0 && active < scenes.length) {
+              scenes[active].classList.remove('is-active');
+              scenes[active].hidden = true;
+              buttons[active].removeAttribute('aria-current');
+            }
+            ending.hidden = !finished;
+            if (!finished) {
+              scenes[index].hidden = false;
+              scenes[index].classList.add('is-active');
+              buttons[index].setAttribute('aria-current', 'step');
+            } else if (document.activeElement === toggle) {
+              replay.focus({ preventScroll: true });
+            }
+            active = index;
+          }
+          progress.value = elapsed;
+          const second = Math.floor(elapsed);
+          if (second !== lastSecond) {
+            clock.textContent = format(second) + ' / ' + endTime;
+            lastSecond = second;
+          }
+          player.classList.toggle('paused', !playing);
+          toggle.disabled = finished;
+          const label = playing ? '暂停' : '播放';
+          if (toggle.textContent !== label) toggle.textContent = label;
+        }
+        function advance(now) {
+          if (previous !== null)
+            elapsed = Math.min(total, elapsed + Math.max(0, now - previous) / 1000);
+          previous = now;
+          if (elapsed >= total) playing = false;
+        }
+        function tick(now) {
+          frame = null;
+          advance(now);
+          render();
+          if (playing) frame = requestAnimationFrame(tick);
+        }
+        function schedule() {
+          if (frame !== null) cancelAnimationFrame(frame);
+          frame = null;
+          previous = null;
+          if (playing && !document.hidden) {
+            previous = performance.now();
+            frame = requestAnimationFrame(tick);
+          }
+          render();
+        }
+        function seek(index) {
+          if (index < 0 || index >= scenes.length) return;
+          if (elapsed >= total) playing = true;
+          elapsed = starts[index];
+          schedule();
+        }
+        function playPause() {
+          if (elapsed >= total) {
+            seek(0);
+          } else {
+            const wasPlaying = playing;
+            if (wasPlaying && previous !== null) advance(performance.now());
+            playing = !wasPlaying;
+            schedule();
+          }
+        }
+        toggle.addEventListener('click', playPause);
+        replay.addEventListener('click', () => {
+          seek(0);
+          toggle.focus({ preventScroll: true });
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden && playing && previous !== null) advance(performance.now());
+          schedule();
+        });
+        document.addEventListener('keydown', (event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+            event.preventDefault();
+            seek(active + (event.key === 'ArrowRight' ? 1 : -1));
+          } else if (event.code === 'Space' && !event.target.closest('a, #toggle, #replay')) {
+            event.preventDefault();
+            if (!event.repeat) playPause();
+          }
+        });
+        schedule();
+      })();
+    </script>
+  </body>
+</html>

@@ -144,8 +144,13 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        // No 'unsafe-inline' for scripts — all JS is external.
-        scriptSrc: ["'self'"],
+        // The standalone teaser has one inline player. Pin its exact bytes on that page only.
+        scriptSrc: [
+          (req) =>
+            req.path === '/teasers/about.html'
+              ? "'sha256-4rJzVPw5lcj8OajhncqxrL2pNzjL6X4znQwxCbzYqXk='"
+              : "'self'",
+        ],
         // Inline style attributes (e.g. <div style="width:78%"> for the
         // cultivation bars) remain, so 'unsafe-inline' is still needed
         // here. Tightening would require an attribute-to-class sweep.
@@ -696,7 +701,7 @@ app.use((err, req, res, next) => {
 // ────────────────────────────────────────────────
 const server = http.createServer(app);
 server.listen(PORT, () => {
-  console.log(`门户已立 · http://localhost:${PORT}`);
+  console.log(`门户已立 · http://localhost:${server.address().port}`);
 });
 
 for (const sig of ['SIGINT', 'SIGTERM']) {

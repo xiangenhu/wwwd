@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="以一个职场困境走过阳明何为的四阶问心，了解王阳明心学如何进入 AI 辅助的日常判断与行动。"
+    />
+    <title>阳明何为 · 产品事实页</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f4ecdc;
+        --sheet: #fbf6ea;
+        --ink: #1a1612;
+        --soft: #51493e;
+        --rule: #cdbfa6;
+        --red: #a8261b;
+        --dark: #292a22;
+        --serif: 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', SimSun, Georgia, serif;
+        --sans: 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--serif);
+        line-height: 1.75;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      figure,
+      dl,
+      dd,
+      ol {
+        margin: 0;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 0.25em;
+      }
+      a:hover {
+        color: var(--red);
+      }
+      a:focus-visible {
+        outline: 3px solid var(--red);
+        outline-offset: 4px;
+      }
+      .wrap {
+        width: min(1140px, 88%);
+        margin-inline: auto;
+      }
+      .skip {
+        position: absolute;
+        top: -5em;
+        z-index: 2;
+        background: var(--sheet);
+        padding: 0.6em;
+      }
+      .skip:focus {
+        top: 8px;
+      }
+      .mast {
+        border-bottom: 1px solid var(--rule);
+      }
+      .mast .wrap,
+      .brand,
+      .links {
+        display: flex;
+        align-items: center;
+      }
+      .mast .wrap {
+        min-height: 74px;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .brand {
+        gap: 0.7rem;
+        font-size: 1.12rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .seal {
+        background: var(--red);
+        color: var(--sheet);
+        display: inline-grid;
+        width: 2.05rem;
+        height: 2.05rem;
+        place-items: center;
+        outline: 1px solid var(--sheet);
+        outline-offset: -4px;
+        transform: rotate(-3deg);
+      }
+      .links {
+        gap: clamp(0.8rem, 3vw, 2.2rem);
+        font: 500 0.88rem/1.3 var(--sans);
+      }
+      .links a {
+        padding-block: 0.8rem;
+        text-decoration: none;
+      }
+      .links a:last-child {
+        color: var(--red);
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        align-items: center;
+        gap: clamp(2rem, 7vw, 7rem);
+        padding-block: clamp(3rem, 7vw, 6.2rem);
+      }
+      .kicker,
+      .english {
+        display: block;
+        color: var(--red);
+        font: 650 0.76rem/1.65 var(--sans);
+        letter-spacing: 0.1em;
+      }
+      h1 {
+        font-size: clamp(3.05rem, 6.2vw, 6rem);
+        line-height: 1.15;
+        letter-spacing: -0.05em;
+        margin-block: 0.65rem 1.3rem;
+      }
+      .hero-copy {
+        max-width: 35em;
+        color: var(--soft);
+        font-size: clamp(1rem, 1.55vw, 1.18rem);
+      }
+      .case {
+        position: relative;
+        background: var(--dark);
+        color: var(--sheet);
+        padding: clamp(1.45rem, 3.4vw, 3.2rem);
+        border-top: 5px solid var(--red);
+        box-shadow: 7px 7px 0 #e3d7bf;
+      }
+      .case figcaption {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.55rem;
+        color: #e2cda3;
+        font: 500 0.84rem/1.6 var(--sans);
+      }
+      .case figcaption span {
+        font-size: 0.73rem;
+        letter-spacing: 0.14em;
+      }
+      .case blockquote {
+        margin: 1.3rem 0 0;
+        border-top: 1px solid #6c6958;
+        padding-top: 1.15rem;
+        font-size: clamp(1.12rem, 2vw, 1.48rem);
+        line-height: 1.8;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border-block: 1px solid var(--ink);
+        padding-block: 1.3rem;
+      }
+      .stats div {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        padding-inline: clamp(1rem, 2.4vw, 2.8rem);
+        border-left: 1px solid var(--rule);
+      }
+      .stats div:first-child {
+        border-left: none;
+        padding-left: 0;
+      }
+      .stats dt {
+        order: 1;
+        font: 500 0.9rem/1.55 var(--sans);
+      }
+      .stats dd {
+        font:
+          500 clamp(2.8rem, 4.3vw, 4rem)/1 Georgia,
+          serif;
+        color: var(--red);
+        font-variant-numeric: lining-nums;
+      }
+      .chapter {
+        display: grid;
+        grid-template-columns: minmax(9rem, 1fr) 3fr;
+        gap: clamp(1.5rem, 5vw, 5rem);
+        padding-block: clamp(2.6rem, 5vw, 4.5rem);
+        border-bottom: 1px solid var(--rule);
+      }
+      .english {
+        font-family: Georgia, serif;
+        font-style: italic;
+        font-weight: 400;
+        font-size: 1.05rem;
+        letter-spacing: 0;
+      }
+      h2 {
+        margin-top: 0.35rem;
+        font-size: clamp(1.65rem, 2.8vw, 2.5rem);
+        line-height: 1.4;
+      }
+      h3 {
+        font-size: clamp(1.08rem, 1.5vw, 1.24rem);
+        line-height: 1.45;
+      }
+      .body-copy p,
+      .details dd,
+      .uses p,
+      .steps p {
+        color: var(--soft);
+      }
+      .body-copy p + p {
+        margin-top: 0.7rem;
+      }
+      .case-flow {
+        margin-top: 1.8rem;
+        padding: clamp(1.1rem, 2.5vw, 1.85rem);
+        background: var(--sheet);
+        border-inline-start: 3px solid var(--red);
+      }
+      .steps {
+        list-style: none;
+        padding: 0;
+        margin-top: 0.9rem;
+      }
+      .steps li {
+        display: grid;
+        grid-template-columns: 2em minmax(4.5em, 6em) 1fr;
+        gap: 0.6rem;
+        align-items: baseline;
+        border-top: 1px solid var(--rule);
+        padding: 0.85rem 0;
+      }
+      .steps li:last-child {
+        padding-bottom: 0;
+      }
+      .ordinal {
+        color: var(--red);
+        font:
+          italic 1.04rem Georgia,
+          serif;
+      }
+      .stage-name {
+        font-weight: bold;
+      }
+      .details > div {
+        display: grid;
+        grid-template-columns: minmax(5rem, 7.8rem) 1fr;
+        gap: 1.25rem;
+        padding-block: 0.9rem;
+        border-top: 1px solid var(--rule);
+      }
+      .details > div:first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+      .details > div:last-child {
+        padding-bottom: 0;
+      }
+      .details dt {
+        font-weight: bold;
+      }
+      .uses {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.3rem;
+      }
+      .uses article {
+        border-top: 2px solid var(--red);
+        padding-top: 0.85rem;
+      }
+      .uses p {
+        margin-top: 0.5rem;
+      }
+      footer {
+        padding-block: 1.4rem 2rem;
+        font: 0.84rem/1.8 var(--sans);
+        color: var(--soft);
+      }
+      footer .wrap {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+      }
+      @media (max-width: 760px) {
+        .wrap {
+          width: min(92%, 42rem);
+        }
+        .hero {
+          grid-template-columns: 1fr;
+          gap: 1.6rem;
+        }
+        h1 br {
+          display: none;
+        }
+        .chapter {
+          grid-template-columns: 1fr;
+          gap: 1rem;
+        }
+        .english {
+          display: inline;
+        }
+        h2 {
+          margin-block: 0;
+        }
+        .stats div {
+          flex-direction: column;
+          gap: 0.35rem;
+          align-items: flex-start;
+        }
+        .stats dt {
+          font-size: 0.78rem;
+        }
+      }
+      @media (max-width: 520px) {
+        .brand {
+          gap: 0.45rem;
+          font-size: 1rem;
+        }
+        .links {
+          font-size: 0.78rem;
+        }
+        .mast .wrap {
+          min-height: 60px;
+        }
+        .steps li {
+          grid-template-columns: 1.8em 1fr;
+          gap: 0.2rem;
+        }
+        .steps p {
+          grid-column: 2;
+        }
+        .uses {
+          grid-template-columns: 1fr;
+        }
+        .details > div {
+          grid-template-columns: 1fr;
+          gap: 0.25rem;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+        }
+        .wrap {
+          width: 100%;
+        }
+        .links,
+        .skip {
+          display: none;
+        }
+        .hero,
+        .chapter {
+          padding-block: 1.2rem;
+        }
+        .case {
+          box-shadow: none;
+          color: var(--ink);
+          background: var(--sheet);
+        }
+        .case figcaption {
+          color: var(--red);
+        }
+        .case-flow,
+        .details > div,
+        .uses article {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a href="#main" class="skip">跳至正文</a>
+    <header class="mast">
+      <div class="wrap">
+        <a class="brand" href="/"><span class="seal" aria-hidden="true">问</span>阳明何为</a>
+        <nav class="links" aria-label="产品导览">
+          <a href="/teasers/about.html">观看两分钟导览</a>
+          <a href="/">进入问心 <span aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <header class="hero">
+        <div>
+          <p class="kicker">阳明何为 · <span lang="en">WWWD</span> 产品事实页</p>
+          <h1>这份功劳，<br />该不该争？</h1>
+          <p class="hero-copy">
+            阳明何为把王阳明心学的“四句教”化为四阶问心。带入一件让你拿不定主意的事，和 AI
+            一起看清经过与动机，再由你决定如何行动。
+          </p>
+        </div>
+        <figure class="case">
+          <figcaption><span lang="en">CASE</span> 职场 · 改编自内置情境「同事暗夺其功」</figcaption>
+          <blockquote>
+            昨天开会，同事把我做的分析当成自己的成果汇报，主管当场称赞了他。我一句话也没说。现在再提，是为了澄清分工，还是为了争回面子？
+          </blockquote>
+        </figure>
+      </header>
+      <dl class="stats" aria-label="产品概况">
+        <div>
+          <dt>个问心阶段</dt>
+          <dd>4</dd>
+        </div>
+        <div>
+          <dt>个内置起始情境</dt>
+          <dd>8</dd>
+        </div>
+        <div>
+          <dt>天内可尝试的行动</dt>
+          <dd>7</dd>
+        </div>
+      </dl>
+      <section class="chapter" aria-labelledby="theory">
+        <header>
+          <span class="english" lang="en">Theory</span>
+          <h2 id="theory">理论依据</h2>
+        </header>
+        <div>
+          <div class="body-copy">
+            <p>
+              <strong>阳明心学。</strong
+              >“四句教”为同一件事提供四个观察角度。门户把“省察”落实为辨认自己当下的念头，把“知行合一”落实为七日之内能做的一件小事。
+            </p>
+            <p>
+              <strong>人的能动性增强（HAA）。</strong>AI
+              可以整理经过、提出问题、列出可行的行动。当事人解释自己的动机，选择愿意承担后果的做法。
+            </p>
+          </div>
+          <div class="case-flow">
+            <h3>同一场会议，怎样走过四阶？</h3>
+            <ol class="steps">
+              <li>
+                <span class="ordinal" aria-hidden="true">01</span
+                ><span class="stage-name">心之体</span>
+                <p>还原现场。谁完成了分析？谁在会上说了什么？哪些话是我亲耳听到的？</p>
+              </li>
+              <li>
+                <span class="ordinal" aria-hidden="true">02</span
+                ><span class="stage-name">意之动</span>
+                <p>
+                  说出心里的几股力量。我在意分工公平，也希望自己的努力被看见，还怕开口显得计较。
+                </p>
+              </li>
+              <li>
+                <span class="ordinal" aria-hidden="true">03</span
+                ><span class="stage-name">良知</span>
+                <p>问自己一个能辨明心意的问题。如果无人因此表扬我，我还希望同事澄清哪件事？</p>
+              </li>
+              <li>
+                <span class="ordinal" aria-hidden="true">04</span
+                ><span class="stage-name">知行</span>
+                <p>
+                  从可行的做法中选一件。例如，本周找同事私下核对分工，听听他的理解，再商量下次如何署名。
+                </p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+      <section class="chapter" aria-labelledby="technology">
+        <header>
+          <span class="english" lang="en">Technology</span>
+          <h2 id="technology">技术实现</h2>
+        </header>
+        <dl class="details">
+          <div>
+            <dt>情境输入</dt>
+            <dd>
+              在 React
+              门户选用起始情境，也可写下自己的事。初学模式用白话解释心学术语，界面可切换简体与繁体。
+            </dd>
+          </div>
+          <div>
+            <dt>经典检索</dt>
+            <dd>
+              服务端按语义相似度检索语料，第三阶提示要求模型只在有贴切段落时引文并注明出处。仓库附有
+              24 段开发示例，标明仍待校勘。
+            </dd>
+          </div>
+          <div>
+            <dt>分阶生成</dt>
+            <dd>
+              Express
+              将同一情境交给四组各有任务的提示，通过服务器发送事件（SSE）把模型生成的文字逐段送回浏览器。实时问心依赖可用的模型服务和语料。
+            </dd>
+          </div>
+          <div>
+            <dt>过程记录</dt>
+            <dd>
+              xAPI
+              事件记录各阶段耗时、输出字数和检索段落编号。系统可将这些记录转发到已配置的学习记录库（LRS）。
+            </dd>
+          </div>
+        </dl>
+      </section>
+      <section class="chapter" aria-labelledby="applications">
+        <header>
+          <span class="english" lang="en">Applications</span>
+          <h2 id="applications">应用情境</h2>
+        </header>
+        <div class="uses">
+          <article>
+            <h3>个人省察</h3>
+            <p>
+              父母坚持独居，我想接他们同住。写下双方说过的话，试着辨认照顾之心和自己害怕后悔的心情。
+            </p>
+          </article>
+          <article>
+            <h3>课堂讨论</h3>
+            <p>
+              把“同侪疑似学术不端”作为共读案例。先请学生分别写出已知事实和待核实之处，再比较各自会向当事人提什么问题。
+            </p>
+          </article>
+          <article>
+            <h3>团队研习</h3>
+            <p>
+              以工作署名争议开展讨论。每人拟出一次私下谈话的开场白，比较不同说法会让对方有怎样的回应空间。
+            </p>
+          </article>
+        </div>
+      </section>
+      <section class="chapter" aria-labelledby="impacts">
+        <header>
+          <span class="english" lang="en">Impacts</span>
+          <h2 id="impacts">对学习的意义</h2>
+        </header>
+        <dl class="details">
+          <div>
+            <dt>对学习者</dt>
+            <dd>
+              同一页并列呈现事实、动机、判断与行动。读者可以回看自己在哪一步作了假设，并把所选行动说得足够具体。
+            </dd>
+          </div>
+          <div>
+            <dt>对带领者</dt>
+            <dd>
+              一组人面对同一个起始情境，可以追问“你们从哪一步开始分歧”，也可以让每个人说明自己选择某种做法的理由。
+            </dd>
+          </div>
+          <div>
+            <dt>对研究者</dt>
+            <dd>
+              阶段事件可用来描述系统生成问心内容的过程。若要评估人的判断或后续行动，还需另行收集学习者的理由、行动记录或观察资料。
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <p>阳明何为 · 四阶问心</p>
+        <p>
+          案例为教学示例。技术说明据<a href="https://github.com/xiangenhu/wwwd">项目源码</a>整理。
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

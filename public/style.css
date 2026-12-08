@@ -351,6 +351,19 @@ nav.topbar .nav-mid a:hover {
   align-items: center;
 }
 
+.intro-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  padding: 0.5rem 1rem;
+}
+.intro-links a {
+  padding-block: 0.35rem;
+  color: var(--vermillion-d);
+  text-underline-offset: 0.25em;
+}
+
 .btn-primary,
 .btn-ghost {
   font-family: 'Noto Serif SC', serif;

@@ -16,7 +16,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --test 'test/**/*.test.js'",
+    "test": "node --test",
     "build": "node scripts/frontend.js"
   },
   "engines": {

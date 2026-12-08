@@ -1,8 +1,14 @@
 # WWWD repository guidance
 
-WWWD is a React portal served by Express. Browser code lives in `frontend/`, the API entry point is `server.js`, and backend modules live in `src/`.
+WWWD is a React portal served by Express. The portal source lives in `frontend/`, the API entry point is `server.js`, and backend modules live in `src/`.
 
 Use `npm run dev` for local development and `npm run build` to bundle the frontend. Run `npm run lint`, `npm run format:check`, and `npm test` as applicable. The frontend bundle lives in the generated `public/assets/` directory.
+
+## Public pages and local checks
+
+Express serves `public/` at `/`, including nested HTML pages. `public/index.html` loads `/assets/app.js`, which esbuild generates from `frontend/main.jsx`. Standalone HTML belongs directly under `public/` and can be checked without rebuilding the React portal. Exercise interactive pages through Express so the check includes the response's Content Security Policy.
+
+For static-page checks, `CORPUS_DEFER_LOAD=1 npm start` postpones corpus loading until a deliberation request. The server still requires `ACTOR_SALT`, initializes the selected LLM provider and sends a startup health probe. The showcase test starts Express with a local test salt, a loopback provider endpoint and a dummy key. It checks the exact script hash in the teaser's response policy. When you edit the inline player, update the matching SHA-256 digest in `server.js`. To verify the React portal, build its bundle first.
 
 ## Codex team agents
 

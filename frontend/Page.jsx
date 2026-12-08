@@ -1055,11 +1055,17 @@ function Footer() {
 }
 
 export default function Page() {
+  const { t } = usePreferences();
+
   return (
     <>
       <AuthBar />
       <Navigation />
       <Hero />
+      <nav className="intro-links" aria-label={t('了解阳明何为')}>
+        <a href="/factsheet.html">{t('产品事实页')}</a>
+        <a href="/teasers/about.html">{t('两分钟导览')}</a>
+      </nav>
       <Pillars />
       <Deliberation />
       <CaseLibrary />
