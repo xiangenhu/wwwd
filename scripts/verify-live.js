@@ -18,6 +18,12 @@ for (const path of ['/', '/factsheet.html', '/teasers/about.html']) {
   }
   evidence.checks.push({ path, status: response.status, framing });
 }
+const probe = await fetch(origin + '/health-check', {
+  signal: globalThis.AbortSignal.timeout(15000),
+});
+assert.equal(probe.status, 200, 'the health route must reach the deployed container');
+assert.equal((await probe.json()).status, 'ok');
+evidence.checks.push({ path: '/health-check', status: probe.status });
 const profile = await fetch(origin + '/api/profile', {
   signal: globalThis.AbortSignal.timeout(15000),
 });

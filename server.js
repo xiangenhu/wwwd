@@ -187,7 +187,7 @@ app.use((req, res, next) => {
 app.use(cors);
 app.use(express.json({ limit: '32kb' }));
 const studioSession = installStudioLogin(app);
-app.get('/healthz', (_req, res) => res.json({ status: 'ok' }));
+app.get('/health-check', (_req, res) => res.json({ status: 'ok' }));
 app.use(express.static(path.join(__dirname, 'public')));
 // Public HTML/assets never depend on an authenticated actor. API guards still
 // enforce their own policy, including when REQUIRE_AUTH is enabled.
