@@ -1,820 +1,2839 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="跟随一次工作署名之争，用两分钟走过阳明何为的四阶问心。" />
-    <title>阳明何为 · 两分钟导览</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Should I claim the credit? Begin with the question."
+    />
+    <title
+      data-i18n="abe4250afe4bc6646ecd26c99fb0ed4c10cc7774e117e9f87c51e699e6541112"
+    >
+      What Would Wang Yangming Do? · Introduction
+    </title>
     <style>
       :root {
-        color-scheme: light;
-        --ink: #1a1612;
-        --paper: #f4ecdc;
-        --sheet: #fbf6ea;
-        --rule: #cdbfa6;
-        --red: #a8261b;
-        --night: #292a22;
-        --serif: 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', SimSun, Georgia, serif;
-        --sans: 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', system-ui, sans-serif;
+        --bg: #f4f0e6;
+        --ink: #242d28;
+        --accent: #977347;
+        --line: color-mix(in srgb, var(--ink) 23%, transparent);
       }
       * {
         box-sizing: border-box;
       }
+      html {
+        scroll-behavior: smooth;
+        color-scheme: light dark;
+      }
       body {
         margin: 0;
-        background: var(--paper);
+        background: var(--bg);
         color: var(--ink);
-        font-family: var(--serif);
+        font:
+          17px/1.65 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 0.25em;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 0.6rem 0.85rem;
+        cursor: pointer;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 5px;
+      }
+      button:hover,
+      a:hover {
+        color: var(--accent);
       }
       [hidden] {
         display: none !important;
       }
-      h1,
-      h2,
-      p,
-      ol,
-      blockquote,
-      figure {
-        margin: 0;
+      .skip {
+        position: absolute;
+        top: -90px;
+        left: 1rem;
+        z-index: 50;
       }
-      button,
-      a {
-        -webkit-tap-highlight-color: transparent;
+      .skip:focus {
+        top: 1rem;
+        background: var(--bg);
+        padding: 0.5rem;
       }
-      button {
-        cursor: pointer;
-      }
-      :focus-visible {
-        outline: 3px solid #da7545;
-        outline-offset: 3px;
-      }
-      .player {
-        min-height: 100vh;
-        min-height: 100svh;
-        display: grid;
-        grid-template-rows: auto 1fr auto;
-      }
-      .mast,
-      .console {
-        padding-inline: clamp(1.1rem, 5vw, 5rem);
-      }
-      .mast {
+      .masthead {
         display: flex;
+        gap: 1rem;
         justify-content: space-between;
         align-items: center;
-        gap: 1rem;
-        min-height: 4.5rem;
-        border-bottom: 1px solid var(--rule);
+        flex-wrap: wrap;
+        padding: 1.1rem clamp(1rem, 5vw, 5rem);
+        border-bottom: 1px solid var(--line);
       }
       .brand {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.8rem;
-        font-weight: 700;
-        font-size: 1.05rem;
-        letter-spacing: 0.07em;
-      }
-      .mark {
-        background: var(--red);
-        color: var(--paper);
-        outline: 1px solid var(--sheet);
-        outline-offset: -4px;
-        padding: 0.22rem 0.44rem;
-        transform: rotate(-4deg);
-      }
-      .mast h1 {
-        color: #5e5548;
-        font: 550 0.8rem/1.6 var(--sans);
+        font-size: 0.82rem;
         letter-spacing: 0.08em;
-      }
-      .screen {
-        display: grid;
-        position: relative;
-      }
-      .scene,
-      .ending {
-        grid-area: 1/1;
-        padding: clamp(2.1rem, 6vmin, 5rem) clamp(1.25rem, 8vw, 8rem);
-        display: grid;
-        align-content: center;
-        color: var(--ink);
-        background: var(--paper);
-        --accent: var(--red);
-        --secondary: #534b40;
-        --keyline: #c6b89d;
-      }
-      .night,
-      .ending {
-        background: var(--night);
-        color: var(--sheet);
-        --accent: #f1bb83;
-        --secondary: #e2d6bf;
-        --keyline: #77735d;
-      }
-      .vermillion {
-        background: #93271e;
-        color: var(--sheet);
-        --accent: #fbd9ab;
-        --secondary: #f3e1cc;
-        --keyline: #c78872;
-      }
-      .compose {
-        margin-inline: auto;
-        width: min(100%, 69rem);
-        position: relative;
-      }
-      .spread {
-        display: grid;
-        grid-template-columns: minmax(0, 1.28fr) minmax(13rem, 0.72fr);
-        gap: clamp(2rem, 6vw, 6rem);
-        align-items: center;
-      }
-      .chapter {
-        font: 600 clamp(0.78rem, 1.5vw, 0.94rem)/1.5 var(--sans);
-        letter-spacing: 0.14em;
-        color: var(--accent);
-        margin-bottom: clamp(1rem, 3vmin, 2rem);
-        display: flex;
-        gap: 0.85rem;
-        align-items: center;
-      }
-      .chapter::before {
-        content: '';
-        width: 2.2rem;
-        height: 2px;
-        background: currentColor;
-      }
-      h2 {
-        font-size: clamp(2.35rem, 5.7vw, 5.6rem);
-        line-height: 1.25;
-        font-weight: 600;
-        letter-spacing: -0.055em;
-        text-wrap: balance;
-      }
-      h2 .line {
-        display: block;
-      }
-      .body {
-        margin-top: clamp(1rem, 3vmin, 2rem);
-        max-width: 37em;
-        font-size: clamp(1.02rem, 1.65vw, 1.35rem);
-        line-height: 1.9;
-        color: var(--secondary);
-      }
-      .body.narrow {
-        max-width: 27em;
-      }
-      .folio {
-        background: var(--sheet);
-        color: var(--ink);
-        border-top: 5px solid var(--red);
-        padding: clamp(1.2rem, 3vw, 2.8rem);
-        transform: rotate(2deg);
-        box-shadow: 6px 7px 0 #0004;
-      }
-      .folio figcaption,
-      .proof figcaption {
-        font: 600 0.8rem/1.6 var(--sans);
-        letter-spacing: 0.12em;
-      }
-      .folio blockquote {
-        border-top: 1px solid var(--rule);
-        margin-top: 1rem;
-        padding-top: 1.15rem;
-        font-size: clamp(1.2rem, 2.2vw, 1.85rem);
-        line-height: 1.75;
-      }
-      .inkline {
-        color: var(--red);
-        text-decoration: underline;
-        text-decoration-thickness: 2px;
-        text-underline-offset: 0.24em;
-      }
-      .pillars,
-      .register,
-      .motives,
-      .domains {
-        list-style: none;
-        padding: 0;
-      }
-      .pillars {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: clamp(0.5rem, 2.5vw, 2.4rem);
-        margin-top: clamp(1.5rem, 5vmin, 3rem);
-      }
-      .pillars li {
-        border-top: 2px solid var(--accent);
-        padding-top: 0.75rem;
-        font-size: clamp(1.15rem, 2.45vw, 2rem);
-      }
-      .register li,
-      .motives li {
-        border-top: 1px solid var(--keyline);
-        padding: 0.8rem 0;
-        color: var(--secondary);
-      }
-      .register li {
-        display: flex;
-        gap: 1rem;
-        align-items: baseline;
-        font-size: clamp(1rem, 1.5vw, 1.27rem);
-      }
-      .register b {
-        color: var(--accent);
-        flex: 0 0 auto;
-      }
-      .motives li {
-        font-size: clamp(1.1rem, 2.25vw, 2rem);
-      }
-      .question {
-        border-block: 1px solid var(--keyline);
-        padding-block: clamp(1.4rem, 4vmin, 3rem);
-      }
-      .action {
-        border-left: 3px solid var(--accent);
-        padding-left: clamp(1rem, 2.6vw, 2.4rem);
-      }
-      .action figcaption {
-        font: 550 0.85rem var(--sans);
-        color: var(--accent);
-      }
-      .action blockquote {
-        font-size: clamp(1.15rem, 2vw, 1.62rem);
-        line-height: 1.8;
-        margin-top: 0.85rem;
-      }
-      .proof {
-        color: var(--secondary);
-        padding-block: 1rem;
-        border-block: 1px solid var(--keyline);
-      }
-      .proof figcaption {
-        color: var(--accent);
-      }
-      .proof strong {
-        display: block;
-        color: var(--sheet);
-        font:
-          500 clamp(3rem, 7vw, 5.8rem)/1.2 Georgia,
-          serif;
-      }
-      .proof p {
-        font-size: 1.05rem;
-        line-height: 1.7;
-      }
-      .domains {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        border-top: 1px solid var(--keyline);
-      }
-      .domains li {
-        padding: 0.4rem 0.2rem;
-        border-bottom: 1px solid var(--keyline);
-        font-size: clamp(1rem, 1.7vw, 1.35rem);
-      }
-      .wordmark {
-        font-size: clamp(3.4rem, 9vw, 8.5rem);
-      }
-      .actions {
-        display: flex;
-        align-items: center;
-        gap: 0.85rem 1.4rem;
-        margin-top: 1.65rem;
-        flex-wrap: wrap;
-      }
-      .actions a,
-      .actions button {
-        color: var(--sheet);
-        font: 600 0.94rem/1.5 var(--sans);
-        padding: 0.7rem 0;
-        text-underline-offset: 0.3em;
-      }
-      .actions a.primary {
-        background: var(--sheet);
-        color: var(--ink);
-        padding-inline: 1rem;
         text-decoration: none;
       }
-      .actions button {
-        background: none;
-        color: var(--accent);
-        border: 0;
-      }
-      .console {
-        border-top: 1px solid var(--rule);
-        padding-block: 0.65rem 0.55rem;
-        background: var(--sheet);
-      }
-      progress {
-        display: block;
-        width: 100%;
-        height: 3px;
-        border: 0;
-        appearance: none;
-        background: #ddd1bc;
-        accent-color: var(--red);
-      }
-      progress::-webkit-progress-bar {
-        background: #ddd1bc;
-      }
-      progress::-webkit-progress-value {
-        background: var(--red);
-      }
-      progress::-moz-progress-bar {
-        background: var(--red);
-      }
-      .controls {
+      .locale {
         display: flex;
         align-items: center;
         gap: 0.6rem;
-        flex-wrap: wrap;
+        font-size: 0.85rem;
       }
-      .toggle {
-        min-width: 4.2rem;
-        padding: 0.5rem 0.35rem;
-        border: 0;
-        color: var(--ink);
-        background: none;
-        font: 600 0.88rem/1.5 var(--sans);
-        min-height: 44px;
+      .shell {
+        max-width: 1240px;
+        margin: auto;
+        padding: clamp(1rem, 5vw, 5rem);
       }
-      .toggle:disabled {
-        color: #746a5c;
-        cursor: default;
+      .eyebrow {
+        font-size: 0.76rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 0 0 1.4rem;
       }
-      .clock {
-        font: 0.87rem/1.5 var(--sans);
-        color: #52483b;
-        font-variant-numeric: tabular-nums;
-      }
-      .dots {
-        display: flex;
-        justify-content: flex-end;
-        margin-left: auto;
-      }
-      .dots button {
+      .hero {
         display: grid;
-        place-items: center;
-        width: clamp(1.55rem, 3.5vw, 2.75rem);
-        min-height: 44px;
-        border: 0;
-        padding: 0;
-        background: none;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 3rem;
+        align-items: center;
+        padding: 2rem 0 4rem;
       }
-      .dots button::before {
-        content: '';
-        width: 0.4rem;
-        height: 0.4rem;
-        border: 1px solid #817561;
-        border-radius: 100%;
+      .hero h1 {
+        font-size: clamp(2.4rem, 5.3vw, 5rem);
+        line-height: 1.08;
+        letter-spacing: -0.045em;
+        margin: 0.4rem 0 1.5rem;
+        overflow-wrap: anywhere;
       }
-      .dots button[aria-current='step']::before {
-        background: var(--red);
-        border-color: var(--red);
-        width: 0.68rem;
-        height: 0.68rem;
+      .lead {
+        font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+        line-height: 1.5;
+        opacity: 0.85;
       }
-      .is-active .compose {
-        animation: enter 0.65s ease-out both;
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 2rem;
       }
-      .is-active .folio {
-        animation: settle 0.9s ease-out both;
+      .cta {
+        display: inline-block;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 0.7rem 1rem;
+        text-decoration: none;
       }
-      .paused .compose,
-      .paused .folio {
+      .primary {
+        background: var(--accent);
+        color: var(--bg);
+        border-color: var(--accent);
+      }
+      .band {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border-block: 1px solid var(--line);
+        padding: 1.7rem 0;
+        gap: 2rem;
+      }
+      .band strong {
+        display: block;
+        font-size: 2.4rem;
+        line-height: 1.3;
+        font-weight: 500;
+      }
+      .band span {
+        font-size: 0.9rem;
+        opacity: 0.75;
+      }
+      .section-nav {
+        display: flex;
+        gap: 1.2rem;
+        flex-wrap: wrap;
+        padding: 2rem 0;
+      }
+      .section {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 3rem;
+        padding: 3.5rem 0;
+        border-top: 1px solid var(--line);
+      }
+      .section h2 {
+        font-size: 1rem;
+        letter-spacing: 0.1em;
+        font-weight: 500;
+        color: var(--accent);
+      }
+      .section h3 {
+        font-size: clamp(1.45rem, 2.5vw, 2.1rem);
+        line-height: 1.35;
+        max-width: 30ch;
+        font-weight: 500;
+        margin-top: 0;
+      }
+      .section p {
+        max-width: 70ch;
+        opacity: 0.84;
+      }
+      .how {
+        padding: 2rem 0 3rem;
+      }
+      .how ol {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.4rem;
+        padding-left: 1.4rem;
+      }
+      .how li {
+        padding-left: 0.2rem;
+      }
+      footer {
+        padding: 2rem 0;
+        border-top: 1px solid var(--line);
+        font-size: 0.85rem;
+        opacity: 0.8;
+      }
+      .note {
+        border-left: 3px solid var(--accent);
+        padding-left: 1rem;
+      }
+      .diagram {
+        width: 100%;
+        height: auto;
+        overflow: visible;
+      }
+      .diagram .wire {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: 2;
+        stroke-dasharray: 8 8;
+        opacity: 0.65;
+      }
+      .diagram .node {
+        fill: var(--bg);
+        stroke: var(--line);
+        stroke-width: 1.5;
+      }
+      .diagram .active-node {
+        stroke: var(--accent);
+        stroke-width: 3;
+      }
+      .diagram .num {
+        fill: var(--accent);
+        font: 18px system-ui;
+      }
+      .diagram .label {
+        fill: var(--ink);
+        font: 14px system-ui;
+      }
+      .diagram .pulse {
+        fill: var(--accent);
+      }
+      .hero .wire,
+      .scene.active .wire {
+        animation: flow 12s linear infinite;
+      }
+      .hero .pulse,
+      .scene.active .pulse {
+        animation: breathe 3s ease-in-out infinite;
+      }
+      .scene .wire,
+      .scene .pulse {
         animation: none;
+      }
+      @keyframes flow {
+        to {
+          stroke-dashoffset: -128;
+        }
+      }
+      @keyframes breathe {
+        50% {
+          opacity: 0.25;
+        }
       }
       @keyframes enter {
         from {
-          opacity: 0.35;
-          transform: translateY(9px);
+          opacity: 0;
+          transform: translateY(18px);
         }
         to {
           opacity: 1;
-          transform: translateY(0);
-        }
-      }
-      @keyframes settle {
-        from {
-          transform: rotate(0) translateY(5px);
-        }
-        to {
-          transform: rotate(2deg) translateY(0);
-        }
-      }
-      @media (max-width: 700px) {
-        .spread {
-          grid-template-columns: 1fr;
-          gap: 1.25rem;
-        }
-        .mast {
-          min-height: 3.4rem;
-        }
-        .chapter {
-          margin-bottom: 0.85rem;
-        }
-        .folio {
           transform: none;
-          max-width: 25rem;
-        }
-        .folio blockquote {
-          margin-top: 0.65rem;
-          padding-top: 0.6rem;
-        }
-        .register li,
-        .motives li {
-          padding: 0.5rem 0;
-        }
-        .domains {
-          grid-template-columns: repeat(4, 1fr);
-        }
-        .proof {
-          display: grid;
-          grid-template-columns: auto 1fr;
-          column-gap: 1rem;
-          align-items: center;
-        }
-        .proof figcaption {
-          grid-column: 1/-1;
-        }
-        .is-active .folio {
-          animation: none;
         }
       }
-      @media (max-width: 480px) {
-        .console {
-          padding-inline: 0.85rem;
+      .teaser {
+        overflow-x: hidden;
+      }
+      .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.7rem;
+        margin-top: 2rem;
+      }
+      .detail-grid h4 {
+        font-size: 1.05rem;
+        margin: 0 0 0.7rem;
+        color: var(--accent);
+        font-weight: 500;
+      }
+      .detail-grid p {
+        font-size: 0.96rem;
+        margin: 0;
+      }
+      .diagram-steps {
+        display: none;
+      }
+      .stage {
+        position: relative;
+        min-height: calc(100dvh - 220px);
+      }
+      .scene {
+        display: none;
+        min-height: calc(100dvh - 220px);
+        grid-template-columns: 1.15fr 1fr;
+        align-items: center;
+        gap: 3rem;
+        padding: clamp(1.5rem, 5vw, 5rem);
+        max-width: 1440px;
+        margin: auto;
+      }
+      .scene.active {
+        display: grid;
+      }
+      .scene h1 {
+        font-size: clamp(2rem, 4.6vw, 4.5rem);
+        line-height: 1.15;
+        font-weight: 500;
+        letter-spacing: -0.04em;
+        overflow-wrap: anywhere;
+        margin: 0.4rem 0 1.5rem;
+      }
+      .scene p {
+        font-size: clamp(1rem, 1.7vw, 1.35rem);
+        max-width: 65ch;
+        opacity: 0.85;
+      }
+      .scene.active .copy {
+        animation: enter 0.8s both;
+      }
+      .scene .diagram {
+        max-height: 45dvh;
+      }
+      .player {
+        padding: 1rem clamp(1rem, 5vw, 5rem);
+        border-top: 1px solid var(--line);
+      }
+      .progress {
+        height: 4px;
+        background: var(--line);
+        margin-bottom: 1rem;
+      }
+      .progress > div {
+        height: 100%;
+        background: var(--accent);
+        width: 0;
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+      .dots {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .dots button {
+        width: 1.55rem;
+        height: 1.55rem;
+        border-radius: 50%;
+        padding: 0;
+        font-size: 0.66rem;
+      }
+      .dots button[aria-current="step"] {
+        background: var(--accent);
+        color: var(--bg);
+      }
+      .clock {
+        font-variant-numeric: tabular-nums;
+        font-size: 0.88rem;
+      }
+      .keyhelp {
+        font-size: 0.72rem;
+        opacity: 0.65;
+        margin: 0.7rem 0 0;
+      }
+      .replay {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: grid;
+        place-content: center;
+        padding: 1.5rem;
+        background: var(--bg);
+      }
+      .replay > div {
+        max-width: 780px;
+      }
+      .replay h2 {
+        font-size: clamp(2.1rem, 5vw, 4.5rem);
+        line-height: 1.15;
+      }
+      .replay .actions {
+        align-items: center;
+      }
+      @media (max-width: 760px) {
+        .hero,
+        .scene {
+          grid-template-columns: 1fr;
+          gap: 1.5rem;
         }
-        .controls {
-          gap: 0.1rem 0.6rem;
+        .detail-grid {
+          grid-template-columns: 1fr;
+        }
+        .diagram-steps {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 0.6rem 1.4rem;
+          padding-left: 1.1rem;
+          font-size: 0.88rem;
+        }
+        .scene .diagram {
+          max-height: 145px;
+        }
+        .hero {
+          padding: 1.5rem 0 2rem;
+        }
+        .hero .diagram {
+          max-height: 270px;
+        }
+        .section {
+          grid-template-columns: 1fr;
+          gap: 1rem;
+          padding: 2rem 0;
+        }
+        .section h2 {
+          margin: 0;
+        }
+        .band {
+          gap: 0.8rem;
+        }
+        .band strong {
+          font-size: 1.9rem;
+        }
+        .how ol {
+          grid-template-columns: 1fr 1fr;
+        }
+        .stage,
+        .scene {
+          min-height: calc(100dvh - 260px);
+        }
+        .scene {
+          padding: 1.5rem;
+          align-content: center;
+        }
+        .scene .diagram {
+          max-height: 145px;
+        }
+        .scene p {
+          font-size: 1rem;
+        }
+        .masthead {
+          padding: 0.8rem 1rem;
         }
         .dots {
-          width: 100%;
-          justify-content: space-between;
+          gap: 0.25rem;
         }
         .dots button {
-          width: 9%;
-          min-height: 32px;
+          width: 1.3rem;
+          height: 1.3rem;
         }
-        .toggle {
-          min-height: 38px;
+        .toolbar {
+          gap: 0.6rem;
         }
-        .scene,
-        .ending {
-          padding-block: 1.7rem;
+        .player {
+          padding: 0.8rem 1rem;
         }
-      }
-      @media (max-width: 380px) and (max-height: 650px) {
-        .mast {
-          min-height: 3rem;
-        }
-        .scene,
-        .ending {
-          padding-block: 0.95rem;
-        }
-        .spread {
-          gap: 0.9rem;
-        }
-        h2 {
-          font-size: 2.05rem;
-        }
-        .chapter {
-          margin-bottom: 0.65rem;
-        }
-        .body {
-          font-size: 1rem;
-          line-height: 1.66;
-          margin-top: 0.7rem;
+        .keyhelp {
+          max-width: 36ch;
         }
       }
-      @media (max-height: 500px) and (min-width: 700px) {
-        .mast {
-          min-height: 2.6rem;
+      @media (max-width: 370px) {
+        .band {
+          grid-template-columns: 1fr;
         }
-        .scene,
-        .ending {
-          padding-block: 1.2rem;
+        .scene .diagram {
+          max-height: 150px;
         }
-        h2 {
-          font-size: clamp(2.25rem, 4vw, 3.35rem);
-        }
-        .chapter,
-        .body {
-          margin-block: 0.6rem;
+        .scene h1 {
+          font-size: 1.8rem;
         }
       }
       @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
         *,
         *::before,
         *::after {
           animation: none !important;
+          transition: none !important;
         }
       }
     </style>
   </head>
-  <body>
-    <main class="player" id="player">
-      <header class="mast">
-        <div class="brand"><span aria-hidden="true" class="mark">问</span>阳明何为</div>
-        <h1>四阶问心 · 两分钟导览</h1>
-      </header>
-      <div class="screen">
-        <section class="scene night" data-dur="10" data-label="会议之后">
-          <div class="compose spread">
-            <div>
-              <p class="chapter">职场 · 同事暗夺其功</p>
-              <h2><span class="line">这份功劳，</span>该不该争？</h2>
-              <p class="body narrow">会已经散了，那句没说出口的话还在。</p>
-            </div>
-            <figure class="folio">
-              <figcaption>当事人的回忆 · 情境改写</figcaption>
-              <blockquote>
-                分析是我做的。<br />会上，主管却<span class="inkline">表扬了他</span>。
-              </blockquote>
-            </figure>
-          </div>
-        </section>
-        <section class="scene" data-dur="10" data-label="开口的顾虑" hidden>
-          <div class="compose">
-            <p class="chapter">会议之后</p>
-            <h2><span class="line">说出来，显得计较。</span>咽下去，又不甘心。</h2>
-            <p class="body">
-              我想让同事说清分工，也怕别人觉得我在讨表扬。这两份心思，可以同时是真的。
-            </p>
-          </div>
-        </section>
-        <section class="scene" data-dur="10" data-label="四阶问心" hidden>
-          <div class="compose">
-            <p class="chapter">阳明心学 · 四句教</p>
-            <h2>把同一件事，分四次看。</h2>
-            <p class="body">
-              阳明何为将王阳明的“四句教”化作四阶问心。AI 帮你整理线索，每一步都回到你的处境。
-            </p>
-            <ol class="pillars">
-              <li>心之体</li>
-              <li>意之动</li>
-              <li>良知</li>
-              <li>知行</li>
-            </ol>
-          </div>
-        </section>
-        <section class="scene night" data-dur="11" data-label="心之体 · 事实" hidden>
-          <div class="compose spread">
-            <div>
-              <p class="chapter">第一阶 · 心之体</p>
-              <h2>会上，<br />究竟发生了什么？</h2>
-              <p class="body">先把亲历的经过写下来。关于他为什么这样做，还有哪些是我的猜测？</p>
-            </div>
-            <ol class="register">
-              <li><b>会前</b>我完成了这份分析。</li>
-              <li><b>会上</b>同事汇报，主管称赞了他。</li>
-              <li><b>当时</b>我没有开口。</li>
-            </ol>
-          </div>
-        </section>
-        <section class="scene" data-dur="11" data-label="意之动 · 动机" hidden>
-          <div class="compose spread">
-            <div>
-              <p class="chapter">第二阶 · 意之动</p>
-              <h2>是什么让我<br />放不下？</h2>
-              <p class="body">试着把这些念头分别说出来。哪一句最难对自己承认？</p>
-            </div>
-            <ol class="motives">
-              <li>我在意分工公平。</li>
-              <li>我也盼着被看见。</li>
-              <li>我怕开口伤了情分。</li>
-            </ol>
-          </div>
-        </section>
-        <section class="scene vermillion" data-dur="12" data-label="良知 · 自问" hidden>
-          <div class="compose">
-            <p class="chapter">第三阶 · 良知</p>
-            <h2 class="question">即使没人表扬我，<br />我仍希望澄清什么？</h2>
-            <p class="body">此刻先听听自己的回答。它会怎样改变你准备说的第一句话？</p>
-          </div>
-        </section>
-        <section class="scene" data-dur="12" data-label="知行 · 下一步" hidden>
-          <div class="compose spread">
-            <div>
-              <p class="chapter">第四阶 · 知行</p>
-              <h2>这周，<br />我可以做哪件事？</h2>
-              <p class="body">系统列出几种七日内可做的事。你决定哪一件值得试，也可以另想一种。</p>
-            </div>
-            <figure class="action">
-              <figcaption>一次私下谈话可以这样开始</figcaption>
-              <blockquote>
-                “昨天那份分析，我们回顾一下各自做了哪些部分？下次汇报时，怎么介绍会更清楚？”
-              </blockquote>
-            </figure>
-          </div>
-        </section>
-        <section class="scene night" data-dur="11" data-label="引文从何而来" hidden>
-          <div class="compose spread">
-            <div>
-              <p class="chapter">经典检索</p>
-              <h2>这一句，<br />从哪里来？</h2>
-              <p class="body">
-                第三阶先获得按语义检索的段落。提示要求模型在有贴切原文时标注出处，找不到就用白话解释。
-              </p>
-            </div>
-            <figure class="proof">
-              <figcaption>随项目附带的开发语料</figcaption>
-              <strong>24</strong>
-              <p>段示例文字，仍待校勘。</p>
-            </figure>
-          </div>
-        </section>
-        <section class="scene" data-dur="11" data-label="八个起始情境" hidden>
-          <div class="compose spread">
-            <div>
-              <p class="chapter">从自己的生活出发</p>
-              <h2>还有哪些事，<br />值得这样想一遍？</h2>
-              <p class="body">
-                可以从八个起始情境里选一件，也可以写下自己的事。初学模式用白话解释心学术语。
-              </p>
-            </div>
-            <ol class="domains">
-              <li>家庭</li>
-              <li>伦理</li>
-              <li>职场</li>
-              <li>关系</li>
-              <li>公民</li>
-              <li>教育</li>
-              <li>己身</li>
-              <li>言默</li>
-            </ol>
-          </div>
-        </section>
-        <section class="scene" data-dur="12" data-label="一起讨论" hidden>
-          <div class="compose">
-            <p class="chapter">把案例带进课堂</p>
-            <h2>你们从哪一步<br />开始意见不同？</h2>
-            <p class="body">
-              两个人读同一场会议，各自写一句谈话的开场白。交换后再问对方，你最想守住的是什么？
-            </p>
-          </div>
-        </section>
-        <section class="scene night" data-dur="10" data-label="阳明何为" hidden>
-          <div class="compose">
-            <p class="chapter">知行合一</p>
-            <h2 class="wordmark">阳明何为</h2>
-            <p class="body">回到那场会议。下一次见到同事，你想怎样开口？</p>
-          </div>
-        </section>
-        <section class="ending" id="ending" aria-label="导览结束" hidden>
-          <div class="compose">
-            <p class="chapter">导览结束</p>
-            <h2>写下你的一件事。</h2>
-            <p class="body">带着自己的处境，走一遍四阶问心。</p>
-            <div class="actions">
-              <a class="primary" href="/">进入问心 →</a><a href="/factsheet.html">阅读产品事实页</a
-              ><button id="replay" type="button">重新播放</button>
-            </div>
-          </div>
-        </section>
-      </div>
-      <footer class="console" aria-label="播放控制" hidden>
-        <progress id="progress" aria-label="播放进度" max="1" value="0"></progress>
-        <div class="controls">
-          <button class="toggle" id="toggle" type="button">暂停</button>
-          <span class="clock" id="clock" role="timer" aria-label="播放时间"></span>
-          <nav class="dots" id="dots" aria-label="选择场景"></nav>
-        </div>
-      </footer>
-      <noscript
-        ><p style="padding: 1rem">
-          开启 JavaScript 即可播放导览，也可<a href="/factsheet.html">阅读产品事实页</a>。
-        </p></noscript
+  <body class="teaser">
+    <a
+      data-i18n="ac576a66d4563e600314a2ce6e731725e9826fd88baf2399e05f60bfb177dbc0"
+      class="skip"
+      href="#content"
+      >Skip to content</a
+    >
+    <header class="masthead">
+      <a
+        data-i18n="6a6055886bd5b54ed8e21a9795e9b763b593462f8734e2e97c2ab057c1e5dca4"
+        class="brand"
+        href="/"
+        data-locale-link
+        target="_blank"
+        rel="noopener noreferrer"
+        >Professor Hu’s Studio</a
+      ><label class="locale"
+        ><span
+          data-i18n="a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1"
+          >Language</span
+        ><select
+          id="language"
+          aria-label="Language"
+          data-i18n-aria-label="a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1"
+        >
+          <option value="en">English</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="zh-TW">繁體中文</option>
+        </select></label
       >
+    </header>
+    <main id="content" class="stage">
+      <section class="scene active" data-dur="10" aria-hidden="false">
+        <div class="copy">
+          <p
+            data-i18n="f0e624640974dd1125d75a6c304f19100078eb5944a22c8415ebcf09fbd48a20"
+            class="eyebrow"
+          >
+            01 / 11
+          </p>
+          <h1
+            data-i18n="2494e0a07b259e913eb508826214577b9c324a7c10a666ccb64285064f356bae"
+          >
+            Should I claim the credit? Begin with the question.
+          </h1>
+          <p
+            data-i18n="535d4d294bb037e0a84d6072020777fbb2f791e0f902c2a35bc9ed9888d64f69"
+          >
+            A colleague presented your analysis as their own. Before deciding
+            what to do, distinguish what happened from what you hope to gain.
+          </p>
+        </div>
+        <div class="diagram-group">
+          <svg
+            class="diagram"
+            viewBox="0 0 660 300"
+            role="img"
+            aria-labelledby="diagram-title-scene-0"
+          >
+            <title
+              data-i18n="6bf54607db9a770c3008602ca17aead29504395d1273758563e9fa692277fe55"
+              id="diagram-title-scene-0"
+            >
+              What Would Wang Yangming Do? workflow
+            </title>
+            <path class="wire" d="M300 75H360M510 125V175M360 225H300" />
+            <g>
+              <rect
+                class="node active-node"
+                x="20"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="50" r="4" />
+              <text class="num" x="62" y="57">01</text>
+              <text
+                data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+                class="label"
+                x="38"
+                y="93"
+              >
+                Facts · what happened?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="360"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="50" r="4" />
+              <text class="num" x="402" y="57">02</text>
+              <text
+                data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+                class="label"
+                x="378"
+                y="93"
+              >
+                Motives · what moves me?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="360"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="200" r="4" />
+              <text class="num" x="402" y="207">03</text>
+              <text
+                data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+                class="label"
+                x="378"
+                y="243"
+              >
+                Conscience · what is right?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="20"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="200" r="4" />
+              <text class="num" x="62" y="207">04</text>
+              <text
+                data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+                class="label"
+                x="38"
+                y="243"
+              >
+                Action · what will I do?
+              </text>
+            </g>
+          </svg>
+          <ol class="diagram-steps">
+            <li
+              data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+            >
+              Facts · what happened?
+            </li>
+            <li
+              data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+            >
+              Motives · what moves me?
+            </li>
+            <li
+              data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+            >
+              Conscience · what is right?
+            </li>
+            <li
+              data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+            >
+              Action · what will I do?
+            </li>
+          </ol>
+        </div>
+      </section>
+      <section class="scene" data-dur="10" aria-hidden="true">
+        <div class="copy">
+          <p
+            data-i18n="57db3a1e4c8f2f10dea134ae167af4c1105800899fe020ec747baff87e9679e9"
+            class="eyebrow"
+          >
+            02 / 11
+          </p>
+          <h1
+            data-i18n="3111bfe60bf6f005ced69322501df5fa1106a2d21dea606fab9a1011e095c25c"
+          >
+            A question worth examining
+          </h1>
+          <p
+            data-i18n="535d4d294bb037e0a84d6072020777fbb2f791e0f902c2a35bc9ed9888d64f69"
+          >
+            A colleague presented your analysis as their own. Before deciding
+            what to do, distinguish what happened from what you hope to gain.
+          </p>
+        </div>
+        <div class="diagram-group">
+          <svg
+            class="diagram"
+            viewBox="0 0 660 300"
+            role="img"
+            aria-labelledby="diagram-title-scene-1"
+          >
+            <title
+              data-i18n="6bf54607db9a770c3008602ca17aead29504395d1273758563e9fa692277fe55"
+              id="diagram-title-scene-1"
+            >
+              What Would Wang Yangming Do? workflow
+            </title>
+            <path class="wire" d="M300 75H360M510 125V175M360 225H300" />
+            <g>
+              <rect
+                class="node"
+                x="20"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="50" r="4" />
+              <text class="num" x="62" y="57">01</text>
+              <text
+                data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+                class="label"
+                x="38"
+                y="93"
+              >
+                Facts · what happened?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node active-node"
+                x="360"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="50" r="4" />
+              <text class="num" x="402" y="57">02</text>
+              <text
+                data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+                class="label"
+                x="378"
+                y="93"
+              >
+                Motives · what moves me?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="360"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="200" r="4" />
+              <text class="num" x="402" y="207">03</text>
+              <text
+                data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+                class="label"
+                x="378"
+                y="243"
+              >
+                Conscience · what is right?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="20"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="200" r="4" />
+              <text class="num" x="62" y="207">04</text>
+              <text
+                data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+                class="label"
+                x="38"
+                y="243"
+              >
+                Action · what will I do?
+              </text>
+            </g>
+          </svg>
+          <ol class="diagram-steps">
+            <li
+              data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+            >
+              Facts · what happened?
+            </li>
+            <li
+              data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+            >
+              Motives · what moves me?
+            </li>
+            <li
+              data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+            >
+              Conscience · what is right?
+            </li>
+            <li
+              data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+            >
+              Action · what will I do?
+            </li>
+          </ol>
+        </div>
+      </section>
+      <section class="scene" data-dur="12" aria-hidden="true">
+        <div class="copy">
+          <p
+            data-i18n="f3d008131317c5b6ec8ca8996de16823f79262f151ad05305409d568ecbe343d"
+            class="eyebrow"
+          >
+            03 / 11
+          </p>
+          <h1
+            data-i18n="748dd06ac59b77b79389d4429a9e963cdabf4163dca8f5f003d0cadb0b3006f5"
+          >
+            Wang Yangming's Four-Sentence Teaching and human agency
+          </h1>
+          <p
+            data-i18n="ed12c8643dd396797688d05289b8965d6ff529a87e386e7d9c785fbd467f7324"
+          >
+            The same situation is examined through facts, motives, conscience
+            and action. AI can organize the account and ask questions; the
+            person interprets their motives and chooses an action they can
+            answer for.
+          </p>
+        </div>
+        <div class="diagram-group">
+          <svg
+            class="diagram"
+            viewBox="0 0 660 300"
+            role="img"
+            aria-labelledby="diagram-title-scene-2"
+          >
+            <title
+              data-i18n="6bf54607db9a770c3008602ca17aead29504395d1273758563e9fa692277fe55"
+              id="diagram-title-scene-2"
+            >
+              What Would Wang Yangming Do? workflow
+            </title>
+            <path class="wire" d="M300 75H360M510 125V175M360 225H300" />
+            <g>
+              <rect
+                class="node"
+                x="20"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="50" r="4" />
+              <text class="num" x="62" y="57">01</text>
+              <text
+                data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+                class="label"
+                x="38"
+                y="93"
+              >
+                Facts · what happened?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="360"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="50" r="4" />
+              <text class="num" x="402" y="57">02</text>
+              <text
+                data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+                class="label"
+                x="378"
+                y="93"
+              >
+                Motives · what moves me?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node active-node"
+                x="360"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="200" r="4" />
+              <text class="num" x="402" y="207">03</text>
+              <text
+                data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+                class="label"
+                x="378"
+                y="243"
+              >
+                Conscience · what is right?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="20"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="200" r="4" />
+              <text class="num" x="62" y="207">04</text>
+              <text
+                data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+                class="label"
+                x="38"
+                y="243"
+              >
+                Action · what will I do?
+              </text>
+            </g>
+          </svg>
+          <ol class="diagram-steps">
+            <li
+              data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+            >
+              Facts · what happened?
+            </li>
+            <li
+              data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+            >
+              Motives · what moves me?
+            </li>
+            <li
+              data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+            >
+              Conscience · what is right?
+            </li>
+            <li
+              data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+            >
+              Action · what will I do?
+            </li>
+          </ol>
+        </div>
+      </section>
+      <section class="scene" data-dur="12" aria-hidden="true">
+        <div class="copy">
+          <p
+            data-i18n="6bb57494ad8dffc28805804b2f2b7761b9273bc6eac3c13e3395dae2be221efb"
+            class="eyebrow"
+          >
+            04 / 11
+          </p>
+          <h1
+            data-i18n="9b0e037d7fe91e7be54faacc45f4208ae9f0e821e245a6b6eb8910b8f302a5eb"
+          >
+            A visible workflow
+          </h1>
+          <p
+            data-i18n="e6e9906fd21d7ca7c8de73067c4397d0f9833f500e1229e188901b2092524ff9"
+          >
+            Facts · what happened? → Motives · what moves me? → Conscience ·
+            what is right? → Action · what will I do?
+          </p>
+        </div>
+        <div class="diagram-group">
+          <svg
+            class="diagram"
+            viewBox="0 0 660 300"
+            role="img"
+            aria-labelledby="diagram-title-scene-3"
+          >
+            <title
+              data-i18n="6bf54607db9a770c3008602ca17aead29504395d1273758563e9fa692277fe55"
+              id="diagram-title-scene-3"
+            >
+              What Would Wang Yangming Do? workflow
+            </title>
+            <path class="wire" d="M300 75H360M510 125V175M360 225H300" />
+            <g>
+              <rect
+                class="node"
+                x="20"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="50" r="4" />
+              <text class="num" x="62" y="57">01</text>
+              <text
+                data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+                class="label"
+                x="38"
+                y="93"
+              >
+                Facts · what happened?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="360"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="50" r="4" />
+              <text class="num" x="402" y="57">02</text>
+              <text
+                data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+                class="label"
+                x="378"
+                y="93"
+              >
+                Motives · what moves me?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="360"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="200" r="4" />
+              <text class="num" x="402" y="207">03</text>
+              <text
+                data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+                class="label"
+                x="378"
+                y="243"
+              >
+                Conscience · what is right?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node active-node"
+                x="20"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="200" r="4" />
+              <text class="num" x="62" y="207">04</text>
+              <text
+                data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+                class="label"
+                x="38"
+                y="243"
+              >
+                Action · what will I do?
+              </text>
+            </g>
+          </svg>
+          <ol class="diagram-steps">
+            <li
+              data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+            >
+              Facts · what happened?
+            </li>
+            <li
+              data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+            >
+              Motives · what moves me?
+            </li>
+            <li
+              data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+            >
+              Conscience · what is right?
+            </li>
+            <li
+              data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+            >
+              Action · what will I do?
+            </li>
+          </ol>
+        </div>
+      </section>
+      <section class="scene" data-dur="12" aria-hidden="true">
+        <div class="copy">
+          <p
+            data-i18n="d965dc51c8930cceb648c418401f795e69f7340eec594a5b11e77dc6ac12ca48"
+            class="eyebrow"
+          >
+            05 / 11
+          </p>
+          <h1
+            data-i18n="83549fa875e65b6916728ca86937837d07dec540584793c4a1b5114d06532c43"
+          >
+            Four-stage reflection with grounded retrieval
+          </h1>
+          <p
+            data-i18n="af1f20bf40e6236d2705e0cfa4eb9dc49b724c248fd79ab5d1f6f250486ab6c7"
+          >
+            A React portal sends a situation to an Express backend.
+            Stage-specific prompts guide generated reflections; semantic
+            retrieval supplies relevant classical passages when available.
+            Server-sent events stream responses. xAPI events can be forwarded to
+            a configured LRS.
+          </p>
+        </div>
+        <div class="diagram-group">
+          <svg
+            class="diagram"
+            viewBox="0 0 660 300"
+            role="img"
+            aria-labelledby="diagram-title-scene-4"
+          >
+            <title
+              data-i18n="6bf54607db9a770c3008602ca17aead29504395d1273758563e9fa692277fe55"
+              id="diagram-title-scene-4"
+            >
+              What Would Wang Yangming Do? workflow
+            </title>
+            <path class="wire" d="M300 75H360M510 125V175M360 225H300" />
+            <g>
+              <rect
+                class="node active-node"
+                x="20"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="50" r="4" />
+              <text class="num" x="62" y="57">01</text>
+              <text
+                data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+                class="label"
+                x="38"
+                y="93"
+              >
+                Facts · what happened?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="360"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="50" r="4" />
+              <text class="num" x="402" y="57">02</text>
+              <text
+                data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+                class="label"
+                x="378"
+                y="93"
+              >
+                Motives · what moves me?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="360"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="200" r="4" />
+              <text class="num" x="402" y="207">03</text>
+              <text
+                data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+                class="label"
+                x="378"
+                y="243"
+              >
+                Conscience · what is right?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="20"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="200" r="4" />
+              <text class="num" x="62" y="207">04</text>
+              <text
+                data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+                class="label"
+                x="38"
+                y="243"
+              >
+                Action · what will I do?
+              </text>
+            </g>
+          </svg>
+          <ol class="diagram-steps">
+            <li
+              data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+            >
+              Facts · what happened?
+            </li>
+            <li
+              data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+            >
+              Motives · what moves me?
+            </li>
+            <li
+              data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+            >
+              Conscience · what is right?
+            </li>
+            <li
+              data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+            >
+              Action · what will I do?
+            </li>
+          </ol>
+        </div>
+      </section>
+      <section class="scene" data-dur="12" aria-hidden="true">
+        <div class="copy">
+          <p
+            data-i18n="1ed7c507c00a651ce4aa779a8dacfc8f87cb61e0596cb1f25e83109e22e59151"
+            class="eyebrow"
+          >
+            06 / 11
+          </p>
+          <h1
+            data-i18n="3eeccd635d7cfb1dde0caa3869705e14ce907cddda80f254f29c40dd01b8c21c"
+          >
+            Know the boundary
+          </h1>
+          <p
+            data-i18n="5145625c97c864afea6e51ff8f0047d0fac0ae82ba8d9afd3b8cef04b081559d"
+          >
+            Live reflection depends on configured model and corpus services.
+            Classical passages need contextual reading; generated counsel does
+            not replace the person's judgment.
+          </p>
+        </div>
+        <div class="diagram-group">
+          <svg
+            class="diagram"
+            viewBox="0 0 660 300"
+            role="img"
+            aria-labelledby="diagram-title-scene-5"
+          >
+            <title
+              data-i18n="6bf54607db9a770c3008602ca17aead29504395d1273758563e9fa692277fe55"
+              id="diagram-title-scene-5"
+            >
+              What Would Wang Yangming Do? workflow
+            </title>
+            <path class="wire" d="M300 75H360M510 125V175M360 225H300" />
+            <g>
+              <rect
+                class="node"
+                x="20"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="50" r="4" />
+              <text class="num" x="62" y="57">01</text>
+              <text
+                data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+                class="label"
+                x="38"
+                y="93"
+              >
+                Facts · what happened?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node active-node"
+                x="360"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="50" r="4" />
+              <text class="num" x="402" y="57">02</text>
+              <text
+                data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+                class="label"
+                x="378"
+                y="93"
+              >
+                Motives · what moves me?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="360"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="200" r="4" />
+              <text class="num" x="402" y="207">03</text>
+              <text
+                data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+                class="label"
+                x="378"
+                y="243"
+              >
+                Conscience · what is right?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="20"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="200" r="4" />
+              <text class="num" x="62" y="207">04</text>
+              <text
+                data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+                class="label"
+                x="38"
+                y="243"
+              >
+                Action · what will I do?
+              </text>
+            </g>
+          </svg>
+          <ol class="diagram-steps">
+            <li
+              data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+            >
+              Facts · what happened?
+            </li>
+            <li
+              data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+            >
+              Motives · what moves me?
+            </li>
+            <li
+              data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+            >
+              Conscience · what is right?
+            </li>
+            <li
+              data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+            >
+              Action · what will I do?
+            </li>
+          </ol>
+        </div>
+      </section>
+      <section class="scene" data-dur="12" aria-hidden="true">
+        <div class="copy">
+          <p
+            data-i18n="6e04def4dffeaaebebc821707bb6c2c51c51637f4976faa5ea7e4bd3b387c034"
+            class="eyebrow"
+          >
+            07 / 11
+          </p>
+          <h1
+            data-i18n="08c870c6f01759ae6bb4a73beadd435176bcefebfea3922295c6028c235677f0"
+          >
+            Explore the workflow
+          </h1>
+          <p
+            data-i18n="e2c65521a19b1e32bdb7a85a4e2b21057c13838eba021a9ff653ab9a51048b19"
+          >
+            Bring a workplace disagreement or family dilemma, or choose a
+            starter situation. Compare the facts people notice, the motives they
+            name and a concrete next step. Scenario generation can adapt prompts
+            to a declared life stage.
+          </p>
+        </div>
+        <div class="diagram-group">
+          <svg
+            class="diagram"
+            viewBox="0 0 660 300"
+            role="img"
+            aria-labelledby="diagram-title-scene-6"
+          >
+            <title
+              data-i18n="6bf54607db9a770c3008602ca17aead29504395d1273758563e9fa692277fe55"
+              id="diagram-title-scene-6"
+            >
+              What Would Wang Yangming Do? workflow
+            </title>
+            <path class="wire" d="M300 75H360M510 125V175M360 225H300" />
+            <g>
+              <rect
+                class="node"
+                x="20"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="50" r="4" />
+              <text class="num" x="62" y="57">01</text>
+              <text
+                data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+                class="label"
+                x="38"
+                y="93"
+              >
+                Facts · what happened?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="360"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="50" r="4" />
+              <text class="num" x="402" y="57">02</text>
+              <text
+                data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+                class="label"
+                x="378"
+                y="93"
+              >
+                Motives · what moves me?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node active-node"
+                x="360"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="200" r="4" />
+              <text class="num" x="402" y="207">03</text>
+              <text
+                data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+                class="label"
+                x="378"
+                y="243"
+              >
+                Conscience · what is right?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="20"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="200" r="4" />
+              <text class="num" x="62" y="207">04</text>
+              <text
+                data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+                class="label"
+                x="38"
+                y="243"
+              >
+                Action · what will I do?
+              </text>
+            </g>
+          </svg>
+          <ol class="diagram-steps">
+            <li
+              data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+            >
+              Facts · what happened?
+            </li>
+            <li
+              data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+            >
+              Motives · what moves me?
+            </li>
+            <li
+              data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+            >
+              Conscience · what is right?
+            </li>
+            <li
+              data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+            >
+              Action · what will I do?
+            </li>
+          </ol>
+        </div>
+      </section>
+      <section class="scene" data-dur="10" aria-hidden="true">
+        <div class="copy">
+          <p
+            data-i18n="84b95bf1044558bd7e870216cab4f19c318508b63ca185b71fc5da70c8b9d6da"
+            class="eyebrow"
+          >
+            08 / 11
+          </p>
+          <h1
+            data-i18n="40577dc22ff0c38b560f669d7ed6133fce177d407fef144264be525130c9ef11"
+          >
+            Work with concrete evidence
+          </h1>
+          <p
+            data-i18n="00e48a80d6d8aee7a6585c64138b848fc85be5845d95ec1fca048813a252e82b"
+          >
+            A personal question, a classroom case, a team discussion.
+          </p>
+        </div>
+        <div class="diagram-group">
+          <svg
+            class="diagram"
+            viewBox="0 0 660 300"
+            role="img"
+            aria-labelledby="diagram-title-scene-7"
+          >
+            <title
+              data-i18n="6bf54607db9a770c3008602ca17aead29504395d1273758563e9fa692277fe55"
+              id="diagram-title-scene-7"
+            >
+              What Would Wang Yangming Do? workflow
+            </title>
+            <path class="wire" d="M300 75H360M510 125V175M360 225H300" />
+            <g>
+              <rect
+                class="node"
+                x="20"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="50" r="4" />
+              <text class="num" x="62" y="57">01</text>
+              <text
+                data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+                class="label"
+                x="38"
+                y="93"
+              >
+                Facts · what happened?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="360"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="50" r="4" />
+              <text class="num" x="402" y="57">02</text>
+              <text
+                data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+                class="label"
+                x="378"
+                y="93"
+              >
+                Motives · what moves me?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="360"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="200" r="4" />
+              <text class="num" x="402" y="207">03</text>
+              <text
+                data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+                class="label"
+                x="378"
+                y="243"
+              >
+                Conscience · what is right?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node active-node"
+                x="20"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="200" r="4" />
+              <text class="num" x="62" y="207">04</text>
+              <text
+                data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+                class="label"
+                x="38"
+                y="243"
+              >
+                Action · what will I do?
+              </text>
+            </g>
+          </svg>
+          <ol class="diagram-steps">
+            <li
+              data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+            >
+              Facts · what happened?
+            </li>
+            <li
+              data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+            >
+              Motives · what moves me?
+            </li>
+            <li
+              data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+            >
+              Conscience · what is right?
+            </li>
+            <li
+              data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+            >
+              Action · what will I do?
+            </li>
+          </ol>
+        </div>
+      </section>
+      <section class="scene" data-dur="10" aria-hidden="true">
+        <div class="copy">
+          <p
+            data-i18n="d0544f86830183a8e94f01e2239093af854957e2c723bb3015803a89cf0ebefb"
+            class="eyebrow"
+          >
+            09 / 11
+          </p>
+          <h1
+            data-i18n="a407da53b8d288b0aee3cf6b7b66125bb5e0f11b7204e1df32cfda1fa4698be3"
+          >
+            Turn an abstract judgment into an accountable step.
+          </h1>
+          <p
+            data-i18n="80cd965d5485bed6e86aa9b7d56aca5ec3a48a370567c981cc2ebf99b197cab9"
+          >
+            Seeing stages side by side helps identify where an assumption
+            entered. Process events describe system generation, not a person's
+            moral growth. Evaluating judgment or later action requires separate
+            human evidence.
+          </p>
+        </div>
+        <div class="diagram-group">
+          <svg
+            class="diagram"
+            viewBox="0 0 660 300"
+            role="img"
+            aria-labelledby="diagram-title-scene-8"
+          >
+            <title
+              data-i18n="6bf54607db9a770c3008602ca17aead29504395d1273758563e9fa692277fe55"
+              id="diagram-title-scene-8"
+            >
+              What Would Wang Yangming Do? workflow
+            </title>
+            <path class="wire" d="M300 75H360M510 125V175M360 225H300" />
+            <g>
+              <rect
+                class="node active-node"
+                x="20"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="50" r="4" />
+              <text class="num" x="62" y="57">01</text>
+              <text
+                data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+                class="label"
+                x="38"
+                y="93"
+              >
+                Facts · what happened?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="360"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="50" r="4" />
+              <text class="num" x="402" y="57">02</text>
+              <text
+                data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+                class="label"
+                x="378"
+                y="93"
+              >
+                Motives · what moves me?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="360"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="200" r="4" />
+              <text class="num" x="402" y="207">03</text>
+              <text
+                data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+                class="label"
+                x="378"
+                y="243"
+              >
+                Conscience · what is right?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="20"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="200" r="4" />
+              <text class="num" x="62" y="207">04</text>
+              <text
+                data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+                class="label"
+                x="38"
+                y="243"
+              >
+                Action · what will I do?
+              </text>
+            </g>
+          </svg>
+          <ol class="diagram-steps">
+            <li
+              data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+            >
+              Facts · what happened?
+            </li>
+            <li
+              data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+            >
+              Motives · what moves me?
+            </li>
+            <li
+              data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+            >
+              Conscience · what is right?
+            </li>
+            <li
+              data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+            >
+              Action · what will I do?
+            </li>
+          </ol>
+        </div>
+      </section>
+      <section class="scene" data-dur="10" aria-hidden="true">
+        <div class="copy">
+          <p
+            data-i18n="82e4075fe0ada1c21453a484dc8bd4aaa9a174c383970103ac158e059389dbd8"
+            class="eyebrow"
+          >
+            10 / 11
+          </p>
+          <h1
+            data-i18n="b78820e6ac4cf8b01e21438a73ec1656043d3a96e76c347d2fbd58bb32b6ac97"
+          >
+            Human judgment remains visible
+          </h1>
+          <p
+            data-i18n="5145625c97c864afea6e51ff8f0047d0fac0ae82ba8d9afd3b8cef04b081559d"
+          >
+            Live reflection depends on configured model and corpus services.
+            Classical passages need contextual reading; generated counsel does
+            not replace the person's judgment.
+          </p>
+        </div>
+        <div class="diagram-group">
+          <svg
+            class="diagram"
+            viewBox="0 0 660 300"
+            role="img"
+            aria-labelledby="diagram-title-scene-9"
+          >
+            <title
+              data-i18n="6bf54607db9a770c3008602ca17aead29504395d1273758563e9fa692277fe55"
+              id="diagram-title-scene-9"
+            >
+              What Would Wang Yangming Do? workflow
+            </title>
+            <path class="wire" d="M300 75H360M510 125V175M360 225H300" />
+            <g>
+              <rect
+                class="node"
+                x="20"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="50" r="4" />
+              <text class="num" x="62" y="57">01</text>
+              <text
+                data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+                class="label"
+                x="38"
+                y="93"
+              >
+                Facts · what happened?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node active-node"
+                x="360"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="50" r="4" />
+              <text class="num" x="402" y="57">02</text>
+              <text
+                data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+                class="label"
+                x="378"
+                y="93"
+              >
+                Motives · what moves me?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="360"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="200" r="4" />
+              <text class="num" x="402" y="207">03</text>
+              <text
+                data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+                class="label"
+                x="378"
+                y="243"
+              >
+                Conscience · what is right?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="20"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="200" r="4" />
+              <text class="num" x="62" y="207">04</text>
+              <text
+                data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+                class="label"
+                x="38"
+                y="243"
+              >
+                Action · what will I do?
+              </text>
+            </g>
+          </svg>
+          <ol class="diagram-steps">
+            <li
+              data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+            >
+              Facts · what happened?
+            </li>
+            <li
+              data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+            >
+              Motives · what moves me?
+            </li>
+            <li
+              data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+            >
+              Conscience · what is right?
+            </li>
+            <li
+              data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+            >
+              Action · what will I do?
+            </li>
+          </ol>
+        </div>
+      </section>
+      <section class="scene" data-dur="10" aria-hidden="true">
+        <div class="copy">
+          <p
+            data-i18n="ac5903f050b8f5ead5746ea8b79443a16ef9af912424be1d8734533eb9294575"
+            class="eyebrow"
+          >
+            11 / 11
+          </p>
+          <h1
+            data-i18n="2de1f2c1f0fcd5b9e00b0065564fa0b49f179ba8d319bee2d30d2023921189fb"
+          >
+            What Would Wang Yangming Do?
+          </h1>
+          <p
+            data-i18n="f8b4f5dbbae4bafd555b1f70739aa1b5fab3f1e71366abd20517f90e29404d68"
+          >
+            Choose a starting point.
+          </p>
+        </div>
+        <div class="diagram-group">
+          <svg
+            class="diagram"
+            viewBox="0 0 660 300"
+            role="img"
+            aria-labelledby="diagram-title-scene-10"
+          >
+            <title
+              data-i18n="6bf54607db9a770c3008602ca17aead29504395d1273758563e9fa692277fe55"
+              id="diagram-title-scene-10"
+            >
+              What Would Wang Yangming Do? workflow
+            </title>
+            <path class="wire" d="M300 75H360M510 125V175M360 225H300" />
+            <g>
+              <rect
+                class="node"
+                x="20"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="50" r="4" />
+              <text class="num" x="62" y="57">01</text>
+              <text
+                data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+                class="label"
+                x="38"
+                y="93"
+              >
+                Facts · what happened?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="360"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="50" r="4" />
+              <text class="num" x="402" y="57">02</text>
+              <text
+                data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+                class="label"
+                x="378"
+                y="93"
+              >
+                Motives · what moves me?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node active-node"
+                x="360"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="200" r="4" />
+              <text class="num" x="402" y="207">03</text>
+              <text
+                data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+                class="label"
+                x="378"
+                y="243"
+              >
+                Conscience · what is right?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="20"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="200" r="4" />
+              <text class="num" x="62" y="207">04</text>
+              <text
+                data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+                class="label"
+                x="38"
+                y="243"
+              >
+                Action · what will I do?
+              </text>
+            </g>
+          </svg>
+          <ol class="diagram-steps">
+            <li
+              data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+            >
+              Facts · what happened?
+            </li>
+            <li
+              data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+            >
+              Motives · what moves me?
+            </li>
+            <li
+              data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+            >
+              Conscience · what is right?
+            </li>
+            <li
+              data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+            >
+              Action · what will I do?
+            </li>
+          </ol>
+        </div>
+      </section>
     </main>
+    <aside class="player">
+      <div
+        id="progress"
+        class="progress"
+        role="progressbar"
+        aria-label="Presentation progress"
+        data-i18n-aria-label="e8ebba2fec7e819f6ead10ddf6a3c22d3288bab415ebc4bb1355cbfc779e3e1d"
+        aria-valuemin="0"
+        aria-valuemax="120"
+        aria-valuenow="0"
+      >
+        <div id="bar"></div>
+      </div>
+      <div class="toolbar">
+        <button id="toggle" type="button" aria-pressed="false">Pause</button>
+        <div id="dots" class="dots"></div>
+        <span class="clock" id="clock">0:00 / 2:00</span>
+      </div>
+      <p
+        data-i18n="e7e9550d0acfbce8f63b6fa20a0dc9babefec3dd7ea30a1e2e45a61924805eed"
+        class="keyhelp"
+      >
+        Space: play or pause · Arrow keys: previous or next scene
+      </p>
+    </aside>
+    <div
+      class="replay"
+      id="replay-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="end-heading"
+      hidden
+    >
+      <div>
+        <p
+          data-i18n="2de1f2c1f0fcd5b9e00b0065564fa0b49f179ba8d319bee2d30d2023921189fb"
+          class="eyebrow"
+        >
+          What Would Wang Yangming Do?
+        </p>
+        <h2
+          data-i18n="1fc8801a8e1cf7993a78a56414ec212f2f364cb40cbf57e45a2d369db044df5b"
+          id="end-heading"
+        >
+          The next step is yours.
+        </h2>
+        <div class="actions">
+          <button id="replay" type="button">
+            <span
+              data-i18n="c8dae6371b33b8d67fdbd138fd28e89eefbd7af6b764f282b0872812b06a150c"
+              >Replay</span
+            ></button
+          ><a
+            class="cta"
+            href="/factsheet.html"
+            data-locale-link
+            target="_blank"
+            rel="noopener noreferrer"
+            ><span
+              data-i18n="18962afca7b3061ab8f8ec131d0089234b488afa004866c306709b47836d3bb8"
+              >Read the fact sheet</span
+            ></a
+          ><a
+            class="cta"
+            href="/"
+            data-locale-link
+            target="_blank"
+            rel="noopener noreferrer"
+            ><span
+              data-i18n="688daef45886595d80834d59304505aaf82116d5b285a7b35cd8e5dbc9d83114"
+              >Open the app</span
+            ></a
+          >
+        </div>
+      </div>
+    </div>
     <script>
       (() => {
-        const player = document.getElementById('player');
-        const scenes = Array.from(player.querySelectorAll('.scene'));
-        const ending = document.getElementById('ending');
-        const toggle = document.getElementById('toggle');
-        const replay = document.getElementById('replay');
-        const progress = document.getElementById('progress');
-        const clock = document.getElementById('clock');
-        const dots = document.getElementById('dots');
-        let total = 0;
-        const starts = scenes.map((scene) => {
-          const start = total;
-          total += Number(scene.dataset.dur);
-          return start;
+        "use strict";
+        const catalog = {
+          "6a6055886bd5b54ed8e21a9795e9b763b593462f8734e2e97c2ab057c1e5dca4": {
+            en: "Professor Hu’s Studio",
+            "zh-CN": "胡教授工作室",
+            "zh-TW": "胡教授工作室",
+          },
+          "81d47f2b0f965ab2ea25e3c65c0aaf4fe15388759ebca313d3365f7636940402": {
+            en: "Product fact sheet",
+            "zh-CN": "产品事实页",
+            "zh-TW": "產品事實頁",
+          },
+          d5240f06822e1d4d9b18d73044d17cb2c1b78ebe9fae28ad986aad6ddd618708: {
+            en: "Two-minute introduction",
+            "zh-CN": "两分钟导览",
+            "zh-TW": "兩分鐘導覽",
+          },
+          "5962da48903e70beba3ca7826e6c25f1a585a9e8717621ee49e103f7044b4324": {
+            en: "Theory",
+            "zh-CN": "理论依据",
+            "zh-TW": "理論依據",
+          },
+          "3169ce6442acdc8192ea935cfc09f6110dc31899379717f3b43c3b9045a27dd2": {
+            en: "Technology",
+            "zh-CN": "技术实现",
+            "zh-TW": "技術實現",
+          },
+          "98e33b0f3104fcf1b812ba2c679c0f15a94f583559b731d6580df2d8307d3edf": {
+            en: "Applications",
+            "zh-CN": "应用情境",
+            "zh-TW": "應用情境",
+          },
+          ec1ef182c0fb7c620af8c8f004a590fc16e7e2ff086bb36a55392f8a7ce1fc98: {
+            en: "Impacts",
+            "zh-CN": "作用机制",
+            "zh-TW": "作用機制",
+          },
+          "9c870aa6e5e93270170d5a81277ad3e623afe8d4efd186d3e28f3d2b646d52e6": {
+            en: "How it works",
+            "zh-CN": "如何使用",
+            "zh-TW": "如何使用",
+          },
+          "688daef45886595d80834d59304505aaf82116d5b285a7b35cd8e5dbc9d83114": {
+            en: "Open the app",
+            "zh-CN": "进入应用",
+            "zh-TW": "進入應用",
+          },
+          "808ec088aa4e00391d72e403ca6b31e4c6a77dbe090122b11a852c01a9801d61": {
+            en: "Watch the introduction",
+            "zh-CN": "观看导览",
+            "zh-TW": "觀看導覽",
+          },
+          "18962afca7b3061ab8f8ec131d0089234b488afa004866c306709b47836d3bb8": {
+            en: "Read the fact sheet",
+            "zh-CN": "阅读事实页",
+            "zh-TW": "閱讀事實頁",
+          },
+          "858e4ba7a29fd38b630ed73a79e2738333b3fc6778fafa90252f5556c1262fdc": {
+            en: "Pause",
+            "zh-CN": "暂停",
+            "zh-TW": "暫停",
+          },
+          "436e61016e26fcb773b9725745cbbf0afe7f001ea26041a814a7712c2925c442": {
+            en: "Play",
+            "zh-CN": "播放",
+            "zh-TW": "播放",
+          },
+          c8dae6371b33b8d67fdbd138fd28e89eefbd7af6b764f282b0872812b06a150c: {
+            en: "Replay",
+            "zh-CN": "重播",
+            "zh-TW": "重播",
+          },
+          a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1: {
+            en: "Language",
+            "zh-CN": "语言",
+            "zh-TW": "語言",
+          },
+          ac576a66d4563e600314a2ce6e731725e9826fd88baf2399e05f60bfb177dbc0: {
+            en: "Skip to content",
+            "zh-CN": "跳至正文",
+            "zh-TW": "跳至正文",
+          },
+          e8ebba2fec7e819f6ead10ddf6a3c22d3288bab415ebc4bb1355cbfc779e3e1d: {
+            en: "Presentation progress",
+            "zh-CN": "导览进度",
+            "zh-TW": "導覽進度",
+          },
+          "1fc8801a8e1cf7993a78a56414ec212f2f364cb40cbf57e45a2d369db044df5b": {
+            en: "The next step is yours.",
+            "zh-CN": "下一步，由你决定。",
+            "zh-TW": "下一步，由你決定。",
+          },
+          "52980b027fe3f1c673f5afc4324c026b337fd26cfbd7e5a5992dfce2758ee29d": {
+            en: "Descriptions are grounded in repository source. Product mechanisms are not measured efficacy or adoption claims.",
+            "zh-CN":
+              "说明依据仓库源码。产品机制不代表已经测量的效果或使用成效。",
+            "zh-TW":
+              "說明依據倉庫源碼。產品機制不代表已經測量的效果或使用成效。",
+          },
+          "0b775b46e1fba38e0808343e852199f917845f1fe58ce53ffc5ca1b2b0576737": {
+            en: "Inspect the source",
+            "zh-CN": "检查源码",
+            "zh-TW": "檢查源碼",
+          },
+          "3111bfe60bf6f005ced69322501df5fa1106a2d21dea606fab9a1011e095c25c": {
+            en: "A question worth examining",
+            "zh-CN": "一个值得检查的问题",
+            "zh-TW": "一個值得檢查的問題",
+          },
+          "9b0e037d7fe91e7be54faacc45f4208ae9f0e821e245a6b6eb8910b8f302a5eb": {
+            en: "A visible workflow",
+            "zh-CN": "看得见的流程",
+            "zh-TW": "看得見的流程",
+          },
+          "3eeccd635d7cfb1dde0caa3869705e14ce907cddda80f254f29c40dd01b8c21c": {
+            en: "Know the boundary",
+            "zh-CN": "理解适用边界",
+            "zh-TW": "理解適用邊界",
+          },
+          "08c870c6f01759ae6bb4a73beadd435176bcefebfea3922295c6028c235677f0": {
+            en: "Explore the workflow",
+            "zh-CN": "探索工作流程",
+            "zh-TW": "探索工作流程",
+          },
+          "40577dc22ff0c38b560f669d7ed6133fce177d407fef144264be525130c9ef11": {
+            en: "Work with concrete evidence",
+            "zh-CN": "围绕具体证据工作",
+            "zh-TW": "圍繞具體證據工作",
+          },
+          b78820e6ac4cf8b01e21438a73ec1656043d3a96e76c347d2fbd58bb32b6ac97: {
+            en: "Human judgment remains visible",
+            "zh-CN": "人的判断保持可见",
+            "zh-TW": "人的判斷保持可見",
+          },
+          f8b4f5dbbae4bafd555b1f70739aa1b5fab3f1e71366abd20517f90e29404d68: {
+            en: "Choose a starting point.",
+            "zh-CN": "选择一个起点。",
+            "zh-TW": "選擇一個起點。",
+          },
+          fe1e4f47b33ab1dae0c6feabf74e591b86b4b7b32fd7ea718368ec24ba06a233: {
+            en: "Complete page languages",
+            "zh-CN": "完整页面语言",
+            "zh-TW": "完整頁面語言",
+          },
+          "7cc3f11241e2bc2731659801cbce2bdaaf772d1889f8159da1ee6089c4dcb4bd": {
+            en: "Introduction duration",
+            "zh-CN": "导览时长",
+            "zh-TW": "導覽時長",
+          },
+          dda379c1b90e63c1090d0ee8893f3eee47834358e1e1c8b9413cbd73cf992f17: {
+            en: "Workflow steps",
+            "zh-CN": "流程步骤",
+            "zh-TW": "流程步驟",
+          },
+          e7e9550d0acfbce8f63b6fa20a0dc9babefec3dd7ea30a1e2e45a61924805eed: {
+            en: "Space: play or pause · Arrow keys: previous or next scene",
+            "zh-CN": "空格：播放或暂停 · 方向键：上一幕或下一幕",
+            "zh-TW": "空格：播放或暫停 · 方向鍵：上一幕或下一幕",
+          },
+          b6a2ce673d18bed9016b1d590b25f6d98ee0565843d7f479f7900ec5de145866: {
+            en: "What Would Wang Yangming Do? · Fact sheet",
+            "zh-CN": "阳明何为 · 事实页",
+            "zh-TW": "陽明何為 · 事實頁",
+          },
+          "2de1f2c1f0fcd5b9e00b0065564fa0b49f179ba8d319bee2d30d2023921189fb": {
+            en: "What Would Wang Yangming Do?",
+            "zh-CN": "阳明何为",
+            "zh-TW": "陽明何為",
+          },
+          "2494e0a07b259e913eb508826214577b9c324a7c10a666ccb64285064f356bae": {
+            en: "Should I claim the credit? Begin with the question.",
+            "zh-CN": "这份功劳，该不该争？先从问心开始。",
+            "zh-TW": "這份功勞，該不該爭？先從問心開始。",
+          },
+          "535d4d294bb037e0a84d6072020777fbb2f791e0f902c2a35bc9ed9888d64f69": {
+            en: "A colleague presented your analysis as their own. Before deciding what to do, distinguish what happened from what you hope to gain.",
+            "zh-CN":
+              "同事把你做的分析当成自己的成果汇报。决定如何行动之前，先区分发生的事实与自己想得到的东西。",
+            "zh-TW":
+              "同事把你做的分析當成自己的成果彙報。決定如何行動之前，先區分發生的事實與自己想得到的東西。",
+          },
+          "6bf54607db9a770c3008602ca17aead29504395d1273758563e9fa692277fe55": {
+            en: "What Would Wang Yangming Do? workflow",
+            "zh-CN": "阳明何为的流程",
+            "zh-TW": "陽明何為的流程",
+          },
+          fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660: {
+            en: "Facts · what happened?",
+            "zh-CN": "心之体 · 发生何事",
+            "zh-TW": "心之體 · 發生何事",
+          },
+          "6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa": {
+            en: "Motives · what moves me?",
+            "zh-CN": "意之动 · 何念在动",
+            "zh-TW": "意之動 · 何念在動",
+          },
+          "087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186": {
+            en: "Conscience · what is right?",
+            "zh-CN": "良知 · 如何辨明",
+            "zh-TW": "良知 · 如何辨明",
+          },
+          c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5: {
+            en: "Action · what will I do?",
+            "zh-CN": "知行 · 愿行何事",
+            "zh-TW": "知行 · 願行何事",
+          },
+          "2e2269e416466ae416b804df9c7e9dbfa9dd7b69ca65c70fe3ec1da559c13db0": {
+            en: "Reflection stages",
+            "zh-CN": "问心阶段",
+            "zh-TW": "問心階段",
+          },
+          dd6132cc6f9a4226705218ffb6311ca14464e57cc048ed6c5be1b137eb314b62: {
+            en: "Days for one concrete proposed action",
+            "zh-CN": "提出具体行动的天数范围",
+            "zh-TW": "提出具體行動的天數範圍",
+          },
+          ce82c974ec7629c75eaede1662a99c0d38a67e2c1319c6fbddc4beb698d89c2a: {
+            en: "Stage-by-stage streamed responses",
+            "zh-CN": "逐阶段流式回答",
+            "zh-TW": "逐階段流式回答",
+          },
+          "748dd06ac59b77b79389d4429a9e963cdabf4163dca8f5f003d0cadb0b3006f5": {
+            en: "Wang Yangming's Four-Sentence Teaching and human agency",
+            "zh-CN": "阳明四句教与人的能动性",
+            "zh-TW": "陽明四句教與人的能動性",
+          },
+          ed12c8643dd396797688d05289b8965d6ff529a87e386e7d9c785fbd467f7324: {
+            en: "The same situation is examined through facts, motives, conscience and action. AI can organize the account and ask questions; the person interprets their motives and chooses an action they can answer for.",
+            "zh-CN":
+              "同一情境从事实、动机、良知与行动来省察。AI 可以整理经过并提出问题；当事人解释自己的动机，选择愿意承担后果的行动。",
+            "zh-TW":
+              "同一情境從事實、動機、良知與行動來省察。AI 可以整理經過並提出問題；當事人解釋自己的動機，選擇願意承擔後果的行動。",
+          },
+          "436868f8a707c8c0c1da994aaa6c2c2fad01abb8c31609cbbd12e5cd0d3cf879": {
+            en: "One situation, four perspectives",
+            "zh-CN": "同一件事，四个观察角度",
+            "zh-TW": "同一件事，四個觀察角度",
+          },
+          ff615ecadd64c9f1cbbdd0d7877b7c9c6a6fbb86bcb77ea6ac0c049ef731b189: {
+            en: "The Four-Sentence Teaching maps to a sequence: clarify the situation before judging, name competing motives, ask what conscience already recognizes, and choose an action. These stages are questions addressed to the person, not a claim that software can assign moral worth.",
+            "zh-CN":
+              "四句教对应一个流程：判断前澄清情境、说出相互竞争的动机、追问良知已经认得什么、再选择行动。这些阶段向当事人发问，并非声称软件能够判定人的道德价值。",
+            "zh-TW":
+              "四句教對應一個流程：判斷前澄清情境、說出相互競爭的動機、追問良知已經認得什麼、再選擇行動。這些階段向當事人發問，並非聲稱軟件能夠判定人的道德價值。",
+          },
+          "350536c8bf92cc0749b40720d2ae9ceca8bd89104c95c79d89bcf7eae6daa7a3": {
+            en: "Knowing and doing",
+            "zh-CN": "知行合一",
+            "zh-TW": "知行合一",
+          },
+          fddbea7668bbb2a960a30c27e8afdf1563335f293a21f86bd4ec00f6114862d0: {
+            en: "The action-stage prompt asks for one concrete step within seven days. In the credit dispute, that might be a private conversation about contribution and future attribution. The point is to articulate a feasible action; generating that sentence does not establish that it happened.",
+            "zh-CN":
+              "行动阶段提示要求提出七日内可行的一件具体事。在争取署名的案例中，可以是私下核对贡献并商量今后如何署名。重点是说清可行行动；生成这句话不等于行动已经发生。",
+            "zh-TW":
+              "行動階段提示要求提出七日內可行的一件具體事。在爭取署名的案例中，可以是私下核對貢獻並商量今後如何署名。重點是說清可行行動；生成這句話不等於行動已經發生。",
+          },
+          "83549fa875e65b6916728ca86937837d07dec540584793c4a1b5114d06532c43": {
+            en: "Four-stage reflection with grounded retrieval",
+            "zh-CN": "结合经典检索的四阶问心",
+            "zh-TW": "結合經典檢索的四階問心",
+          },
+          af1f20bf40e6236d2705e0cfa4eb9dc49b724c248fd79ab5d1f6f250486ab6c7: {
+            en: "A React portal sends a situation to an Express backend. Stage-specific prompts guide generated reflections; semantic retrieval supplies relevant classical passages when available. Server-sent events stream responses. xAPI events can be forwarded to a configured LRS.",
+            "zh-CN":
+              "React 门户把情境交给 Express 后端。分阶提示引导生成省察内容；语义检索在有贴切材料时提供经典段落。服务器发送事件逐段呈现回答。xAPI 事件可转发到已配置的 LRS。",
+            "zh-TW":
+              "React 門戶把情境交給 Express 後端。分階提示引導生成省察內容；語義檢索在有貼切材料時提供經典段落。服務器發送事件逐段呈現回答。xAPI 事件可轉發到已配置的 LRS。",
+          },
+          dad9c8e34139800eef731b70f17a1b73d088c8bfd9cdaeba93f737aa22c121b7: {
+            en: "Classical retrieval with attribution",
+            "zh-CN": "带出处的经典检索",
+            "zh-TW": "帶出處的經典檢索",
+          },
+          "9ac07881afdd8518ddacc029a70b73ce6252c8bdfd22315fe896596a74ddf8a3": {
+            en: "The server retrieves relevant corpus passages by semantic similarity. Prompts restrict quotations to supplied material and prefer plain explanation when no fitting passage is available. Relevance and textual accuracy still require contextual reading; an AI-generated quotation is not a verified edition.",
+            "zh-CN":
+              "服务端按语义相似度检索语料段落。提示限制只引用所提供材料，没有贴切段落时宁可用白话解释。关联性与文字准确性仍需结合语境阅读；AI 生成引文不是经过校勘的版本。",
+            "zh-TW":
+              "服務端按語義相似度檢索語料段落。提示限制只引用所提供材料，沒有貼切段落時寧可用白話解釋。關聯性與文字準確性仍需結合語境閱讀；AI 生成引文不是經過校勘的版本。",
+          },
+          "1da683cb11e22270b1ac908c6b0f46869bca8ba1444ec2dd9452b4a22a83adad": {
+            en: "Prompts, streaming and process events",
+            "zh-CN": "提示、流式呈现与过程事件",
+            "zh-TW": "提示、流式呈現與過程事件",
+          },
+          b20c099002e26565c71e59e1da894177cc0c3711ab9671f9d59f89f73a5a15c5: {
+            en: "Stage-specific prompts handle the same submitted situation and stream the generated response through server-sent events. Scenario generation can use a declared life stage and chosen script/style. Process events describe timing, output and retrieved passage references when configured for an LRS.",
+            "zh-CN":
+              "分阶提示处理同一提交情境，通过服务器发送事件逐段呈现回答。情境生成可使用自陈人生阶段及所选字形语体。配置 LRS 后，过程事件描述耗时、输出及检索段落引用。",
+            "zh-TW":
+              "分階提示處理同一提交情境，通過服務器發送事件逐段呈現回答。情境生成可使用自陳人生階段及所選字形語體。配置 LRS 後，過程事件描述耗時、輸出及檢索段落引用。",
+          },
+          "00e48a80d6d8aee7a6585c64138b848fc85be5845d95ec1fca048813a252e82b": {
+            en: "A personal question, a classroom case, a team discussion.",
+            "zh-CN": "一个人的困惑，一堂课的案例，一次团队讨论。",
+            "zh-TW": "一個人的困惑，一堂課的案例，一次團隊討論。",
+          },
+          e2c65521a19b1e32bdb7a85a4e2b21057c13838eba021a9ff653ab9a51048b19: {
+            en: "Bring a workplace disagreement or family dilemma, or choose a starter situation. Compare the facts people notice, the motives they name and a concrete next step. Scenario generation can adapt prompts to a declared life stage.",
+            "zh-CN":
+              "带入职场分歧或家庭两难，或选择起始情境。比较各人注意的事实、说出的动机与具体下一步。情境生成可按自陈的人生阶段调整提示。",
+            "zh-TW":
+              "帶入職場分歧或家庭兩難，或選擇起始情境。比較各人注意的事實、說出的動機與具體下一步。情境生成可按自陳的人生階段調整提示。",
+          },
+          "63259a718f77301221209cf0065766e407adda70f481f1429abda606c6ef835f": {
+            en: "A family dilemma",
+            "zh-CN": "家庭两难",
+            "zh-TW": "家庭兩難",
+          },
+          "1ea0e508a9aaa24d57bbb25e41449923a7c2f8e4d9633fa9c11ae6df73989421": {
+            en: "A parent wants to remain independent while an adult child hopes they will move in. Start with what each person actually said. Then distinguish care, fear and the wish to control before proposing a conversation or small action the person is willing to take.",
+            "zh-CN":
+              "父母希望保持独立，成年子女却想接他们同住。先从各人实际说过的话开始，再区分照顾、害怕及控制的愿望，最后提出自己愿意开展的一次谈话或小行动。",
+            "zh-TW":
+              "父母希望保持獨立，成年子女卻想接他們同住。先從各人實際說過的話開始，再區分照顧、害怕及控制的願望，最後提出自己願意開展的一次談話或小行動。",
+          },
+          fb9da43d2e73d66e3b1b1698ded0fd3857ec9ec7caadece967dbd9b53c77c34b: {
+            en: "A classroom or team case",
+            "zh-CN": "课堂或团队案例",
+            "zh-TW": "課堂或團隊案例",
+          },
+          "641b02ddafa77961467bcd1dde7184680a7f6be364fd5bcf494ce2b050351673": {
+            en: "Use a shared academic-integrity or workplace-credit situation. Ask participants to separate known facts from assumptions, compare the question they would ask the other person and explain why they chose a particular next step. Disagreement becomes material for reflection.",
+            "zh-CN":
+              "使用共同的学术诚信或职场署名情境。请参与者区分已知事实与假设，比较会向对方提出的问题，并说明为何选择某个下一步。分歧成为省察的材料。",
+            "zh-TW":
+              "使用共同的學術誠信或職場署名情境。請參與者區分已知事實與假設，比較會向對方提出的問題，並說明為何選擇某個下一步。分歧成為省察的材料。",
+          },
+          a407da53b8d288b0aee3cf6b7b66125bb5e0f11b7204e1df32cfda1fa4698be3: {
+            en: "Turn an abstract judgment into an accountable step.",
+            "zh-CN": "把抽象判断变成愿意承担的一步。",
+            "zh-TW": "把抽象判斷變成願意承擔的一步。",
+          },
+          "80cd965d5485bed6e86aa9b7d56aca5ec3a48a370567c981cc2ebf99b197cab9": {
+            en: "Seeing stages side by side helps identify where an assumption entered. Process events describe system generation, not a person's moral growth. Evaluating judgment or later action requires separate human evidence.",
+            "zh-CN":
+              "并列查看各阶段有助于发现假设从何处进入。过程事件描述系统生成，不代表人的道德成长。评价判断或后续行动仍需要另外收集人的证据。",
+            "zh-TW":
+              "並列查看各階段有助於發現假設從何處進入。過程事件描述系統生成，不代表人的道德成長。評價判斷或後續行動仍需要另外收集人的證據。",
+          },
+          "81eb0949f1efcd8e6f5fa34d3b83eed53f62318d6ea4743a41c44a1dc3ad83c0": {
+            en: "For the person reflecting",
+            "zh-CN": "对省察者",
+            "zh-TW": "對省察者",
+          },
+          bc30bce80b739f35188779b44e579bcfb918943911de94517afcfc42cd5951a0: {
+            en: "Parallel stages make it easier to revisit where an assumption entered the account and whether an action matches the stated motive. The person can disagree with the model's framing. The portal's own prompt rules say it is not Wang Yangming or his representative.",
+            "zh-CN":
+              "并列阶段更便于回看假设从哪里进入叙述，以及行动是否符合自己说出的动机。当事人可以不同意模型的框架。门户自身提示规则明确说明它不是王阳明本人或其代言人。",
+            "zh-TW":
+              "並列階段更便於回看假設從哪裡進入敘述，以及行動是否符合自己說出的動機。當事人可以不同意模型的框架。門戶自身提示規則明確說明它不是王陽明本人或其代言人。",
+          },
+          "1f5dd4797a194af3289972c84378432240b10524c108d9b5e65fc43e9e243146": {
+            en: "For facilitators and researchers",
+            "zh-CN": "对带领者与研究者",
+            "zh-TW": "對帶領者與研究者",
+          },
+          da27c560d35eee9b4a7548e50a56431bca0a2062aa13a61fd2f4539aef63a04c: {
+            en: "A facilitator can ask where participants first diverged: facts, motives, judgment or action. LRS events may describe how the system generated its reflection. Studying the person's reasoning or later behavior requires separate consent, records and an appropriate evaluation design.",
+            "zh-CN":
+              "带领者可以追问参与者最早在何处分歧：事实、动机、判断还是行动。LRS 事件可以描述系统如何生成省察。研究人的推理或后续行为，还需要另外的同意、记录及适当评价设计。",
+            "zh-TW":
+              "帶領者可以追問參與者最早在何處分歧：事實、動機、判斷還是行動。LRS 事件可以描述系統如何生成省察。研究人的推理或後續行為，還需要另外的同意、記錄及適當評價設計。",
+          },
+          "5145625c97c864afea6e51ff8f0047d0fac0ae82ba8d9afd3b8cef04b081559d": {
+            en: "Live reflection depends on configured model and corpus services. Classical passages need contextual reading; generated counsel does not replace the person's judgment.",
+            "zh-CN":
+              "实时问心依赖已配置的模型与语料服务。经典段落需要结合语境阅读；生成的建议不能替代当事人的判断。",
+            "zh-TW":
+              "實時問心依賴已配置的模型與語料服務。經典段落需要結合語境閱讀；生成的建議不能替代當事人的判斷。",
+          },
+          abe4250afe4bc6646ecd26c99fb0ed4c10cc7774e117e9f87c51e699e6541112: {
+            en: "What Would Wang Yangming Do? · Introduction",
+            "zh-CN": "阳明何为 · 导览",
+            "zh-TW": "陽明何為 · 導覽",
+          },
+          f0e624640974dd1125d75a6c304f19100078eb5944a22c8415ebcf09fbd48a20: {
+            en: "01 / 11",
+            "zh-CN": "01 / 11",
+            "zh-TW": "01 / 11",
+          },
+          "57db3a1e4c8f2f10dea134ae167af4c1105800899fe020ec747baff87e9679e9": {
+            en: "02 / 11",
+            "zh-CN": "02 / 11",
+            "zh-TW": "02 / 11",
+          },
+          f3d008131317c5b6ec8ca8996de16823f79262f151ad05305409d568ecbe343d: {
+            en: "03 / 11",
+            "zh-CN": "03 / 11",
+            "zh-TW": "03 / 11",
+          },
+          "6bb57494ad8dffc28805804b2f2b7761b9273bc6eac3c13e3395dae2be221efb": {
+            en: "04 / 11",
+            "zh-CN": "04 / 11",
+            "zh-TW": "04 / 11",
+          },
+          e6e9906fd21d7ca7c8de73067c4397d0f9833f500e1229e188901b2092524ff9: {
+            en: "Facts · what happened? → Motives · what moves me? → Conscience · what is right? → Action · what will I do?",
+            "zh-CN":
+              "心之体 · 发生何事 → 意之动 · 何念在动 → 良知 · 如何辨明 → 知行 · 愿行何事",
+            "zh-TW":
+              "心之體 · 發生何事 → 意之動 · 何念在動 → 良知 · 如何辨明 → 知行 · 願行何事",
+          },
+          d965dc51c8930cceb648c418401f795e69f7340eec594a5b11e77dc6ac12ca48: {
+            en: "05 / 11",
+            "zh-CN": "05 / 11",
+            "zh-TW": "05 / 11",
+          },
+          "1ed7c507c00a651ce4aa779a8dacfc8f87cb61e0596cb1f25e83109e22e59151": {
+            en: "06 / 11",
+            "zh-CN": "06 / 11",
+            "zh-TW": "06 / 11",
+          },
+          "6e04def4dffeaaebebc821707bb6c2c51c51637f4976faa5ea7e4bd3b387c034": {
+            en: "07 / 11",
+            "zh-CN": "07 / 11",
+            "zh-TW": "07 / 11",
+          },
+          "84b95bf1044558bd7e870216cab4f19c318508b63ca185b71fc5da70c8b9d6da": {
+            en: "08 / 11",
+            "zh-CN": "08 / 11",
+            "zh-TW": "08 / 11",
+          },
+          d0544f86830183a8e94f01e2239093af854957e2c723bb3015803a89cf0ebefb: {
+            en: "09 / 11",
+            "zh-CN": "09 / 11",
+            "zh-TW": "09 / 11",
+          },
+          "82e4075fe0ada1c21453a484dc8bd4aaa9a174c383970103ac158e059389dbd8": {
+            en: "10 / 11",
+            "zh-CN": "10 / 11",
+            "zh-TW": "10 / 11",
+          },
+          ac5903f050b8f5ead5746ea8b79443a16ef9af912424be1d8734533eb9294575: {
+            en: "11 / 11",
+            "zh-CN": "11 / 11",
+            "zh-TW": "11 / 11",
+          },
+          "3bc69554fd58dd340be4be002eba16db1ed9edeb4d852ba15cc3133e983f6aec": {
+            en: "Scene 1",
+            "zh-CN": "第 1 幕",
+            "zh-TW": "第 1 幕",
+          },
+          f7188e335846b2eb9a4fca4dda4b4b338c963b639498a9ffea88bc0f95af16f4: {
+            en: "Scene 2",
+            "zh-CN": "第 2 幕",
+            "zh-TW": "第 2 幕",
+          },
+          "5b7b9504143e12e4a5eac911a4bafd14120d9fba78e7953f827d81aac000691e": {
+            en: "Scene 3",
+            "zh-CN": "第 3 幕",
+            "zh-TW": "第 3 幕",
+          },
+          "0a1aa23bf354c8434990cf223c313f3342f21f2879eb2c8e72c8c20ff998c03b": {
+            en: "Scene 4",
+            "zh-CN": "第 4 幕",
+            "zh-TW": "第 4 幕",
+          },
+          "3333e3a42d482c17f229ae61f697350d49e267c83a797c2728ca118056a42a00": {
+            en: "Scene 5",
+            "zh-CN": "第 5 幕",
+            "zh-TW": "第 5 幕",
+          },
+          "3817901395d979db5f52d4a0114d61b193f78801665a2cb93c06570d339ae2e9": {
+            en: "Scene 6",
+            "zh-CN": "第 6 幕",
+            "zh-TW": "第 6 幕",
+          },
+          e1d49613735e63e8bdea4d9b0e879809c3dc8b530a3489f2d457385d84c2ab6c: {
+            en: "Scene 7",
+            "zh-CN": "第 7 幕",
+            "zh-TW": "第 7 幕",
+          },
+          "1291c2e5521b33ea5ec99b60d5e19bfea00b0faa34b548bd463307306bb02d59": {
+            en: "Scene 8",
+            "zh-CN": "第 8 幕",
+            "zh-TW": "第 8 幕",
+          },
+          "146535bdc32b9fc4095cc1f926c3bdd5be0f6a1fe44748b744560b423eca871e": {
+            en: "Scene 9",
+            "zh-CN": "第 9 幕",
+            "zh-TW": "第 9 幕",
+          },
+          e85d489e4f269f1b8964d29cb1cc3337204aa5997e8092a93ccb37fa364c94f6: {
+            en: "Scene 10",
+            "zh-CN": "第 10 幕",
+            "zh-TW": "第 10 幕",
+          },
+          "7a4b45e9e7b688062e1908ba9aedecd13bfbeda41b966352193409ed591a88c6": {
+            en: "Scene 11",
+            "zh-CN": "第 11 幕",
+            "zh-TW": "第 11 幕",
+          },
+        };
+        let locale = "en";
+        const aliases = {
+          en: "en",
+          zh: "zh-CN",
+          "zh-cn": "zh-CN",
+          "zh-hans": "zh-CN",
+          cn: "zh-CN",
+          "zh-tw": "zh-TW",
+          "zh-hant": "zh-TW",
+          tw: "zh-TW",
+        };
+        const hashParams = () => {
+          const raw = location.hash.slice(1);
+          return raw.includes("=")
+            ? new URLSearchParams(raw)
+            : new URLSearchParams({ lang: raw });
+        };
+        const tr = (id) => catalog[id]?.[locale] ?? catalog[id]?.en ?? "";
+        function translate() {
+          const params = hashParams();
+          locale =
+            aliases[
+              (params.get("lang") || params.get("locale") || "en").toLowerCase()
+            ] || "en";
+          document.documentElement.lang = locale;
+          document.querySelector("#language").value = locale;
+          document.querySelectorAll("[data-i18n]").forEach((el) => {
+            el.textContent = tr(el.dataset.i18n);
+          });
+          for (const attr of ["aria-label", "title"])
+            document
+              .querySelectorAll("[data-i18n-" + attr + "]")
+              .forEach((el) =>
+                el.setAttribute(attr, tr(el.getAttribute("data-i18n-" + attr))),
+              );
+          document.querySelectorAll("[data-locale-link]").forEach((el) => {
+            const u = new URL(el.getAttribute("href"), location.href);
+            u.hash = "lang=" + locale;
+            el.setAttribute("href", u.pathname + u.search + u.hash);
+          });
+          render();
+          const section = params.get("section");
+          if (section)
+            document
+              .getElementById(section)
+              ?.scrollIntoView({ block: "start" });
+        }
+        document.querySelectorAll('a[href^="#"]').forEach((a) =>
+          a.addEventListener("click", (e) => {
+            e.preventDefault();
+            const p = hashParams();
+            p.set("lang", locale);
+            p.set("section", a.getAttribute("href").slice(1));
+            location.hash = p.toString();
+          }),
+        );
+        document.querySelector("#language").addEventListener("change", (e) => {
+          const p = hashParams();
+          p.set("lang", e.target.value);
+          location.hash = p.toString();
         });
-        const format = (time) =>
-          Math.floor(time / 60) + ':' + String(Math.floor(time % 60)).padStart(2, '0');
-        const endTime = format(total);
-        let elapsed = 0;
-        let active = -1;
-        let playing = true;
-        let frame = null;
-        let previous = null;
-        let lastSecond = -1;
-        const buttons = scenes.map((scene, index) => {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.title = '第' + (index + 1) + '幕 · ' + scene.dataset.label;
-          button.setAttribute('aria-label', button.title);
-          button.addEventListener('click', () => seek(index));
-          dots.append(button);
-          return button;
+        window.addEventListener("hashchange", translate);
+        const scenes = Array.from(document.querySelectorAll("[data-dur]"));
+        const durations = scenes.map((el) => Number(el.dataset.dur) * 1000),
+          total = durations.reduce((a, b) => a + b, 0);
+        if (total !== 120000)
+          throw Error("The introduction must total 120 seconds");
+        let elapsed = 0,
+          playing = true,
+          last = null,
+          current = -1;
+        const toggle = document.querySelector("#toggle"),
+          bar = document.querySelector("#bar"),
+          progress = document.querySelector("#progress"),
+          clock = document.querySelector("#clock"),
+          end = document.querySelector("#replay-overlay");
+        const pauseId =
+            "858e4ba7a29fd38b630ed73a79e2738333b3fc6778fafa90252f5556c1262fdc",
+          playId =
+            "436e61016e26fcb773b9725745cbbf0afe7f001ea26041a814a7712c2925c442";
+        const dots = scenes.map((scene, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.textContent = String(i + 1);
+          b.dataset.i18nAriaLabel = Object.keys(catalog).find(
+            (id) => catalog[id].en === "Scene " + (i + 1),
+          );
+          b.addEventListener("click", () => seek(i));
+          document.querySelector("#dots").append(b);
+          return b;
         });
-        progress.max = total;
-        player.querySelector('.console').hidden = false;
-
+        const startOf = (i) => durations.slice(0, i).reduce((a, b) => a + b, 0);
+        function seek(i) {
+          elapsed = startOf(Math.max(0, Math.min(i, scenes.length - 1)));
+          last = null;
+          end.hidden = true;
+          render();
+        }
         function render() {
-          const finished = elapsed >= total;
-          const index = finished
-            ? scenes.length
-            : starts.findLastIndex((start) => elapsed >= start);
-          if (index !== active) {
-            if (active >= 0 && active < scenes.length) {
-              scenes[active].classList.remove('is-active');
-              scenes[active].hidden = true;
-              buttons[active].removeAttribute('aria-current');
+          let accumulated = 0,
+            index = scenes.length - 1;
+          for (let i = 0; i < scenes.length; i++) {
+            if (elapsed < accumulated + durations[i]) {
+              index = i;
+              break;
             }
-            ending.hidden = !finished;
-            if (!finished) {
-              scenes[index].hidden = false;
-              scenes[index].classList.add('is-active');
-              buttons[index].setAttribute('aria-current', 'step');
-            } else if (document.activeElement === toggle) {
-              replay.focus({ preventScroll: true });
-            }
-            active = index;
+            accumulated += durations[i];
           }
-          progress.value = elapsed;
-          const second = Math.floor(elapsed);
-          if (second !== lastSecond) {
-            clock.textContent = format(second) + ' / ' + endTime;
-            lastSecond = second;
+          if (current !== index) {
+            current = index;
+            scenes.forEach((s, i) => {
+              s.classList.toggle("active", i === index);
+              s.setAttribute("aria-hidden", String(i !== index));
+              s.inert = i !== index;
+            });
           }
-          player.classList.toggle('paused', !playing);
-          toggle.disabled = finished;
-          const label = playing ? '暂停' : '播放';
-          if (toggle.textContent !== label) toggle.textContent = label;
-        }
-        function advance(now) {
-          if (previous !== null)
-            elapsed = Math.min(total, elapsed + Math.max(0, now - previous) / 1000);
-          previous = now;
-          if (elapsed >= total) playing = false;
-        }
-        function tick(now) {
-          frame = null;
-          advance(now);
-          render();
-          if (playing) frame = requestAnimationFrame(tick);
-        }
-        function schedule() {
-          if (frame !== null) cancelAnimationFrame(frame);
-          frame = null;
-          previous = null;
-          if (playing && !document.hidden) {
-            previous = performance.now();
-            frame = requestAnimationFrame(tick);
-          }
-          render();
-        }
-        function seek(index) {
-          if (index < 0 || index >= scenes.length) return;
-          if (elapsed >= total) playing = true;
-          elapsed = starts[index];
-          schedule();
+          dots.forEach((b, i) => {
+            b.setAttribute("aria-current", i === index ? "step" : "false");
+            if (b.dataset.i18nAriaLabel)
+              b.setAttribute("aria-label", tr(b.dataset.i18nAriaLabel));
+          });
+          bar.style.width = (elapsed / total) * 100 + "%";
+          progress.setAttribute(
+            "aria-valuenow",
+            String(Math.floor(elapsed / 1000)),
+          );
+          const sec = Math.min(120, Math.floor(elapsed / 1000));
+          clock.textContent =
+            Math.floor(sec / 60) +
+            ":" +
+            String(sec % 60).padStart(2, "0") +
+            " / 2:00";
+          toggle.textContent = tr(playing ? pauseId : playId);
+          toggle.setAttribute("aria-label", toggle.textContent);
+          toggle.setAttribute("aria-pressed", String(!playing));
         }
         function playPause() {
-          if (elapsed >= total) {
-            seek(0);
-          } else {
-            const wasPlaying = playing;
-            if (wasPlaying && previous !== null) advance(performance.now());
-            playing = !wasPlaying;
-            schedule();
-          }
+          playing = !playing;
+          last = null;
+          render();
         }
-        toggle.addEventListener('click', playPause);
-        replay.addEventListener('click', () => {
-          seek(0);
-          toggle.focus({ preventScroll: true });
+        toggle.addEventListener("click", playPause);
+        document.querySelector("#replay").addEventListener("click", () => {
+          elapsed = 0;
+          playing = true;
+          last = null;
+          end.hidden = true;
+          current = -1;
+          render();
+          toggle.focus();
         });
-        document.addEventListener('visibilitychange', () => {
-          if (document.hidden && playing && previous !== null) advance(performance.now());
-          schedule();
-        });
-        document.addEventListener('keydown', (event) => {
-          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-            event.preventDefault();
-            seek(active + (event.key === 'ArrowRight' ? 1 : -1));
-          } else if (event.code === 'Space' && !event.target.closest('a, #toggle, #replay')) {
-            event.preventDefault();
-            if (!event.repeat) playPause();
+        document.addEventListener("keydown", (e) => {
+          if (e.target.closest("button,a,select,input,textarea") || !end.hidden)
+            return;
+          if (e.code === "Space") {
+            e.preventDefault();
+            playPause();
+          } else if (e.key === "ArrowRight") {
+            e.preventDefault();
+            seek(current + 1);
+          } else if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            seek(current - 1);
           }
         });
-        schedule();
+        document.addEventListener("visibilitychange", () => {
+          last = null;
+        });
+        function tick(now) {
+          if (playing && !document.hidden && end.hidden) {
+            if (last !== null)
+              elapsed = Math.min(total, elapsed + Math.max(0, now - last));
+            last = now;
+            render();
+            if (elapsed >= total) {
+              playing = false;
+              end.hidden = false;
+              document.querySelector("#replay").focus();
+              render();
+            }
+          } else last = null;
+          requestAnimationFrame(tick);
+        }
+        translate();
+        requestAnimationFrame(tick);
+        window.showcaseI18n = Object.freeze({
+          catalog,
+          get locale() {
+            return locale;
+          },
+        });
       })();
     </script>
   </body>

@@ -1,568 +1,1470 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       name="description"
-      content="以一个职场困境走过阳明何为的四阶问心，了解王阳明心学如何进入 AI 辅助的日常判断与行动。"
+      content="Should I claim the credit? Begin with the question."
     />
-    <title>阳明何为 · 产品事实页</title>
+    <title
+      data-i18n="b6a2ce673d18bed9016b1d590b25f6d98ee0565843d7f479f7900ec5de145866"
+    >
+      What Would Wang Yangming Do? · Fact sheet
+    </title>
     <style>
       :root {
-        color-scheme: light;
-        --paper: #f4ecdc;
-        --sheet: #fbf6ea;
-        --ink: #1a1612;
-        --soft: #51493e;
-        --rule: #cdbfa6;
-        --red: #a8261b;
-        --dark: #292a22;
-        --serif: 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', SimSun, Georgia, serif;
-        --sans: 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', system-ui, sans-serif;
+        --bg: #f4f0e6;
+        --ink: #242d28;
+        --accent: #977347;
+        --line: color-mix(in srgb, var(--ink) 23%, transparent);
       }
       * {
         box-sizing: border-box;
       }
+      html {
+        scroll-behavior: smooth;
+        color-scheme: light dark;
+      }
       body {
         margin: 0;
-        background: var(--paper);
+        background: var(--bg);
         color: var(--ink);
-        font-family: var(--serif);
-        line-height: 1.75;
-      }
-      h1,
-      h2,
-      h3,
-      p,
-      figure,
-      dl,
-      dd,
-      ol {
-        margin: 0;
+        font:
+          17px/1.65 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
       }
       a {
         color: inherit;
         text-underline-offset: 0.25em;
       }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 0.6rem 0.85rem;
+        cursor: pointer;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 5px;
+      }
+      button:hover,
       a:hover {
-        color: var(--red);
+        color: var(--accent);
       }
-      a:focus-visible {
-        outline: 3px solid var(--red);
-        outline-offset: 4px;
-      }
-      .wrap {
-        width: min(1140px, 88%);
-        margin-inline: auto;
+      [hidden] {
+        display: none !important;
       }
       .skip {
         position: absolute;
-        top: -5em;
-        z-index: 2;
-        background: var(--sheet);
-        padding: 0.6em;
+        top: -90px;
+        left: 1rem;
+        z-index: 50;
       }
       .skip:focus {
-        top: 8px;
+        top: 1rem;
+        background: var(--bg);
+        padding: 0.5rem;
       }
-      .mast {
-        border-bottom: 1px solid var(--rule);
-      }
-      .mast .wrap,
-      .brand,
-      .links {
+      .masthead {
         display: flex;
-        align-items: center;
-      }
-      .mast .wrap {
-        min-height: 74px;
-        justify-content: space-between;
         gap: 1rem;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 1.1rem clamp(1rem, 5vw, 5rem);
+        border-bottom: 1px solid var(--line);
       }
       .brand {
-        gap: 0.7rem;
-        font-size: 1.12rem;
-        font-weight: 700;
+        font-size: 0.82rem;
+        letter-spacing: 0.08em;
         text-decoration: none;
       }
-      .seal {
-        background: var(--red);
-        color: var(--sheet);
-        display: inline-grid;
-        width: 2.05rem;
-        height: 2.05rem;
-        place-items: center;
-        outline: 1px solid var(--sheet);
-        outline-offset: -4px;
-        transform: rotate(-3deg);
+      .locale {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 0.85rem;
       }
-      .links {
-        gap: clamp(0.8rem, 3vw, 2.2rem);
-        font: 500 0.88rem/1.3 var(--sans);
+      .shell {
+        max-width: 1240px;
+        margin: auto;
+        padding: clamp(1rem, 5vw, 5rem);
       }
-      .links a {
-        padding-block: 0.8rem;
-        text-decoration: none;
-      }
-      .links a:last-child {
-        color: var(--red);
+      .eyebrow {
+        font-size: 0.76rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 0 0 1.4rem;
       }
       .hero {
         display: grid;
-        grid-template-columns: 1.1fr 0.9fr;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 3rem;
         align-items: center;
-        gap: clamp(2rem, 7vw, 7rem);
-        padding-block: clamp(3rem, 7vw, 6.2rem);
+        padding: 2rem 0 4rem;
       }
-      .kicker,
-      .english {
-        display: block;
-        color: var(--red);
-        font: 650 0.76rem/1.65 var(--sans);
-        letter-spacing: 0.1em;
+      .hero h1 {
+        font-size: clamp(2.4rem, 5.3vw, 5rem);
+        line-height: 1.08;
+        letter-spacing: -0.045em;
+        margin: 0.4rem 0 1.5rem;
+        overflow-wrap: anywhere;
       }
-      h1 {
-        font-size: clamp(3.05rem, 6.2vw, 6rem);
-        line-height: 1.15;
-        letter-spacing: -0.05em;
-        margin-block: 0.65rem 1.3rem;
+      .lead {
+        font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+        line-height: 1.5;
+        opacity: 0.85;
       }
-      .hero-copy {
-        max-width: 35em;
-        color: var(--soft);
-        font-size: clamp(1rem, 1.55vw, 1.18rem);
-      }
-      .case {
-        position: relative;
-        background: var(--dark);
-        color: var(--sheet);
-        padding: clamp(1.45rem, 3.4vw, 3.2rem);
-        border-top: 5px solid var(--red);
-        box-shadow: 7px 7px 0 #e3d7bf;
-      }
-      .case figcaption {
+      .actions {
         display: flex;
         flex-wrap: wrap;
-        align-items: baseline;
-        gap: 0.55rem;
-        color: #e2cda3;
-        font: 500 0.84rem/1.6 var(--sans);
+        gap: 1rem;
+        margin-top: 2rem;
       }
-      .case figcaption span {
-        font-size: 0.73rem;
-        letter-spacing: 0.14em;
+      .cta {
+        display: inline-block;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 0.7rem 1rem;
+        text-decoration: none;
       }
-      .case blockquote {
-        margin: 1.3rem 0 0;
-        border-top: 1px solid #6c6958;
-        padding-top: 1.15rem;
-        font-size: clamp(1.12rem, 2vw, 1.48rem);
-        line-height: 1.8;
+      .primary {
+        background: var(--accent);
+        color: var(--bg);
+        border-color: var(--accent);
       }
-      .stats {
+      .band {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        border-block: 1px solid var(--ink);
-        padding-block: 1.3rem;
+        border-block: 1px solid var(--line);
+        padding: 1.7rem 0;
+        gap: 2rem;
       }
-      .stats div {
+      .band strong {
+        display: block;
+        font-size: 2.4rem;
+        line-height: 1.3;
+        font-weight: 500;
+      }
+      .band span {
+        font-size: 0.9rem;
+        opacity: 0.75;
+      }
+      .section-nav {
         display: flex;
-        gap: 1rem;
-        align-items: center;
-        padding-inline: clamp(1rem, 2.4vw, 2.8rem);
-        border-left: 1px solid var(--rule);
+        gap: 1.2rem;
+        flex-wrap: wrap;
+        padding: 2rem 0;
       }
-      .stats div:first-child {
-        border-left: none;
-        padding-left: 0;
-      }
-      .stats dt {
-        order: 1;
-        font: 500 0.9rem/1.55 var(--sans);
-      }
-      .stats dd {
-        font:
-          500 clamp(2.8rem, 4.3vw, 4rem)/1 Georgia,
-          serif;
-        color: var(--red);
-        font-variant-numeric: lining-nums;
-      }
-      .chapter {
+      .section {
         display: grid;
-        grid-template-columns: minmax(9rem, 1fr) 3fr;
-        gap: clamp(1.5rem, 5vw, 5rem);
-        padding-block: clamp(2.6rem, 5vw, 4.5rem);
-        border-bottom: 1px solid var(--rule);
+        grid-template-columns: 220px 1fr;
+        gap: 3rem;
+        padding: 3.5rem 0;
+        border-top: 1px solid var(--line);
       }
-      .english {
-        font-family: Georgia, serif;
-        font-style: italic;
-        font-weight: 400;
-        font-size: 1.05rem;
-        letter-spacing: 0;
+      .section h2 {
+        font-size: 1rem;
+        letter-spacing: 0.1em;
+        font-weight: 500;
+        color: var(--accent);
       }
-      h2 {
-        margin-top: 0.35rem;
-        font-size: clamp(1.65rem, 2.8vw, 2.5rem);
-        line-height: 1.4;
+      .section h3 {
+        font-size: clamp(1.45rem, 2.5vw, 2.1rem);
+        line-height: 1.35;
+        max-width: 30ch;
+        font-weight: 500;
+        margin-top: 0;
       }
-      h3 {
-        font-size: clamp(1.08rem, 1.5vw, 1.24rem);
-        line-height: 1.45;
+      .section p {
+        max-width: 70ch;
+        opacity: 0.84;
       }
-      .body-copy p,
-      .details dd,
-      .uses p,
-      .steps p {
-        color: var(--soft);
+      .how {
+        padding: 2rem 0 3rem;
       }
-      .body-copy p + p {
-        margin-top: 0.7rem;
-      }
-      .case-flow {
-        margin-top: 1.8rem;
-        padding: clamp(1.1rem, 2.5vw, 1.85rem);
-        background: var(--sheet);
-        border-inline-start: 3px solid var(--red);
-      }
-      .steps {
-        list-style: none;
-        padding: 0;
-        margin-top: 0.9rem;
-      }
-      .steps li {
+      .how ol {
         display: grid;
-        grid-template-columns: 2em minmax(4.5em, 6em) 1fr;
-        gap: 0.6rem;
-        align-items: baseline;
-        border-top: 1px solid var(--rule);
-        padding: 0.85rem 0;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.4rem;
+        padding-left: 1.4rem;
       }
-      .steps li:last-child {
-        padding-bottom: 0;
-      }
-      .ordinal {
-        color: var(--red);
-        font:
-          italic 1.04rem Georgia,
-          serif;
-      }
-      .stage-name {
-        font-weight: bold;
-      }
-      .details > div {
-        display: grid;
-        grid-template-columns: minmax(5rem, 7.8rem) 1fr;
-        gap: 1.25rem;
-        padding-block: 0.9rem;
-        border-top: 1px solid var(--rule);
-      }
-      .details > div:first-child {
-        border-top: 0;
-        padding-top: 0;
-      }
-      .details > div:last-child {
-        padding-bottom: 0;
-      }
-      .details dt {
-        font-weight: bold;
-      }
-      .uses {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 1.3rem;
-      }
-      .uses article {
-        border-top: 2px solid var(--red);
-        padding-top: 0.85rem;
-      }
-      .uses p {
-        margin-top: 0.5rem;
+      .how li {
+        padding-left: 0.2rem;
       }
       footer {
-        padding-block: 1.4rem 2rem;
-        font: 0.84rem/1.8 var(--sans);
-        color: var(--soft);
+        padding: 2rem 0;
+        border-top: 1px solid var(--line);
+        font-size: 0.85rem;
+        opacity: 0.8;
       }
-      footer .wrap {
+      .note {
+        border-left: 3px solid var(--accent);
+        padding-left: 1rem;
+      }
+      .diagram {
+        width: 100%;
+        height: auto;
+        overflow: visible;
+      }
+      .diagram .wire {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: 2;
+        stroke-dasharray: 8 8;
+        opacity: 0.65;
+      }
+      .diagram .node {
+        fill: var(--bg);
+        stroke: var(--line);
+        stroke-width: 1.5;
+      }
+      .diagram .active-node {
+        stroke: var(--accent);
+        stroke-width: 3;
+      }
+      .diagram .num {
+        fill: var(--accent);
+        font: 18px system-ui;
+      }
+      .diagram .label {
+        fill: var(--ink);
+        font: 14px system-ui;
+      }
+      .diagram .pulse {
+        fill: var(--accent);
+      }
+      .hero .wire,
+      .scene.active .wire {
+        animation: flow 12s linear infinite;
+      }
+      .hero .pulse,
+      .scene.active .pulse {
+        animation: breathe 3s ease-in-out infinite;
+      }
+      .scene .wire,
+      .scene .pulse {
+        animation: none;
+      }
+      @keyframes flow {
+        to {
+          stroke-dashoffset: -128;
+        }
+      }
+      @keyframes breathe {
+        50% {
+          opacity: 0.25;
+        }
+      }
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .teaser {
+        overflow-x: hidden;
+      }
+      .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.7rem;
+        margin-top: 2rem;
+      }
+      .detail-grid h4 {
+        font-size: 1.05rem;
+        margin: 0 0 0.7rem;
+        color: var(--accent);
+        font-weight: 500;
+      }
+      .detail-grid p {
+        font-size: 0.96rem;
+        margin: 0;
+      }
+      .diagram-steps {
+        display: none;
+      }
+      .stage {
+        position: relative;
+        min-height: calc(100dvh - 220px);
+      }
+      .scene {
+        display: none;
+        min-height: calc(100dvh - 220px);
+        grid-template-columns: 1.15fr 1fr;
+        align-items: center;
+        gap: 3rem;
+        padding: clamp(1.5rem, 5vw, 5rem);
+        max-width: 1440px;
+        margin: auto;
+      }
+      .scene.active {
+        display: grid;
+      }
+      .scene h1 {
+        font-size: clamp(2rem, 4.6vw, 4.5rem);
+        line-height: 1.15;
+        font-weight: 500;
+        letter-spacing: -0.04em;
+        overflow-wrap: anywhere;
+        margin: 0.4rem 0 1.5rem;
+      }
+      .scene p {
+        font-size: clamp(1rem, 1.7vw, 1.35rem);
+        max-width: 65ch;
+        opacity: 0.85;
+      }
+      .scene.active .copy {
+        animation: enter 0.8s both;
+      }
+      .scene .diagram {
+        max-height: 45dvh;
+      }
+      .player {
+        padding: 1rem clamp(1rem, 5vw, 5rem);
+        border-top: 1px solid var(--line);
+      }
+      .progress {
+        height: 4px;
+        background: var(--line);
+        margin-bottom: 1rem;
+      }
+      .progress > div {
+        height: 100%;
+        background: var(--accent);
+        width: 0;
+      }
+      .toolbar {
         display: flex;
+        align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 0.5rem 1rem;
+        gap: 1rem;
+      }
+      .dots {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .dots button {
+        width: 1.55rem;
+        height: 1.55rem;
+        border-radius: 50%;
+        padding: 0;
+        font-size: 0.66rem;
+      }
+      .dots button[aria-current="step"] {
+        background: var(--accent);
+        color: var(--bg);
+      }
+      .clock {
+        font-variant-numeric: tabular-nums;
+        font-size: 0.88rem;
+      }
+      .keyhelp {
+        font-size: 0.72rem;
+        opacity: 0.65;
+        margin: 0.7rem 0 0;
+      }
+      .replay {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: grid;
+        place-content: center;
+        padding: 1.5rem;
+        background: var(--bg);
+      }
+      .replay > div {
+        max-width: 780px;
+      }
+      .replay h2 {
+        font-size: clamp(2.1rem, 5vw, 4.5rem);
+        line-height: 1.15;
+      }
+      .replay .actions {
+        align-items: center;
       }
       @media (max-width: 760px) {
-        .wrap {
-          width: min(92%, 42rem);
+        .hero,
+        .scene {
+          grid-template-columns: 1fr;
+          gap: 1.5rem;
+        }
+        .detail-grid {
+          grid-template-columns: 1fr;
+        }
+        .diagram-steps {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 0.6rem 1.4rem;
+          padding-left: 1.1rem;
+          font-size: 0.88rem;
+        }
+        .scene .diagram {
+          max-height: 145px;
         }
         .hero {
-          grid-template-columns: 1fr;
-          gap: 1.6rem;
+          padding: 1.5rem 0 2rem;
         }
-        h1 br {
-          display: none;
+        .hero .diagram {
+          max-height: 270px;
         }
-        .chapter {
+        .section {
           grid-template-columns: 1fr;
           gap: 1rem;
+          padding: 2rem 0;
         }
-        .english {
-          display: inline;
+        .section h2 {
+          margin: 0;
         }
-        h2 {
-          margin-block: 0;
+        .band {
+          gap: 0.8rem;
         }
-        .stats div {
-          flex-direction: column;
-          gap: 0.35rem;
-          align-items: flex-start;
+        .band strong {
+          font-size: 1.9rem;
         }
-        .stats dt {
-          font-size: 0.78rem;
+        .how ol {
+          grid-template-columns: 1fr 1fr;
         }
-      }
-      @media (max-width: 520px) {
-        .brand {
-          gap: 0.45rem;
+        .stage,
+        .scene {
+          min-height: calc(100dvh - 260px);
+        }
+        .scene {
+          padding: 1.5rem;
+          align-content: center;
+        }
+        .scene .diagram {
+          max-height: 145px;
+        }
+        .scene p {
           font-size: 1rem;
         }
-        .links {
-          font-size: 0.78rem;
+        .masthead {
+          padding: 0.8rem 1rem;
         }
-        .mast .wrap {
-          min-height: 60px;
-        }
-        .steps li {
-          grid-template-columns: 1.8em 1fr;
-          gap: 0.2rem;
-        }
-        .steps p {
-          grid-column: 2;
-        }
-        .uses {
-          grid-template-columns: 1fr;
-        }
-        .details > div {
-          grid-template-columns: 1fr;
+        .dots {
           gap: 0.25rem;
         }
+        .dots button {
+          width: 1.3rem;
+          height: 1.3rem;
+        }
+        .toolbar {
+          gap: 0.6rem;
+        }
+        .player {
+          padding: 0.8rem 1rem;
+        }
+        .keyhelp {
+          max-width: 36ch;
+        }
       }
-      @media print {
-        body {
-          background: white;
+      @media (max-width: 370px) {
+        .band {
+          grid-template-columns: 1fr;
         }
-        .wrap {
-          width: 100%;
+        .scene .diagram {
+          max-height: 150px;
         }
-        .links,
-        .skip {
-          display: none;
+        .scene h1 {
+          font-size: 1.8rem;
         }
-        .hero,
-        .chapter {
-          padding-block: 1.2rem;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
         }
-        .case {
-          box-shadow: none;
-          color: var(--ink);
-          background: var(--sheet);
-        }
-        .case figcaption {
-          color: var(--red);
-        }
-        .case-flow,
-        .details > div,
-        .uses article {
-          break-inside: avoid;
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
         }
       }
     </style>
   </head>
-  <body>
-    <a href="#main" class="skip">跳至正文</a>
-    <header class="mast">
-      <div class="wrap">
-        <a class="brand" href="/"><span class="seal" aria-hidden="true">问</span>阳明何为</a>
-        <nav class="links" aria-label="产品导览">
-          <a href="/teasers/about.html">观看两分钟导览</a>
-          <a href="/">进入问心 <span aria-hidden="true">↗</span></a>
-        </nav>
-      </div>
+  <body class="factsheet">
+    <a
+      data-i18n="ac576a66d4563e600314a2ce6e731725e9826fd88baf2399e05f60bfb177dbc0"
+      class="skip"
+      href="#content"
+      >Skip to content</a
+    >
+    <header class="masthead">
+      <a
+        data-i18n="6a6055886bd5b54ed8e21a9795e9b763b593462f8734e2e97c2ab057c1e5dca4"
+        class="brand"
+        href="/"
+        data-locale-link
+        target="_blank"
+        rel="noopener noreferrer"
+        >Professor Hu’s Studio</a
+      ><label class="locale"
+        ><span
+          data-i18n="a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1"
+          >Language</span
+        ><select
+          id="language"
+          aria-label="Language"
+          data-i18n-aria-label="a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1"
+        >
+          <option value="en">English</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="zh-TW">繁體中文</option>
+        </select></label
+      >
     </header>
-    <main id="main" class="wrap">
-      <header class="hero">
+    <main class="shell" id="content">
+      <div class="hero">
         <div>
-          <p class="kicker">阳明何为 · <span lang="en">WWWD</span> 产品事实页</p>
-          <h1>这份功劳，<br />该不该争？</h1>
-          <p class="hero-copy">
-            阳明何为把王阳明心学的“四句教”化为四阶问心。带入一件让你拿不定主意的事，和 AI
-            一起看清经过与动机，再由你决定如何行动。
+          <p
+            data-i18n="81d47f2b0f965ab2ea25e3c65c0aaf4fe15388759ebca313d3365f7636940402"
+            class="eyebrow"
+          >
+            Product fact sheet
           </p>
-        </div>
-        <figure class="case">
-          <figcaption><span lang="en">CASE</span> 职场 · 改编自内置情境「同事暗夺其功」</figcaption>
-          <blockquote>
-            昨天开会，同事把我做的分析当成自己的成果汇报，主管当场称赞了他。我一句话也没说。现在再提，是为了澄清分工，还是为了争回面子？
-          </blockquote>
-        </figure>
-      </header>
-      <dl class="stats" aria-label="产品概况">
-        <div>
-          <dt>个问心阶段</dt>
-          <dd>4</dd>
-        </div>
-        <div>
-          <dt>个内置起始情境</dt>
-          <dd>8</dd>
-        </div>
-        <div>
-          <dt>天内可尝试的行动</dt>
-          <dd>7</dd>
-        </div>
-      </dl>
-      <section class="chapter" aria-labelledby="theory">
-        <header>
-          <span class="english" lang="en">Theory</span>
-          <h2 id="theory">理论依据</h2>
-        </header>
-        <div>
-          <div class="body-copy">
-            <p>
-              <strong>阳明心学。</strong
-              >“四句教”为同一件事提供四个观察角度。门户把“省察”落实为辨认自己当下的念头，把“知行合一”落实为七日之内能做的一件小事。
-            </p>
-            <p>
-              <strong>人的能动性增强（HAA）。</strong>AI
-              可以整理经过、提出问题、列出可行的行动。当事人解释自己的动机，选择愿意承担后果的做法。
-            </p>
-          </div>
-          <div class="case-flow">
-            <h3>同一场会议，怎样走过四阶？</h3>
-            <ol class="steps">
-              <li>
-                <span class="ordinal" aria-hidden="true">01</span
-                ><span class="stage-name">心之体</span>
-                <p>还原现场。谁完成了分析？谁在会上说了什么？哪些话是我亲耳听到的？</p>
-              </li>
-              <li>
-                <span class="ordinal" aria-hidden="true">02</span
-                ><span class="stage-name">意之动</span>
-                <p>
-                  说出心里的几股力量。我在意分工公平，也希望自己的努力被看见，还怕开口显得计较。
-                </p>
-              </li>
-              <li>
-                <span class="ordinal" aria-hidden="true">03</span
-                ><span class="stage-name">良知</span>
-                <p>问自己一个能辨明心意的问题。如果无人因此表扬我，我还希望同事澄清哪件事？</p>
-              </li>
-              <li>
-                <span class="ordinal" aria-hidden="true">04</span
-                ><span class="stage-name">知行</span>
-                <p>
-                  从可行的做法中选一件。例如，本周找同事私下核对分工，听听他的理解，再商量下次如何署名。
-                </p>
-              </li>
-            </ol>
+          <h1
+            data-i18n="2de1f2c1f0fcd5b9e00b0065564fa0b49f179ba8d319bee2d30d2023921189fb"
+          >
+            What Would Wang Yangming Do?
+          </h1>
+          <p
+            data-i18n="2494e0a07b259e913eb508826214577b9c324a7c10a666ccb64285064f356bae"
+            class="lead"
+          >
+            Should I claim the credit? Begin with the question.
+          </p>
+          <p
+            data-i18n="535d4d294bb037e0a84d6072020777fbb2f791e0f902c2a35bc9ed9888d64f69"
+          >
+            A colleague presented your analysis as their own. Before deciding
+            what to do, distinguish what happened from what you hope to gain.
+          </p>
+          <div class="actions">
+            <a
+              class="cta"
+              href="/"
+              data-locale-link
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span
+                data-i18n="688daef45886595d80834d59304505aaf82116d5b285a7b35cd8e5dbc9d83114"
+                >Open the app</span
+              ></a
+            ><a
+              class="cta"
+              href="/teasers/about.html"
+              data-locale-link
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span
+                data-i18n="808ec088aa4e00391d72e403ca6b31e4c6a77dbe090122b11a852c01a9801d61"
+                >Watch the introduction</span
+              ></a
+            >
           </div>
         </div>
-      </section>
-      <section class="chapter" aria-labelledby="technology">
-        <header>
-          <span class="english" lang="en">Technology</span>
-          <h2 id="technology">技术实现</h2>
-        </header>
-        <dl class="details">
-          <div>
-            <dt>情境输入</dt>
-            <dd>
-              在 React
-              门户选用起始情境，也可写下自己的事。初学模式用白话解释心学术语，界面可切换简体与繁体。
-            </dd>
-          </div>
-          <div>
-            <dt>经典检索</dt>
-            <dd>
-              服务端按语义相似度检索语料，第三阶提示要求模型只在有贴切段落时引文并注明出处。仓库附有
-              24 段开发示例，标明仍待校勘。
-            </dd>
-          </div>
-          <div>
-            <dt>分阶生成</dt>
-            <dd>
-              Express
-              将同一情境交给四组各有任务的提示，通过服务器发送事件（SSE）把模型生成的文字逐段送回浏览器。实时问心依赖可用的模型服务和语料。
-            </dd>
-          </div>
-          <div>
-            <dt>过程记录</dt>
-            <dd>
-              xAPI
-              事件记录各阶段耗时、输出字数和检索段落编号。系统可将这些记录转发到已配置的学习记录库（LRS）。
-            </dd>
-          </div>
-        </dl>
-      </section>
-      <section class="chapter" aria-labelledby="applications">
-        <header>
-          <span class="english" lang="en">Applications</span>
-          <h2 id="applications">应用情境</h2>
-        </header>
-        <div class="uses">
-          <article>
-            <h3>个人省察</h3>
-            <p>
-              父母坚持独居，我想接他们同住。写下双方说过的话，试着辨认照顾之心和自己害怕后悔的心情。
-            </p>
-          </article>
-          <article>
-            <h3>课堂讨论</h3>
-            <p>
-              把“同侪疑似学术不端”作为共读案例。先请学生分别写出已知事实和待核实之处，再比较各自会向当事人提什么问题。
-            </p>
-          </article>
-          <article>
-            <h3>团队研习</h3>
-            <p>
-              以工作署名争议开展讨论。每人拟出一次私下谈话的开场白，比较不同说法会让对方有怎样的回应空间。
-            </p>
-          </article>
+        <div class="diagram-group">
+          <svg
+            class="diagram"
+            viewBox="0 0 660 300"
+            role="img"
+            aria-labelledby="diagram-title-facts"
+          >
+            <title
+              data-i18n="6bf54607db9a770c3008602ca17aead29504395d1273758563e9fa692277fe55"
+              id="diagram-title-facts"
+            >
+              What Would Wang Yangming Do? workflow
+            </title>
+            <path class="wire" d="M300 75H360M510 125V175M360 225H300" />
+            <g>
+              <rect
+                class="node active-node"
+                x="20"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="50" r="4" />
+              <text class="num" x="62" y="57">01</text>
+              <text
+                data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+                class="label"
+                x="38"
+                y="93"
+              >
+                Facts · what happened?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="360"
+                y="25"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="50" r="4" />
+              <text class="num" x="402" y="57">02</text>
+              <text
+                data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+                class="label"
+                x="378"
+                y="93"
+              >
+                Motives · what moves me?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="360"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="384" cy="200" r="4" />
+              <text class="num" x="402" y="207">03</text>
+              <text
+                data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+                class="label"
+                x="378"
+                y="243"
+              >
+                Conscience · what is right?
+              </text>
+            </g>
+            <g>
+              <rect
+                class="node"
+                x="20"
+                y="175"
+                width="280"
+                height="100"
+                rx="12"
+              />
+              <circle class="pulse" cx="44" cy="200" r="4" />
+              <text class="num" x="62" y="207">04</text>
+              <text
+                data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+                class="label"
+                x="38"
+                y="243"
+              >
+                Action · what will I do?
+              </text>
+            </g>
+          </svg>
+          <ol class="diagram-steps">
+            <li
+              data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+            >
+              Facts · what happened?
+            </li>
+            <li
+              data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+            >
+              Motives · what moves me?
+            </li>
+            <li
+              data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+            >
+              Conscience · what is right?
+            </li>
+            <li
+              data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+            >
+              Action · what will I do?
+            </li>
+          </ol>
         </div>
-      </section>
-      <section class="chapter" aria-labelledby="impacts">
-        <header>
-          <span class="english" lang="en">Impacts</span>
-          <h2 id="impacts">对学习的意义</h2>
-        </header>
-        <dl class="details">
-          <div>
-            <dt>对学习者</dt>
-            <dd>
-              同一页并列呈现事实、动机、判断与行动。读者可以回看自己在哪一步作了假设，并把所选行动说得足够具体。
-            </dd>
-          </div>
-          <div>
-            <dt>对带领者</dt>
-            <dd>
-              一组人面对同一个起始情境，可以追问“你们从哪一步开始分歧”，也可以让每个人说明自己选择某种做法的理由。
-            </dd>
-          </div>
-          <div>
-            <dt>对研究者</dt>
-            <dd>
-              阶段事件可用来描述系统生成问心内容的过程。若要评估人的判断或后续行动，还需另行收集学习者的理由、行动记录或观察资料。
-            </dd>
-          </div>
-        </dl>
-      </section>
-    </main>
-    <footer>
-      <div class="wrap">
-        <p>阳明何为 · 四阶问心</p>
-        <p>
-          案例为教学示例。技术说明据<a href="https://github.com/xiangenhu/wwwd">项目源码</a>整理。
-        </p>
       </div>
-    </footer>
+      <div class="band">
+        <div>
+          <strong>4</strong
+          ><span
+            data-i18n="2e2269e416466ae416b804df9c7e9dbfa9dd7b69ca65c70fe3ec1da559c13db0"
+            >Reflection stages</span
+          >
+        </div>
+        <div>
+          <strong>7</strong
+          ><span
+            data-i18n="dd6132cc6f9a4226705218ffb6311ca14464e57cc048ed6c5be1b137eb314b62"
+            >Days for one concrete proposed action</span
+          >
+        </div>
+        <div>
+          <strong>SSE</strong
+          ><span
+            data-i18n="ce82c974ec7629c75eaede1662a99c0d38a67e2c1319c6fbddc4beb698d89c2a"
+            >Stage-by-stage streamed responses</span
+          >
+        </div>
+      </div>
+      <nav class="section-nav">
+        <a
+          data-i18n="5962da48903e70beba3ca7826e6c25f1a585a9e8717621ee49e103f7044b4324"
+          href="#theory"
+          >Theory</a
+        ><a
+          data-i18n="3169ce6442acdc8192ea935cfc09f6110dc31899379717f3b43c3b9045a27dd2"
+          href="#technology"
+          >Technology</a
+        ><a
+          data-i18n="98e33b0f3104fcf1b812ba2c679c0f15a94f583559b731d6580df2d8307d3edf"
+          href="#applications"
+          >Applications</a
+        ><a
+          data-i18n="ec1ef182c0fb7c620af8c8f004a590fc16e7e2ff086bb36a55392f8a7ce1fc98"
+          href="#impacts"
+          >Impacts</a
+        >
+      </nav>
+      <section id="theory" class="section">
+        <h2
+          data-i18n="5962da48903e70beba3ca7826e6c25f1a585a9e8717621ee49e103f7044b4324"
+        >
+          Theory
+        </h2>
+        <div>
+          <h3
+            data-i18n="748dd06ac59b77b79389d4429a9e963cdabf4163dca8f5f003d0cadb0b3006f5"
+          >
+            Wang Yangming's Four-Sentence Teaching and human agency
+          </h3>
+          <p
+            data-i18n="ed12c8643dd396797688d05289b8965d6ff529a87e386e7d9c785fbd467f7324"
+          >
+            The same situation is examined through facts, motives, conscience
+            and action. AI can organize the account and ask questions; the
+            person interprets their motives and chooses an action they can
+            answer for.
+          </p>
+          <div class="detail-grid">
+            <article>
+              <h4
+                data-i18n="436868f8a707c8c0c1da994aaa6c2c2fad01abb8c31609cbbd12e5cd0d3cf879"
+              >
+                One situation, four perspectives
+              </h4>
+              <p
+                data-i18n="ff615ecadd64c9f1cbbdd0d7877b7c9c6a6fbb86bcb77ea6ac0c049ef731b189"
+              >
+                The Four-Sentence Teaching maps to a sequence: clarify the
+                situation before judging, name competing motives, ask what
+                conscience already recognizes, and choose an action. These
+                stages are questions addressed to the person, not a claim that
+                software can assign moral worth.
+              </p>
+            </article>
+            <article>
+              <h4
+                data-i18n="350536c8bf92cc0749b40720d2ae9ceca8bd89104c95c79d89bcf7eae6daa7a3"
+              >
+                Knowing and doing
+              </h4>
+              <p
+                data-i18n="fddbea7668bbb2a960a30c27e8afdf1563335f293a21f86bd4ec00f6114862d0"
+              >
+                The action-stage prompt asks for one concrete step within seven
+                days. In the credit dispute, that might be a private
+                conversation about contribution and future attribution. The
+                point is to articulate a feasible action; generating that
+                sentence does not establish that it happened.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="technology" class="section">
+        <h2
+          data-i18n="3169ce6442acdc8192ea935cfc09f6110dc31899379717f3b43c3b9045a27dd2"
+        >
+          Technology
+        </h2>
+        <div>
+          <h3
+            data-i18n="83549fa875e65b6916728ca86937837d07dec540584793c4a1b5114d06532c43"
+          >
+            Four-stage reflection with grounded retrieval
+          </h3>
+          <p
+            data-i18n="af1f20bf40e6236d2705e0cfa4eb9dc49b724c248fd79ab5d1f6f250486ab6c7"
+          >
+            A React portal sends a situation to an Express backend.
+            Stage-specific prompts guide generated reflections; semantic
+            retrieval supplies relevant classical passages when available.
+            Server-sent events stream responses. xAPI events can be forwarded to
+            a configured LRS.
+          </p>
+          <div class="detail-grid">
+            <article>
+              <h4
+                data-i18n="dad9c8e34139800eef731b70f17a1b73d088c8bfd9cdaeba93f737aa22c121b7"
+              >
+                Classical retrieval with attribution
+              </h4>
+              <p
+                data-i18n="9ac07881afdd8518ddacc029a70b73ce6252c8bdfd22315fe896596a74ddf8a3"
+              >
+                The server retrieves relevant corpus passages by semantic
+                similarity. Prompts restrict quotations to supplied material and
+                prefer plain explanation when no fitting passage is available.
+                Relevance and textual accuracy still require contextual reading;
+                an AI-generated quotation is not a verified edition.
+              </p>
+            </article>
+            <article>
+              <h4
+                data-i18n="1da683cb11e22270b1ac908c6b0f46869bca8ba1444ec2dd9452b4a22a83adad"
+              >
+                Prompts, streaming and process events
+              </h4>
+              <p
+                data-i18n="b20c099002e26565c71e59e1da894177cc0c3711ab9671f9d59f89f73a5a15c5"
+              >
+                Stage-specific prompts handle the same submitted situation and
+                stream the generated response through server-sent events.
+                Scenario generation can use a declared life stage and chosen
+                script/style. Process events describe timing, output and
+                retrieved passage references when configured for an LRS.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="applications" class="section">
+        <h2
+          data-i18n="98e33b0f3104fcf1b812ba2c679c0f15a94f583559b731d6580df2d8307d3edf"
+        >
+          Applications
+        </h2>
+        <div>
+          <h3
+            data-i18n="00e48a80d6d8aee7a6585c64138b848fc85be5845d95ec1fca048813a252e82b"
+          >
+            A personal question, a classroom case, a team discussion.
+          </h3>
+          <p
+            data-i18n="e2c65521a19b1e32bdb7a85a4e2b21057c13838eba021a9ff653ab9a51048b19"
+          >
+            Bring a workplace disagreement or family dilemma, or choose a
+            starter situation. Compare the facts people notice, the motives they
+            name and a concrete next step. Scenario generation can adapt prompts
+            to a declared life stage.
+          </p>
+          <div class="detail-grid">
+            <article>
+              <h4
+                data-i18n="63259a718f77301221209cf0065766e407adda70f481f1429abda606c6ef835f"
+              >
+                A family dilemma
+              </h4>
+              <p
+                data-i18n="1ea0e508a9aaa24d57bbb25e41449923a7c2f8e4d9633fa9c11ae6df73989421"
+              >
+                A parent wants to remain independent while an adult child hopes
+                they will move in. Start with what each person actually said.
+                Then distinguish care, fear and the wish to control before
+                proposing a conversation or small action the person is willing
+                to take.
+              </p>
+            </article>
+            <article>
+              <h4
+                data-i18n="fb9da43d2e73d66e3b1b1698ded0fd3857ec9ec7caadece967dbd9b53c77c34b"
+              >
+                A classroom or team case
+              </h4>
+              <p
+                data-i18n="641b02ddafa77961467bcd1dde7184680a7f6be364fd5bcf494ce2b050351673"
+              >
+                Use a shared academic-integrity or workplace-credit situation.
+                Ask participants to separate known facts from assumptions,
+                compare the question they would ask the other person and explain
+                why they chose a particular next step. Disagreement becomes
+                material for reflection.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="impacts" class="section">
+        <h2
+          data-i18n="ec1ef182c0fb7c620af8c8f004a590fc16e7e2ff086bb36a55392f8a7ce1fc98"
+        >
+          Impacts
+        </h2>
+        <div>
+          <h3
+            data-i18n="a407da53b8d288b0aee3cf6b7b66125bb5e0f11b7204e1df32cfda1fa4698be3"
+          >
+            Turn an abstract judgment into an accountable step.
+          </h3>
+          <p
+            data-i18n="80cd965d5485bed6e86aa9b7d56aca5ec3a48a370567c981cc2ebf99b197cab9"
+          >
+            Seeing stages side by side helps identify where an assumption
+            entered. Process events describe system generation, not a person's
+            moral growth. Evaluating judgment or later action requires separate
+            human evidence.
+          </p>
+          <div class="detail-grid">
+            <article>
+              <h4
+                data-i18n="81eb0949f1efcd8e6f5fa34d3b83eed53f62318d6ea4743a41c44a1dc3ad83c0"
+              >
+                For the person reflecting
+              </h4>
+              <p
+                data-i18n="bc30bce80b739f35188779b44e579bcfb918943911de94517afcfc42cd5951a0"
+              >
+                Parallel stages make it easier to revisit where an assumption
+                entered the account and whether an action matches the stated
+                motive. The person can disagree with the model's framing. The
+                portal's own prompt rules say it is not Wang Yangming or his
+                representative.
+              </p>
+            </article>
+            <article>
+              <h4
+                data-i18n="1f5dd4797a194af3289972c84378432240b10524c108d9b5e65fc43e9e243146"
+              >
+                For facilitators and researchers
+              </h4>
+              <p
+                data-i18n="da27c560d35eee9b4a7548e50a56431bca0a2062aa13a61fd2f4539aef63a04c"
+              >
+                A facilitator can ask where participants first diverged: facts,
+                motives, judgment or action. LRS events may describe how the
+                system generated its reflection. Studying the person's reasoning
+                or later behavior requires separate consent, records and an
+                appropriate evaluation design.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="how">
+        <h2
+          data-i18n="9c870aa6e5e93270170d5a81277ad3e623afe8d4efd186d3e28f3d2b646d52e6"
+        >
+          How it works
+        </h2>
+        <ol>
+          <li
+            data-i18n="fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660"
+          >
+            Facts · what happened?
+          </li>
+          <li
+            data-i18n="6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa"
+          >
+            Motives · what moves me?
+          </li>
+          <li
+            data-i18n="087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186"
+          >
+            Conscience · what is right?
+          </li>
+          <li
+            data-i18n="c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5"
+          >
+            Action · what will I do?
+          </li>
+        </ol>
+        <p
+          data-i18n="5145625c97c864afea6e51ff8f0047d0fac0ae82ba8d9afd3b8cef04b081559d"
+          class="note"
+        >
+          Live reflection depends on configured model and corpus services.
+          Classical passages need contextual reading; generated counsel does not
+          replace the person's judgment.
+        </p>
+      </section>
+      <footer>
+        <p
+          data-i18n="52980b027fe3f1c673f5afc4324c026b337fd26cfbd7e5a5992dfce2758ee29d"
+        >
+          Descriptions are grounded in repository source. Product mechanisms are
+          not measured efficacy or adoption claims.
+        </p>
+        <a
+          href="https://github.com/xiangenhu/wwwd/tree/08046085e7d48efcd01e782108a4acc945073271"
+          target="_blank"
+          rel="noopener noreferrer"
+          ><span
+            data-i18n="0b775b46e1fba38e0808343e852199f917845f1fe58ce53ffc5ca1b2b0576737"
+            >Inspect the source</span
+          ></a
+        >
+      </footer>
+    </main>
+    <script>
+      (() => {
+        "use strict";
+        const catalog = {
+          "6a6055886bd5b54ed8e21a9795e9b763b593462f8734e2e97c2ab057c1e5dca4": {
+            en: "Professor Hu’s Studio",
+            "zh-CN": "胡教授工作室",
+            "zh-TW": "胡教授工作室",
+          },
+          "81d47f2b0f965ab2ea25e3c65c0aaf4fe15388759ebca313d3365f7636940402": {
+            en: "Product fact sheet",
+            "zh-CN": "产品事实页",
+            "zh-TW": "產品事實頁",
+          },
+          d5240f06822e1d4d9b18d73044d17cb2c1b78ebe9fae28ad986aad6ddd618708: {
+            en: "Two-minute introduction",
+            "zh-CN": "两分钟导览",
+            "zh-TW": "兩分鐘導覽",
+          },
+          "5962da48903e70beba3ca7826e6c25f1a585a9e8717621ee49e103f7044b4324": {
+            en: "Theory",
+            "zh-CN": "理论依据",
+            "zh-TW": "理論依據",
+          },
+          "3169ce6442acdc8192ea935cfc09f6110dc31899379717f3b43c3b9045a27dd2": {
+            en: "Technology",
+            "zh-CN": "技术实现",
+            "zh-TW": "技術實現",
+          },
+          "98e33b0f3104fcf1b812ba2c679c0f15a94f583559b731d6580df2d8307d3edf": {
+            en: "Applications",
+            "zh-CN": "应用情境",
+            "zh-TW": "應用情境",
+          },
+          ec1ef182c0fb7c620af8c8f004a590fc16e7e2ff086bb36a55392f8a7ce1fc98: {
+            en: "Impacts",
+            "zh-CN": "作用机制",
+            "zh-TW": "作用機制",
+          },
+          "9c870aa6e5e93270170d5a81277ad3e623afe8d4efd186d3e28f3d2b646d52e6": {
+            en: "How it works",
+            "zh-CN": "如何使用",
+            "zh-TW": "如何使用",
+          },
+          "688daef45886595d80834d59304505aaf82116d5b285a7b35cd8e5dbc9d83114": {
+            en: "Open the app",
+            "zh-CN": "进入应用",
+            "zh-TW": "進入應用",
+          },
+          "808ec088aa4e00391d72e403ca6b31e4c6a77dbe090122b11a852c01a9801d61": {
+            en: "Watch the introduction",
+            "zh-CN": "观看导览",
+            "zh-TW": "觀看導覽",
+          },
+          "18962afca7b3061ab8f8ec131d0089234b488afa004866c306709b47836d3bb8": {
+            en: "Read the fact sheet",
+            "zh-CN": "阅读事实页",
+            "zh-TW": "閱讀事實頁",
+          },
+          "858e4ba7a29fd38b630ed73a79e2738333b3fc6778fafa90252f5556c1262fdc": {
+            en: "Pause",
+            "zh-CN": "暂停",
+            "zh-TW": "暫停",
+          },
+          "436e61016e26fcb773b9725745cbbf0afe7f001ea26041a814a7712c2925c442": {
+            en: "Play",
+            "zh-CN": "播放",
+            "zh-TW": "播放",
+          },
+          c8dae6371b33b8d67fdbd138fd28e89eefbd7af6b764f282b0872812b06a150c: {
+            en: "Replay",
+            "zh-CN": "重播",
+            "zh-TW": "重播",
+          },
+          a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1: {
+            en: "Language",
+            "zh-CN": "语言",
+            "zh-TW": "語言",
+          },
+          ac576a66d4563e600314a2ce6e731725e9826fd88baf2399e05f60bfb177dbc0: {
+            en: "Skip to content",
+            "zh-CN": "跳至正文",
+            "zh-TW": "跳至正文",
+          },
+          e8ebba2fec7e819f6ead10ddf6a3c22d3288bab415ebc4bb1355cbfc779e3e1d: {
+            en: "Presentation progress",
+            "zh-CN": "导览进度",
+            "zh-TW": "導覽進度",
+          },
+          "1fc8801a8e1cf7993a78a56414ec212f2f364cb40cbf57e45a2d369db044df5b": {
+            en: "The next step is yours.",
+            "zh-CN": "下一步，由你决定。",
+            "zh-TW": "下一步，由你決定。",
+          },
+          "52980b027fe3f1c673f5afc4324c026b337fd26cfbd7e5a5992dfce2758ee29d": {
+            en: "Descriptions are grounded in repository source. Product mechanisms are not measured efficacy or adoption claims.",
+            "zh-CN":
+              "说明依据仓库源码。产品机制不代表已经测量的效果或使用成效。",
+            "zh-TW":
+              "說明依據倉庫源碼。產品機制不代表已經測量的效果或使用成效。",
+          },
+          "0b775b46e1fba38e0808343e852199f917845f1fe58ce53ffc5ca1b2b0576737": {
+            en: "Inspect the source",
+            "zh-CN": "检查源码",
+            "zh-TW": "檢查源碼",
+          },
+          "3111bfe60bf6f005ced69322501df5fa1106a2d21dea606fab9a1011e095c25c": {
+            en: "A question worth examining",
+            "zh-CN": "一个值得检查的问题",
+            "zh-TW": "一個值得檢查的問題",
+          },
+          "9b0e037d7fe91e7be54faacc45f4208ae9f0e821e245a6b6eb8910b8f302a5eb": {
+            en: "A visible workflow",
+            "zh-CN": "看得见的流程",
+            "zh-TW": "看得見的流程",
+          },
+          "3eeccd635d7cfb1dde0caa3869705e14ce907cddda80f254f29c40dd01b8c21c": {
+            en: "Know the boundary",
+            "zh-CN": "理解适用边界",
+            "zh-TW": "理解適用邊界",
+          },
+          "08c870c6f01759ae6bb4a73beadd435176bcefebfea3922295c6028c235677f0": {
+            en: "Explore the workflow",
+            "zh-CN": "探索工作流程",
+            "zh-TW": "探索工作流程",
+          },
+          "40577dc22ff0c38b560f669d7ed6133fce177d407fef144264be525130c9ef11": {
+            en: "Work with concrete evidence",
+            "zh-CN": "围绕具体证据工作",
+            "zh-TW": "圍繞具體證據工作",
+          },
+          b78820e6ac4cf8b01e21438a73ec1656043d3a96e76c347d2fbd58bb32b6ac97: {
+            en: "Human judgment remains visible",
+            "zh-CN": "人的判断保持可见",
+            "zh-TW": "人的判斷保持可見",
+          },
+          f8b4f5dbbae4bafd555b1f70739aa1b5fab3f1e71366abd20517f90e29404d68: {
+            en: "Choose a starting point.",
+            "zh-CN": "选择一个起点。",
+            "zh-TW": "選擇一個起點。",
+          },
+          fe1e4f47b33ab1dae0c6feabf74e591b86b4b7b32fd7ea718368ec24ba06a233: {
+            en: "Complete page languages",
+            "zh-CN": "完整页面语言",
+            "zh-TW": "完整頁面語言",
+          },
+          "7cc3f11241e2bc2731659801cbce2bdaaf772d1889f8159da1ee6089c4dcb4bd": {
+            en: "Introduction duration",
+            "zh-CN": "导览时长",
+            "zh-TW": "導覽時長",
+          },
+          dda379c1b90e63c1090d0ee8893f3eee47834358e1e1c8b9413cbd73cf992f17: {
+            en: "Workflow steps",
+            "zh-CN": "流程步骤",
+            "zh-TW": "流程步驟",
+          },
+          e7e9550d0acfbce8f63b6fa20a0dc9babefec3dd7ea30a1e2e45a61924805eed: {
+            en: "Space: play or pause · Arrow keys: previous or next scene",
+            "zh-CN": "空格：播放或暂停 · 方向键：上一幕或下一幕",
+            "zh-TW": "空格：播放或暫停 · 方向鍵：上一幕或下一幕",
+          },
+          b6a2ce673d18bed9016b1d590b25f6d98ee0565843d7f479f7900ec5de145866: {
+            en: "What Would Wang Yangming Do? · Fact sheet",
+            "zh-CN": "阳明何为 · 事实页",
+            "zh-TW": "陽明何為 · 事實頁",
+          },
+          "2de1f2c1f0fcd5b9e00b0065564fa0b49f179ba8d319bee2d30d2023921189fb": {
+            en: "What Would Wang Yangming Do?",
+            "zh-CN": "阳明何为",
+            "zh-TW": "陽明何為",
+          },
+          "2494e0a07b259e913eb508826214577b9c324a7c10a666ccb64285064f356bae": {
+            en: "Should I claim the credit? Begin with the question.",
+            "zh-CN": "这份功劳，该不该争？先从问心开始。",
+            "zh-TW": "這份功勞，該不該爭？先從問心開始。",
+          },
+          "535d4d294bb037e0a84d6072020777fbb2f791e0f902c2a35bc9ed9888d64f69": {
+            en: "A colleague presented your analysis as their own. Before deciding what to do, distinguish what happened from what you hope to gain.",
+            "zh-CN":
+              "同事把你做的分析当成自己的成果汇报。决定如何行动之前，先区分发生的事实与自己想得到的东西。",
+            "zh-TW":
+              "同事把你做的分析當成自己的成果彙報。決定如何行動之前，先區分發生的事實與自己想得到的東西。",
+          },
+          "6bf54607db9a770c3008602ca17aead29504395d1273758563e9fa692277fe55": {
+            en: "What Would Wang Yangming Do? workflow",
+            "zh-CN": "阳明何为的流程",
+            "zh-TW": "陽明何為的流程",
+          },
+          fbb502b0314bcdbd36b5708cada70ba7cb197dbd4938ab77cb4543085fed0660: {
+            en: "Facts · what happened?",
+            "zh-CN": "心之体 · 发生何事",
+            "zh-TW": "心之體 · 發生何事",
+          },
+          "6e76dfbd25350c266720a8065cd68f366c06d16b9a932cfe580a549819f1a2aa": {
+            en: "Motives · what moves me?",
+            "zh-CN": "意之动 · 何念在动",
+            "zh-TW": "意之動 · 何念在動",
+          },
+          "087a118b5575228afba48d2cb994802a072155630a1c229f64009e631e75e186": {
+            en: "Conscience · what is right?",
+            "zh-CN": "良知 · 如何辨明",
+            "zh-TW": "良知 · 如何辨明",
+          },
+          c04fd40f7e5416a437355905c0ed75741d355bbbe197c7aee8686b029979e9d5: {
+            en: "Action · what will I do?",
+            "zh-CN": "知行 · 愿行何事",
+            "zh-TW": "知行 · 願行何事",
+          },
+          "2e2269e416466ae416b804df9c7e9dbfa9dd7b69ca65c70fe3ec1da559c13db0": {
+            en: "Reflection stages",
+            "zh-CN": "问心阶段",
+            "zh-TW": "問心階段",
+          },
+          dd6132cc6f9a4226705218ffb6311ca14464e57cc048ed6c5be1b137eb314b62: {
+            en: "Days for one concrete proposed action",
+            "zh-CN": "提出具体行动的天数范围",
+            "zh-TW": "提出具體行動的天數範圍",
+          },
+          ce82c974ec7629c75eaede1662a99c0d38a67e2c1319c6fbddc4beb698d89c2a: {
+            en: "Stage-by-stage streamed responses",
+            "zh-CN": "逐阶段流式回答",
+            "zh-TW": "逐階段流式回答",
+          },
+          "748dd06ac59b77b79389d4429a9e963cdabf4163dca8f5f003d0cadb0b3006f5": {
+            en: "Wang Yangming's Four-Sentence Teaching and human agency",
+            "zh-CN": "阳明四句教与人的能动性",
+            "zh-TW": "陽明四句教與人的能動性",
+          },
+          ed12c8643dd396797688d05289b8965d6ff529a87e386e7d9c785fbd467f7324: {
+            en: "The same situation is examined through facts, motives, conscience and action. AI can organize the account and ask questions; the person interprets their motives and chooses an action they can answer for.",
+            "zh-CN":
+              "同一情境从事实、动机、良知与行动来省察。AI 可以整理经过并提出问题；当事人解释自己的动机，选择愿意承担后果的行动。",
+            "zh-TW":
+              "同一情境從事實、動機、良知與行動來省察。AI 可以整理經過並提出問題；當事人解釋自己的動機，選擇願意承擔後果的行動。",
+          },
+          "436868f8a707c8c0c1da994aaa6c2c2fad01abb8c31609cbbd12e5cd0d3cf879": {
+            en: "One situation, four perspectives",
+            "zh-CN": "同一件事，四个观察角度",
+            "zh-TW": "同一件事，四個觀察角度",
+          },
+          ff615ecadd64c9f1cbbdd0d7877b7c9c6a6fbb86bcb77ea6ac0c049ef731b189: {
+            en: "The Four-Sentence Teaching maps to a sequence: clarify the situation before judging, name competing motives, ask what conscience already recognizes, and choose an action. These stages are questions addressed to the person, not a claim that software can assign moral worth.",
+            "zh-CN":
+              "四句教对应一个流程：判断前澄清情境、说出相互竞争的动机、追问良知已经认得什么、再选择行动。这些阶段向当事人发问，并非声称软件能够判定人的道德价值。",
+            "zh-TW":
+              "四句教對應一個流程：判斷前澄清情境、說出相互競爭的動機、追問良知已經認得什麼、再選擇行動。這些階段向當事人發問，並非聲稱軟件能夠判定人的道德價值。",
+          },
+          "350536c8bf92cc0749b40720d2ae9ceca8bd89104c95c79d89bcf7eae6daa7a3": {
+            en: "Knowing and doing",
+            "zh-CN": "知行合一",
+            "zh-TW": "知行合一",
+          },
+          fddbea7668bbb2a960a30c27e8afdf1563335f293a21f86bd4ec00f6114862d0: {
+            en: "The action-stage prompt asks for one concrete step within seven days. In the credit dispute, that might be a private conversation about contribution and future attribution. The point is to articulate a feasible action; generating that sentence does not establish that it happened.",
+            "zh-CN":
+              "行动阶段提示要求提出七日内可行的一件具体事。在争取署名的案例中，可以是私下核对贡献并商量今后如何署名。重点是说清可行行动；生成这句话不等于行动已经发生。",
+            "zh-TW":
+              "行動階段提示要求提出七日內可行的一件具體事。在爭取署名的案例中，可以是私下核對貢獻並商量今後如何署名。重點是說清可行行動；生成這句話不等於行動已經發生。",
+          },
+          "83549fa875e65b6916728ca86937837d07dec540584793c4a1b5114d06532c43": {
+            en: "Four-stage reflection with grounded retrieval",
+            "zh-CN": "结合经典检索的四阶问心",
+            "zh-TW": "結合經典檢索的四階問心",
+          },
+          af1f20bf40e6236d2705e0cfa4eb9dc49b724c248fd79ab5d1f6f250486ab6c7: {
+            en: "A React portal sends a situation to an Express backend. Stage-specific prompts guide generated reflections; semantic retrieval supplies relevant classical passages when available. Server-sent events stream responses. xAPI events can be forwarded to a configured LRS.",
+            "zh-CN":
+              "React 门户把情境交给 Express 后端。分阶提示引导生成省察内容；语义检索在有贴切材料时提供经典段落。服务器发送事件逐段呈现回答。xAPI 事件可转发到已配置的 LRS。",
+            "zh-TW":
+              "React 門戶把情境交給 Express 後端。分階提示引導生成省察內容；語義檢索在有貼切材料時提供經典段落。服務器發送事件逐段呈現回答。xAPI 事件可轉發到已配置的 LRS。",
+          },
+          dad9c8e34139800eef731b70f17a1b73d088c8bfd9cdaeba93f737aa22c121b7: {
+            en: "Classical retrieval with attribution",
+            "zh-CN": "带出处的经典检索",
+            "zh-TW": "帶出處的經典檢索",
+          },
+          "9ac07881afdd8518ddacc029a70b73ce6252c8bdfd22315fe896596a74ddf8a3": {
+            en: "The server retrieves relevant corpus passages by semantic similarity. Prompts restrict quotations to supplied material and prefer plain explanation when no fitting passage is available. Relevance and textual accuracy still require contextual reading; an AI-generated quotation is not a verified edition.",
+            "zh-CN":
+              "服务端按语义相似度检索语料段落。提示限制只引用所提供材料，没有贴切段落时宁可用白话解释。关联性与文字准确性仍需结合语境阅读；AI 生成引文不是经过校勘的版本。",
+            "zh-TW":
+              "服務端按語義相似度檢索語料段落。提示限制只引用所提供材料，沒有貼切段落時寧可用白話解釋。關聯性與文字準確性仍需結合語境閱讀；AI 生成引文不是經過校勘的版本。",
+          },
+          "1da683cb11e22270b1ac908c6b0f46869bca8ba1444ec2dd9452b4a22a83adad": {
+            en: "Prompts, streaming and process events",
+            "zh-CN": "提示、流式呈现与过程事件",
+            "zh-TW": "提示、流式呈現與過程事件",
+          },
+          b20c099002e26565c71e59e1da894177cc0c3711ab9671f9d59f89f73a5a15c5: {
+            en: "Stage-specific prompts handle the same submitted situation and stream the generated response through server-sent events. Scenario generation can use a declared life stage and chosen script/style. Process events describe timing, output and retrieved passage references when configured for an LRS.",
+            "zh-CN":
+              "分阶提示处理同一提交情境，通过服务器发送事件逐段呈现回答。情境生成可使用自陈人生阶段及所选字形语体。配置 LRS 后，过程事件描述耗时、输出及检索段落引用。",
+            "zh-TW":
+              "分階提示處理同一提交情境，通過服務器發送事件逐段呈現回答。情境生成可使用自陳人生階段及所選字形語體。配置 LRS 後，過程事件描述耗時、輸出及檢索段落引用。",
+          },
+          "00e48a80d6d8aee7a6585c64138b848fc85be5845d95ec1fca048813a252e82b": {
+            en: "A personal question, a classroom case, a team discussion.",
+            "zh-CN": "一个人的困惑，一堂课的案例，一次团队讨论。",
+            "zh-TW": "一個人的困惑，一堂課的案例，一次團隊討論。",
+          },
+          e2c65521a19b1e32bdb7a85a4e2b21057c13838eba021a9ff653ab9a51048b19: {
+            en: "Bring a workplace disagreement or family dilemma, or choose a starter situation. Compare the facts people notice, the motives they name and a concrete next step. Scenario generation can adapt prompts to a declared life stage.",
+            "zh-CN":
+              "带入职场分歧或家庭两难，或选择起始情境。比较各人注意的事实、说出的动机与具体下一步。情境生成可按自陈的人生阶段调整提示。",
+            "zh-TW":
+              "帶入職場分歧或家庭兩難，或選擇起始情境。比較各人注意的事實、說出的動機與具體下一步。情境生成可按自陳的人生階段調整提示。",
+          },
+          "63259a718f77301221209cf0065766e407adda70f481f1429abda606c6ef835f": {
+            en: "A family dilemma",
+            "zh-CN": "家庭两难",
+            "zh-TW": "家庭兩難",
+          },
+          "1ea0e508a9aaa24d57bbb25e41449923a7c2f8e4d9633fa9c11ae6df73989421": {
+            en: "A parent wants to remain independent while an adult child hopes they will move in. Start with what each person actually said. Then distinguish care, fear and the wish to control before proposing a conversation or small action the person is willing to take.",
+            "zh-CN":
+              "父母希望保持独立，成年子女却想接他们同住。先从各人实际说过的话开始，再区分照顾、害怕及控制的愿望，最后提出自己愿意开展的一次谈话或小行动。",
+            "zh-TW":
+              "父母希望保持獨立，成年子女卻想接他們同住。先從各人實際說過的話開始，再區分照顧、害怕及控制的願望，最後提出自己願意開展的一次談話或小行動。",
+          },
+          fb9da43d2e73d66e3b1b1698ded0fd3857ec9ec7caadece967dbd9b53c77c34b: {
+            en: "A classroom or team case",
+            "zh-CN": "课堂或团队案例",
+            "zh-TW": "課堂或團隊案例",
+          },
+          "641b02ddafa77961467bcd1dde7184680a7f6be364fd5bcf494ce2b050351673": {
+            en: "Use a shared academic-integrity or workplace-credit situation. Ask participants to separate known facts from assumptions, compare the question they would ask the other person and explain why they chose a particular next step. Disagreement becomes material for reflection.",
+            "zh-CN":
+              "使用共同的学术诚信或职场署名情境。请参与者区分已知事实与假设，比较会向对方提出的问题，并说明为何选择某个下一步。分歧成为省察的材料。",
+            "zh-TW":
+              "使用共同的學術誠信或職場署名情境。請參與者區分已知事實與假設，比較會向對方提出的問題，並說明為何選擇某個下一步。分歧成為省察的材料。",
+          },
+          a407da53b8d288b0aee3cf6b7b66125bb5e0f11b7204e1df32cfda1fa4698be3: {
+            en: "Turn an abstract judgment into an accountable step.",
+            "zh-CN": "把抽象判断变成愿意承担的一步。",
+            "zh-TW": "把抽象判斷變成願意承擔的一步。",
+          },
+          "80cd965d5485bed6e86aa9b7d56aca5ec3a48a370567c981cc2ebf99b197cab9": {
+            en: "Seeing stages side by side helps identify where an assumption entered. Process events describe system generation, not a person's moral growth. Evaluating judgment or later action requires separate human evidence.",
+            "zh-CN":
+              "并列查看各阶段有助于发现假设从何处进入。过程事件描述系统生成，不代表人的道德成长。评价判断或后续行动仍需要另外收集人的证据。",
+            "zh-TW":
+              "並列查看各階段有助於發現假設從何處進入。過程事件描述系統生成，不代表人的道德成長。評價判斷或後續行動仍需要另外收集人的證據。",
+          },
+          "81eb0949f1efcd8e6f5fa34d3b83eed53f62318d6ea4743a41c44a1dc3ad83c0": {
+            en: "For the person reflecting",
+            "zh-CN": "对省察者",
+            "zh-TW": "對省察者",
+          },
+          bc30bce80b739f35188779b44e579bcfb918943911de94517afcfc42cd5951a0: {
+            en: "Parallel stages make it easier to revisit where an assumption entered the account and whether an action matches the stated motive. The person can disagree with the model's framing. The portal's own prompt rules say it is not Wang Yangming or his representative.",
+            "zh-CN":
+              "并列阶段更便于回看假设从哪里进入叙述，以及行动是否符合自己说出的动机。当事人可以不同意模型的框架。门户自身提示规则明确说明它不是王阳明本人或其代言人。",
+            "zh-TW":
+              "並列階段更便於回看假設從哪裡進入敘述，以及行動是否符合自己說出的動機。當事人可以不同意模型的框架。門戶自身提示規則明確說明它不是王陽明本人或其代言人。",
+          },
+          "1f5dd4797a194af3289972c84378432240b10524c108d9b5e65fc43e9e243146": {
+            en: "For facilitators and researchers",
+            "zh-CN": "对带领者与研究者",
+            "zh-TW": "對帶領者與研究者",
+          },
+          da27c560d35eee9b4a7548e50a56431bca0a2062aa13a61fd2f4539aef63a04c: {
+            en: "A facilitator can ask where participants first diverged: facts, motives, judgment or action. LRS events may describe how the system generated its reflection. Studying the person's reasoning or later behavior requires separate consent, records and an appropriate evaluation design.",
+            "zh-CN":
+              "带领者可以追问参与者最早在何处分歧：事实、动机、判断还是行动。LRS 事件可以描述系统如何生成省察。研究人的推理或后续行为，还需要另外的同意、记录及适当评价设计。",
+            "zh-TW":
+              "帶領者可以追問參與者最早在何處分歧：事實、動機、判斷還是行動。LRS 事件可以描述系統如何生成省察。研究人的推理或後續行為，還需要另外的同意、記錄及適當評價設計。",
+          },
+          "5145625c97c864afea6e51ff8f0047d0fac0ae82ba8d9afd3b8cef04b081559d": {
+            en: "Live reflection depends on configured model and corpus services. Classical passages need contextual reading; generated counsel does not replace the person's judgment.",
+            "zh-CN":
+              "实时问心依赖已配置的模型与语料服务。经典段落需要结合语境阅读；生成的建议不能替代当事人的判断。",
+            "zh-TW":
+              "實時問心依賴已配置的模型與語料服務。經典段落需要結合語境閱讀；生成的建議不能替代當事人的判斷。",
+          },
+        };
+        let locale = "en";
+        const aliases = {
+          en: "en",
+          zh: "zh-CN",
+          "zh-cn": "zh-CN",
+          "zh-hans": "zh-CN",
+          cn: "zh-CN",
+          "zh-tw": "zh-TW",
+          "zh-hant": "zh-TW",
+          tw: "zh-TW",
+        };
+        const hashParams = () => {
+          const raw = location.hash.slice(1);
+          return raw.includes("=")
+            ? new URLSearchParams(raw)
+            : new URLSearchParams({ lang: raw });
+        };
+        const tr = (id) => catalog[id]?.[locale] ?? catalog[id]?.en ?? "";
+        function translate() {
+          const params = hashParams();
+          locale =
+            aliases[
+              (params.get("lang") || params.get("locale") || "en").toLowerCase()
+            ] || "en";
+          document.documentElement.lang = locale;
+          document.querySelector("#language").value = locale;
+          document.querySelectorAll("[data-i18n]").forEach((el) => {
+            el.textContent = tr(el.dataset.i18n);
+          });
+          for (const attr of ["aria-label", "title"])
+            document
+              .querySelectorAll("[data-i18n-" + attr + "]")
+              .forEach((el) =>
+                el.setAttribute(attr, tr(el.getAttribute("data-i18n-" + attr))),
+              );
+          document.querySelectorAll("[data-locale-link]").forEach((el) => {
+            const u = new URL(el.getAttribute("href"), location.href);
+            u.hash = "lang=" + locale;
+            el.setAttribute("href", u.pathname + u.search + u.hash);
+          });
+          const section = params.get("section");
+          if (section)
+            document
+              .getElementById(section)
+              ?.scrollIntoView({ block: "start" });
+        }
+        document.querySelectorAll('a[href^="#"]').forEach((a) =>
+          a.addEventListener("click", (e) => {
+            e.preventDefault();
+            const p = hashParams();
+            p.set("lang", locale);
+            p.set("section", a.getAttribute("href").slice(1));
+            location.hash = p.toString();
+          }),
+        );
+        document.querySelector("#language").addEventListener("change", (e) => {
+          const p = hashParams();
+          p.set("lang", e.target.value);
+          location.hash = p.toString();
+        });
+        window.addEventListener("hashchange", translate);
+        translate();
+        window.showcaseI18n = Object.freeze({
+          catalog,
+          get locale() {
+            return locale;
+          },
+        });
+      })();
+    </script>
   </body>
 </html>

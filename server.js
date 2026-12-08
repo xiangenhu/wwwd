@@ -12,37 +12,37 @@
 //   • Corpus loader · CORPUS_SOURCE · local | gcs
 //   • LRS sink      · stdout always; +HTTP POST when LRS_ENDPOINT is set
 
-import 'dotenv/config';
-import http from 'node:http';
-import path from 'node:path';
-import { randomUUID } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
-import express from 'express';
-import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
-import helmet from 'helmet';
+import "dotenv/config";
+import http from "node:http";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import express from "express";
+import rateLimit, { ipKeyGenerator } from "express-rate-limit";
+import helmet from "helmet";
 
-import crypto from 'node:crypto';
-import { CorpusRetriever } from './src/rag.js';
-import { createCorpusLoader } from './src/corpus/index.js';
-import { buildStageMessages, STAGE_NAMES } from './src/prompts.js';
-import { actorMiddleware, authConfig, requireGatewayAuth } from './src/auth.js';
-import { createProvider, describeProvider } from './src/providers/index.js';
+import crypto from "node:crypto";
+import { CorpusRetriever } from "./src/rag.js";
+import { createCorpusLoader } from "./src/corpus/index.js";
+import { buildStageMessages, STAGE_NAMES } from "./src/prompts.js";
+import { actorMiddleware, authConfig, requireGatewayAuth } from "./src/auth.js";
+import { createProvider, describeProvider } from "./src/providers/index.js";
 import {
   createProfileStore,
   validateProfilePatch,
   profileSummaryForPrompt,
   ValidationError as ProfileValidationError,
   PROFILE_SCHEMA,
-} from './src/profile-store.js';
-import { generateScenarios } from './src/scenario.js';
-import { sendEmail, EmailError, summaryRequestId } from './src/email.js';
-import { gatewayConfig } from './src/oauth-gateway.js';
-import { installStudioLogin } from './src/studio-login.js';
-import { installAccessRoutes, accessFor } from './src/access.js';
-import { installRoleTesting } from './src/role-testing.js';
-import { runtimeFailure } from './src/runtime-errors.js';
-import { requestAbortController } from './src/request-lifecycle.js';
-import * as lrs from './src/lrs.js';
+} from "./src/profile-store.js";
+import { generateScenarios } from "./src/scenario.js";
+import { sendEmail, EmailError, summaryRequestId } from "./src/email.js";
+import { gatewayConfig } from "./src/oauth-gateway.js";
+import { installStudioLogin } from "./src/studio-login.js";
+import { installAccessRoutes, accessFor } from "./src/access.js";
+import { installRoleTesting } from "./src/role-testing.js";
+import { runtimeFailure } from "./src/runtime-errors.js";
+import { requestAbortController } from "./src/request-lifecycle.js";
+import * as lrs from "./src/lrs.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -50,27 +50,31 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Config
 // ────────────────────────────────────────────────
 const PORT = Number(process.env.PORT || 8000);
-const NODE_ENV = process.env.NODE_ENV || 'development';
-const IS_PROD = NODE_ENV === 'production';
+const NODE_ENV = process.env.NODE_ENV || "development";
+const IS_PROD = NODE_ENV === "production";
 
 // CORS default is dev-only (loopback). Production deployments must set
 // CORS_ORIGINS explicitly — wildcard '*' combined with an unauthenticated
 // /api/deliberate would let any site on the internet burn the LLM key.
-const CORS_DEFAULT = IS_PROD ? '' : `http://localhost:${PORT},http://127.0.0.1:${PORT}`;
+const CORS_DEFAULT = IS_PROD
+  ? ""
+  : `http://localhost:${PORT},http://127.0.0.1:${PORT}`;
 const CORS_ORIGINS = (process.env.CORS_ORIGINS || CORS_DEFAULT)
-  .split(',')
+  .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
 
-if (IS_PROD && CORS_ORIGINS.includes('*') && process.env.REQUIRE_AUTH !== '1') {
+if (IS_PROD && CORS_ORIGINS.includes("*") && process.env.REQUIRE_AUTH !== "1") {
   console.error(
     "✗ Refusing to start: CORS_ORIGINS='*' with REQUIRE_AUTH unset in production.\n" +
-      '  Either set CORS_ORIGINS to an explicit allow-list, or set REQUIRE_AUTH=1.',
+      "  Either set CORS_ORIGINS to an explicit allow-list, or set REQUIRE_AUTH=1.",
   );
   process.exit(1);
 }
 if (IS_PROD && CORS_ORIGINS.length === 0) {
-  console.error('✗ Refusing to start: CORS_ORIGINS must be set explicitly in production.');
+  console.error(
+    "✗ Refusing to start: CORS_ORIGINS must be set explicitly in production.",
+  );
   process.exit(1);
 }
 
@@ -79,16 +83,19 @@ if (IS_PROD && CORS_ORIGINS.length === 0) {
 // ────────────────────────────────────────────────
 function cors(req, res, next) {
   const origin = req.headers.origin;
-  if (CORS_ORIGINS.includes('*')) {
-    res.setHeader('Access-Control-Allow-Origin', '*');
+  if (CORS_ORIGINS.includes("*")) {
+    res.setHeader("Access-Control-Allow-Origin", "*");
   } else if (origin && CORS_ORIGINS.includes(origin)) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Vary', 'Origin');
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
   }
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Wwwd-Session');
-  res.setHeader('Access-Control-Expose-Headers', 'X-Wwwd-Session');
-  if (req.method === 'OPTIONS') return res.status(204).end();
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Authorization, X-Wwwd-Session",
+  );
+  res.setHeader("Access-Control-Expose-Headers", "X-Wwwd-Session");
+  if (req.method === "OPTIONS") return res.status(204).end();
   next();
 }
 
@@ -103,25 +110,28 @@ const retriever = new CorpusRetriever({ loader });
 const profileStore = createProfileStore();
 const gwCfg = gatewayConfig();
 
-console.log('='.repeat(60));
-console.log('阳明何为 · 启动中');
+console.log("=".repeat(60));
+console.log("阳明何为 · 启动中");
 console.log(
   `  LLM     · ${providerInfo.provider} · ${providerInfo.model}` +
-    (providerInfo.baseURL ? ` · ${providerInfo.baseURL}` : ''),
+    (providerInfo.baseURL ? ` · ${providerInfo.baseURL}` : ""),
 );
 console.log(`  Corpus  · ${loader.name} ${JSON.stringify(loader.describe())}`);
 console.log(`  Profile · ${JSON.stringify(profileStore.describe())}`);
 console.log(`  OAuth   · gateway=${gwCfg.gatewayUrl}`);
 console.log(
-  `  LRS     · stdout` + (lrs.lrsConfig.forwardToLrs ? ` + ${lrs.lrsConfig.endpoint}` : ''),
+  `  LRS     · stdout` +
+    (lrs.lrsConfig.forwardToLrs ? ` + ${lrs.lrsConfig.endpoint}` : ""),
 );
-console.log('='.repeat(60));
+console.log("=".repeat(60));
 
 let corpusLoad;
 function loadCorpus() {
   corpusLoad ??= retriever
     .load({ requireVerified: IS_PROD })
-    .then(() => console.log(`语料 · ${retriever.size} 段, dim=${retriever.dim}`))
+    .then(() =>
+      console.log(`语料 · ${retriever.size} 段, dim=${retriever.dim}`),
+    )
     .catch((error) => {
       corpusLoad = undefined;
       throw error;
@@ -129,7 +139,7 @@ function loadCorpus() {
   return corpusLoad;
 }
 
-if (process.env.CORPUS_DEFER_LOAD !== '1') await loadCorpus();
+if (process.env.CORPUS_DEFER_LOAD !== "1") await loadCorpus();
 
 // Startup and readiness must not spend provider credits.
 
@@ -137,25 +147,28 @@ if (process.env.CORPUS_DEFER_LOAD !== '1') await loadCorpus();
 // App
 // ────────────────────────────────────────────────
 const app = express();
-app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 1));
+app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS || 1));
 
 // Security headers + CSP. The frontend now navigates to the OAuth
 // gateway via top-level redirect (not iframe / XHR), so the CSP needs
 // no allowlist entry for the gateway origin.
 function securityHeaders(allowCatalogue) {
   return helmet({
-    xFrameOptions: allowCatalogue ? false : { action: 'sameorigin' },
+    xFrameOptions: allowCatalogue ? false : { action: "sameorigin" },
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        frameAncestors: allowCatalogue ? ["'self'", 'https://web.skoonline.org'] : ["'self'"],
-        // The standalone teaser has one inline player. Pin its exact bytes on that page only.
+        frameAncestors: allowCatalogue ? ["*"] : ["'self'"],
+        // Pin the exact inline locale/player bytes on the two public showcase pages only.
         scriptSrc: [
           (req) =>
-            req.path === '/teasers/about.html'
-              ? "'sha256-4rJzVPw5lcj8OajhncqxrL2pNzjL6X4znQwxCbzYqXk='"
-              : "'self'",
-          ...(!allowCatalogue ? ['https://oauth.skoonline.org'] : []),
+            ({
+              "/factsheet.html":
+                "'sha256-MwRI0iOeQqE03x54gre5w4PGpk3o27l1rMNqxh8Duuc='",
+              "/teasers/about.html":
+                "'sha256-aeLy/CN0iVjqoF4OMLjyPoxFeIJaMdahikUMM9pbQkg='",
+            })[req.path] || "'self'",
+          ...(!allowCatalogue ? ["https://oauth.skoonline.org"] : []),
         ],
         // Inline style attributes (e.g. <div style="width:78%"> for the
         // cultivation bars) remain, so 'unsafe-inline' is still needed
@@ -163,13 +176,19 @@ function securityHeaders(allowCatalogue) {
         styleSrc: [
           "'self'",
           "'unsafe-inline'",
-          'https://fonts.googleapis.com',
-          ...(!allowCatalogue ? ['https://oauth.skoonline.org'] : []),
+          "https://fonts.googleapis.com",
+          ...(!allowCatalogue ? ["https://oauth.skoonline.org"] : []),
         ],
-        fontSrc: ["'self'", 'https://fonts.gstatic.com'],
-        imgSrc: ["'self'", 'data:', 'https:'],
-        connectSrc: ["'self'", ...(!allowCatalogue ? ['https://oauth.skoonline.org'] : [])],
-        frameSrc: ["'self'", ...(!allowCatalogue ? ['https://web.xiangenhu.info'] : [])],
+        fontSrc: ["'self'", "https://fonts.gstatic.com"],
+        imgSrc: ["'self'", "data:", "https:"],
+        connectSrc: [
+          "'self'",
+          ...(!allowCatalogue ? ["https://oauth.skoonline.org"] : []),
+        ],
+        frameSrc: [
+          "'self'",
+          ...(!allowCatalogue ? ["https://web.xiangenhu.info"] : []),
+        ],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
         formAction: ["'self'"],
@@ -182,17 +201,17 @@ function securityHeaders(allowCatalogue) {
 
 const portalHeaders = securityHeaders(false);
 const showcaseHeaders = securityHeaders(true);
-const showcasePaths = new Set(['/factsheet.html', '/teasers/about.html']);
+const showcasePaths = new Set(["/factsheet.html", "/teasers/about.html"]);
 app.use((req, res, next) => {
   const headers = showcasePaths.has(req.path) ? showcaseHeaders : portalHeaders;
   headers(req, res, next);
 });
 
 app.use(cors);
-app.use(express.json({ limit: '32kb' }));
+app.use(express.json({ limit: "32kb" }));
 const studioSession = installStudioLogin(app);
-app.get('/health-check', (_req, res) => res.json({ status: 'ok' }));
-app.use(express.static(path.join(__dirname, 'public')));
+app.get("/health-check", (_req, res) => res.json({ status: "ok" }));
+app.use(express.static(path.join(__dirname, "public")));
 // Public HTML/assets never depend on an authenticated actor. API guards still
 // enforce their own policy, including when REQUIRE_AUTH is enabled.
 app.use(actorMiddleware({ verifySession: (req) => studioSession.verify(req) }));
@@ -211,8 +230,10 @@ const asyncHandler = (fn) => (req, res, next) => {
 // the hash collapses to a single key for anon-with-same-session-cookie,
 // and IP catches the no-headers case.
 const actorKey = (req) =>
-  req.actor?.identity ? `actor:${req.actor.identity}` : `ip:${ipKeyGenerator(req.ip)}`;
-const limitMessage = { error: 'Too many requests — please try again later.' };
+  req.actor?.identity
+    ? `actor:${req.actor.identity}`
+    : `ip:${ipKeyGenerator(req.ip)}`;
+const limitMessage = { error: "Too many requests — please try again later." };
 
 // session_id → actor.identity, populated when /api/deliberate begins.
 // /api/xapi/event rejects events whose claimed session_id belongs to a
@@ -221,11 +242,15 @@ const limitMessage = { error: 'Too many requests — please try again later.' };
 const SESSION_TTL_MS = 60 * 60 * 1000; // 1h matches the deliberation rate window
 const sessionOwners = new Map(); // sessionId -> { actor, expiresAt }
 function rememberSession(sessionId, actor) {
-  sessionOwners.set(sessionId, { actor: actor.identity, expiresAt: Date.now() + SESSION_TTL_MS });
+  sessionOwners.set(sessionId, {
+    actor: actor.identity,
+    expiresAt: Date.now() + SESSION_TTL_MS,
+  });
   // Opportunistic eviction — cheap O(n) sweep when the map grows.
   if (sessionOwners.size > 10_000) {
     const now = Date.now();
-    for (const [k, v] of sessionOwners) if (v.expiresAt < now) sessionOwners.delete(k);
+    for (const [k, v] of sessionOwners)
+      if (v.expiresAt < now) sessionOwners.delete(k);
   }
 }
 function sessionBelongsTo(sessionId, actor) {
@@ -238,14 +263,15 @@ function sessionBelongsTo(sessionId, actor) {
   return entry.actor === actor.identity;
 }
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const deliberateLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1h
   limit: Number(process.env.RATE_LIMIT_DELIBERATE || 10),
   keyGenerator: actorKey,
   message: limitMessage,
-  standardHeaders: 'draft-7',
+  standardHeaders: "draft-7",
   legacyHeaders: false,
 });
 
@@ -254,7 +280,7 @@ const xapiLimiter = rateLimit({
   limit: Number(process.env.RATE_LIMIT_XAPI || 60),
   keyGenerator: actorKey,
   message: limitMessage,
-  standardHeaders: 'draft-7',
+  standardHeaders: "draft-7",
   legacyHeaders: false,
 });
 
@@ -263,7 +289,7 @@ const healthLimiter = rateLimit({
   limit: Number(process.env.RATE_LIMIT_HEALTH || 30),
   keyGenerator: (req) => `ip:${ipKeyGenerator(req.ip)}`,
   message: limitMessage,
-  standardHeaders: 'draft-7',
+  standardHeaders: "draft-7",
   legacyHeaders: false,
 });
 
@@ -273,11 +299,13 @@ const healthLimiter = rateLimit({
 // In production, the same detail leaks reconnaissance signal (provider,
 // model name, GCS bucket, LRS endpoint); it's only included when a
 // matching HEALTH_DETAIL_TOKEN is presented in ?token=...
-const HEALTH_DETAIL_TOKEN = process.env.HEALTH_DETAIL_TOKEN || '';
-app.get('/api/health', healthLimiter, async (req, res) => {
-  const wantDetail = !IS_PROD || (HEALTH_DETAIL_TOKEN && req.query.token === HEALTH_DETAIL_TOKEN);
+const HEALTH_DETAIL_TOKEN = process.env.HEALTH_DETAIL_TOKEN || "";
+app.get("/api/health", healthLimiter, async (req, res) => {
+  const wantDetail =
+    !IS_PROD ||
+    (HEALTH_DETAIL_TOKEN && req.query.token === HEALTH_DETAIL_TOKEN);
   if (!wantDetail) {
-    return res.json({ status: 'ok' });
+    return res.json({ status: "ok" });
   }
   // Configuration/readiness is separate from provider connectivity. Never infer or spend
   // provider credits from startup, load-balancer probes or passive page visits.
@@ -285,9 +313,9 @@ app.get('/api/health', healthLimiter, async (req, res) => {
   res.json({
     // 'ok' on cached hit or fresh-ok; 'degraded' on real failure;
     // 'pending' on cold cache (warm-up still in flight).
-    status: llm.ok === false ? 'degraded' : llm.pending ? 'pending' : 'ok',
+    status: llm.ok === false ? "degraded" : llm.pending ? "pending" : "ok",
     corpus_size: retriever.size,
-    corpus_version: process.env.CORPUS_VERSION || 'local-dev',
+    corpus_version: process.env.CORPUS_VERSION || "local-dev",
     corpus_source: loader.describe(),
     model: providerInfo.model,
     provider: providerInfo.provider,
@@ -311,23 +339,23 @@ const profileLimiter = rateLimit({
   limit: Number(process.env.RATE_LIMIT_PROFILE || 60),
   keyGenerator: actorKey,
   message: limitMessage,
-  standardHeaders: 'draft-7',
+  standardHeaders: "draft-7",
   legacyHeaders: false,
 });
 
 app.get(
-  '/api/profile',
+  "/api/profile",
   profileLimiter,
   requireGatewayAuth,
   asyncHandler(async (req, res) => {
     const profile = await profileStore.getOrCreate(req.gatewayUser);
-    res.set('Cache-Control', 'no-store');
+    res.set("Cache-Control", "no-store");
     res.json({ profile, schema: PROFILE_SCHEMA, access: accessFor(req) });
   }),
 );
 
 app.put(
-  '/api/profile',
+  "/api/profile",
   profileLimiter,
   requireGatewayAuth,
   asyncHandler(async (req, res) => {
@@ -353,22 +381,24 @@ const scenarioLimiter = rateLimit({
   limit: Number(process.env.RATE_LIMIT_SCENARIO || 20),
   keyGenerator: actorKey,
   message: limitMessage,
-  standardHeaders: 'draft-7',
+  standardHeaders: "draft-7",
   legacyHeaders: false,
 });
 
 app.post(
-  '/api/scenario/generate',
+  "/api/scenario/generate",
   scenarioLimiter,
   requireGatewayAuth,
   asyncHandler(async (req, res) => {
-    const { count = 4, style = 'classical' } = req.body || {};
+    const { count = 4, style = "classical" } = req.body || {};
     const profile = await profileStore.getOrCreate(req.gatewayUser);
     const summary = profileSummaryForPrompt(profile);
 
     const abortCtrl = requestAbortController(req, res);
 
-    const SCENARIO_TIMEOUT_MS = Number(process.env.SCENARIO_TIMEOUT_MS || 45_000);
+    const SCENARIO_TIMEOUT_MS = Number(
+      process.env.SCENARIO_TIMEOUT_MS || 45_000,
+    );
     const timer = setTimeout(() => abortCtrl.abort(), SCENARIO_TIMEOUT_MS);
 
     try {
@@ -381,7 +411,7 @@ app.post(
       });
       res.json({ scenarios, profile_summary: summary });
     } catch (err) {
-      res.status(502).json(runtimeFailure(err, 'scenario'));
+      res.status(502).json(runtimeFailure(err, "scenario"));
     } finally {
       clearTimeout(timer);
     }
@@ -400,23 +430,26 @@ const demoScenarioLimiter = rateLimit({
   limit: Number(process.env.RATE_LIMIT_DEMO_SCENARIO || 10),
   keyGenerator: actorKey,
   message: limitMessage,
-  standardHeaders: 'draft-7',
+  standardHeaders: "draft-7",
   legacyHeaders: false,
 });
 
 app.get(
-  '/api/scenario/demo',
+  "/api/scenario/demo",
   demoScenarioLimiter,
   requireGatewayAuth,
   asyncHandler(async (req, res) => {
     const summary = req.gatewayUser
       ? profileSummaryForPrompt(await profileStore.getOrCreate(req.gatewayUser))
       : null;
-    const styleParam = typeof req.query.style === 'string' ? req.query.style : 'classical';
+    const styleParam =
+      typeof req.query.style === "string" ? req.query.style : "classical";
 
     const abortCtrl = requestAbortController(req, res);
 
-    const SCENARIO_TIMEOUT_MS = Number(process.env.SCENARIO_TIMEOUT_MS || 45_000);
+    const SCENARIO_TIMEOUT_MS = Number(
+      process.env.SCENARIO_TIMEOUT_MS || 45_000,
+    );
     const timer = setTimeout(() => abortCtrl.abort(), SCENARIO_TIMEOUT_MS);
 
     try {
@@ -429,7 +462,7 @@ app.get(
       });
       res.json({ scenario: scenarios[0] });
     } catch (err) {
-      res.status(502).json(runtimeFailure(err, 'scenario'));
+      res.status(502).json(runtimeFailure(err, "scenario"));
     } finally {
       clearTimeout(timer);
     }
@@ -445,31 +478,35 @@ const emailLimiter = rateLimit({
   limit: Number(process.env.RATE_LIMIT_EMAIL || 10),
   keyGenerator: actorKey,
   message: limitMessage,
-  standardHeaders: 'draft-7',
+  standardHeaders: "draft-7",
   legacyHeaders: false,
 });
 
 app.post(
-  '/api/email/summary',
+  "/api/email/summary",
   emailLimiter,
   requireGatewayAuth,
   asyncHandler(async (req, res) => {
     const { subject, body, html } = req.body || {};
     const profile = await profileStore.getOrCreate(req.gatewayUser);
     if (!profile.email_prefs?.receive_summaries) {
-      return res
-        .status(409)
-        .json({ error: 'email summaries not enabled — opt in via PUT /api/profile first' });
+      return res.status(409).json({
+        error:
+          "email summaries not enabled — opt in via PUT /api/profile first",
+      });
     }
     try {
-      const requestId = summaryRequestId(req.actor.identity, req.body?.request_id);
+      const requestId = summaryRequestId(
+        req.actor.identity,
+        req.body?.request_id,
+      );
       const result = await sendEmail({
         to: req.gatewayUser.email,
-        subject: typeof subject === 'string' ? subject : '阳明何为 · 问心摘要',
+        subject: typeof subject === "string" ? subject : "阳明何为 · 问心摘要",
         body,
         html,
         gatewayToken: req.gatewayToken,
-        provider: req.gatewayUser.provider || 'google',
+        provider: req.gatewayUser.provider || "google",
         requestId,
       });
       let metadataSaved = null;
@@ -479,7 +516,9 @@ app.post(
           await profileStore.recordEmailSent(req.gatewayUser);
         } catch {
           metadataSaved = false;
-          console.warn('[email] delivery confirmed; timestamp update unavailable');
+          console.warn(
+            "[email] delivery confirmed; timestamp update unavailable",
+          );
         }
       }
       res.json({ ok: true, result, metadataSaved });
@@ -496,27 +535,40 @@ app.post(
 // /api/deliberate · SSE stream of four stages
 // ────────────────────────────────────────────────
 app.post(
-  '/api/deliberate',
+  "/api/deliberate",
   deliberateLimiter,
   requireGatewayAuth,
   asyncHandler(async (req, res) => {
-    const { scenario, mode = 'standard', script = 'cn', style = 'classical' } = req.body || {};
-    if (typeof scenario !== 'string' || scenario.length < 10 || scenario.length > 2000) {
-      return res.status(422).json({ error: 'scenario must be 10..2000 chars' });
+    const {
+      scenario,
+      mode = "standard",
+      script = "cn",
+      style = "classical",
+    } = req.body || {};
+    if (
+      typeof scenario !== "string" ||
+      scenario.length < 10 ||
+      scenario.length > 2000
+    ) {
+      return res.status(422).json({ error: "scenario must be 10..2000 chars" });
     }
     if (
-      !['standard', 'deep', 'novice'].includes(mode) ||
-      !['cn', 'tw'].includes(script) ||
-      !['classical', 'vernacular'].includes(style)
+      !["standard", "deep", "novice"].includes(mode) ||
+      !["cn", "tw"].includes(script) ||
+      !["classical", "vernacular"].includes(style)
     ) {
-      return res.status(422).json({ error: 'unsupported mode, script or style' });
+      return res
+        .status(422)
+        .json({ error: "unsupported mode, script or style" });
     }
 
     try {
       await loadCorpus();
     } catch (error) {
-      runtimeFailure(error, 'corpus');
-      return res.status(503).json({ error: 'Corpus unavailable. Please try again later.' });
+      runtimeFailure(error, "corpus");
+      return res
+        .status(503)
+        .json({ error: "Corpus unavailable. Please try again later." });
     }
 
     const sessionId = randomUUID();
@@ -542,16 +594,16 @@ app.post(
         sessionId,
       );
 
-      res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
-      res.setHeader('Cache-Control', 'no-cache');
-      res.setHeader('Connection', 'keep-alive');
-      res.setHeader('X-Accel-Buffering', 'no');
-      res.setHeader('X-Wwwd-Session', sessionId);
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache");
+      res.setHeader("Connection", "keep-alive");
+      res.setHeader("X-Accel-Buffering", "no");
+      res.setHeader("X-Wwwd-Session", sessionId);
       res.flushHeaders?.();
 
-      send('session', { session_id: sessionId });
+      send("session", { session_id: sessionId });
 
-      send('corpus', {
+      send("corpus", {
         passages: retrieved.map((p) => ({
           source: p.source,
           text: p.text,
@@ -560,7 +612,7 @@ app.post(
       });
 
       const STAGE_TIMEOUT_MS = Number(process.env.STAGE_TIMEOUT_MS || 60_000);
-      const PARALLEL_STAGES = process.env.PARALLEL_STAGES === '1';
+      const PARALLEL_STAGES = process.env.PARALLEL_STAGES === "1";
 
       // Run one stage end-to-end. Emits stage_start, stage_chunk*, stage_end.
       // Throws if the stage's timeout fires (parent abort is silent).
@@ -569,7 +621,7 @@ app.post(
         const stageStart = Date.now();
         let outputChars = 0;
 
-        send('stage_start', { stage, name: STAGE_NAMES[stage] });
+        send("stage_start", { stage, name: STAGE_NAMES[stage] });
 
         const { system, messages } = buildStageMessages({
           stage,
@@ -585,10 +637,14 @@ app.post(
         // parent; this timeout aborts only the stalled stage.
         const stageAbort = new AbortController();
         const onParentAbort = () => stageAbort.abort();
-        abortCtrl.signal.addEventListener('abort', onParentAbort, { once: true });
+        abortCtrl.signal.addEventListener("abort", onParentAbort, {
+          once: true,
+        });
         const timeoutHandle = setTimeout(() => {
           if (!stageAbort.signal.aborted) {
-            stageAbort.abort(new Error(`stage ${stage} exceeded ${STAGE_TIMEOUT_MS}ms`));
+            stageAbort.abort(
+              new Error(`stage ${stage} exceeded ${STAGE_TIMEOUT_MS}ms`),
+            );
           }
         }, STAGE_TIMEOUT_MS);
 
@@ -601,20 +657,29 @@ app.post(
           })) {
             if (stageAbort.signal.aborted) break;
             outputChars += text.length;
-            send('stage_chunk', { stage, text });
+            send("stage_chunk", { stage, text });
           }
         } finally {
           clearTimeout(timeoutHandle);
-          abortCtrl.signal.removeEventListener('abort', onParentAbort);
+          abortCtrl.signal.removeEventListener("abort", onParentAbort);
         }
 
         if (stageAbort.signal.aborted && !abortCtrl.signal.aborted) {
-          throw new Error(`stage ${stage} timed out after ${STAGE_TIMEOUT_MS}ms`);
+          throw new Error(
+            `stage ${stage} timed out after ${STAGE_TIMEOUT_MS}ms`,
+          );
         }
 
         const stageMs = Date.now() - stageStart;
-        lrs.completedStage(req.actor, stage, STAGE_NAMES[stage], stageMs, outputChars, sessionId);
-        send('stage_end', { stage });
+        lrs.completedStage(
+          req.actor,
+          stage,
+          STAGE_NAMES[stage],
+          stageMs,
+          outputChars,
+          sessionId,
+        );
+        send("stage_end", { stage });
         stagesCompleted += 1;
       }
 
@@ -633,7 +698,7 @@ app.post(
 
       const totalMs = Date.now() - startedAt;
       lrs.completedDeliberation(req.actor, totalMs, stagesCompleted, sessionId);
-      if (!abortCtrl.signal.aborted) send('complete', { message: '问心已成' });
+      if (!abortCtrl.signal.aborted) send("complete", { message: "问心已成" });
 
       // History append: only for gateway-authenticated users, and only on
       // a complete (not aborted) deliberation. Privacy-aligned with LRS —
@@ -641,9 +706,9 @@ app.post(
       if (req.gatewayUser && !abortCtrl.signal.aborted) {
         try {
           const scenarioHash = crypto
-            .createHash('sha256')
+            .createHash("sha256")
             .update(scenario)
-            .digest('hex')
+            .digest("hex")
             .slice(0, 16);
           await profileStore.appendHistory(req.gatewayUser, {
             session_id: sessionId,
@@ -658,15 +723,15 @@ app.post(
         } catch (err) {
           // Don't fail the SSE response if the history write fails —
           // the user has already received their deliberation.
-          runtimeFailure(err, 'profile-history');
+          runtimeFailure(err, "profile-history");
         }
       }
     } catch (err) {
       const totalMs = Date.now() - startedAt;
       lrs.completedDeliberation(req.actor, totalMs, stagesCompleted, sessionId);
       if (!abortCtrl.signal.aborted) {
-        const failure = runtimeFailure(err, 'deliberation');
-        send('error', {
+        const failure = runtimeFailure(err, "deliberation");
+        send("error", {
           message: failure.error,
           errorId: failure.errorId,
           stage: stagesCompleted + 1,
@@ -682,24 +747,31 @@ app.post(
 // /api/xapi/event · whitelisted frontend events
 // ────────────────────────────────────────────────
 app.post(
-  '/api/xapi/event',
+  "/api/xapi/event",
   xapiLimiter,
   asyncHandler(async (req, res) => {
     const { verb_key, session_id, result_ext } = req.body || {};
-    if (typeof verb_key !== 'string' || verb_key.length > 64) {
-      return res.status(422).json({ error: 'verb_key required (string, ≤64 chars)' });
+    if (typeof verb_key !== "string" || verb_key.length > 64) {
+      return res
+        .status(422)
+        .json({ error: "verb_key required (string, ≤64 chars)" });
     }
-    if (typeof session_id !== 'string' || !UUID_RE.test(session_id)) {
-      return res.status(422).json({ error: 'session_id must be a UUID' });
+    if (typeof session_id !== "string" || !UUID_RE.test(session_id)) {
+      return res.status(422).json({ error: "session_id must be a UUID" });
     }
     // Require that this actor previously started this session via
     // /api/deliberate. Without this, anyone could emit events for any
     // session ID and pollute another actor's xAPI timeline.
     if (!sessionBelongsTo(session_id, req.actor)) {
-      return res.status(403).json({ error: 'session_id not owned by this actor' });
+      return res
+        .status(403)
+        .json({ error: "session_id not owned by this actor" });
     }
     const stmt = lrs.frontendEvent(req.actor, verb_key, session_id, result_ext);
-    if (!stmt) return res.status(400).json({ error: `Verb '${verb_key}' not in allowlist` });
+    if (!stmt)
+      return res
+        .status(400)
+        .json({ error: `Verb '${verb_key}' not in allowlist` });
     res.json({ ok: true, id: stmt.id });
   }),
 );
@@ -716,13 +788,13 @@ app.post(
 // ────────────────────────────────────────────────
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
-  if (err?.type === 'entity.parse.failed') {
-    return res.status(400).json({ error: 'malformed JSON body' });
+  if (err?.type === "entity.parse.failed") {
+    return res.status(400).json({ error: "malformed JSON body" });
   }
-  if (err?.type === 'entity.too.large') {
-    return res.status(413).json({ error: 'request body too large' });
+  if (err?.type === "entity.too.large") {
+    return res.status(413).json({ error: "request body too large" });
   }
-  const failure = runtimeFailure(err, 'request');
+  const failure = runtimeFailure(err, "request");
   const safeMessage = failure.error;
   if (res.headersSent) {
     try {
@@ -736,7 +808,9 @@ app.use((err, req, res, next) => {
     return res.end();
   }
   const status =
-    Number.isInteger(err?.status) && err.status >= 400 && err.status <= 599 ? err.status : 500;
+    Number.isInteger(err?.status) && err.status >= 400 && err.status <= 599
+      ? err.status
+      : 500;
   res.status(status).json(failure);
 });
 
@@ -748,7 +822,7 @@ server.listen(PORT, () => {
   console.log(`门户已立 · http://localhost:${server.address().port}`);
 });
 
-for (const sig of ['SIGINT', 'SIGTERM']) {
+for (const sig of ["SIGINT", "SIGTERM"]) {
   process.on(sig, () => {
     console.log(`\n门户关闭 (${sig})`);
     server.close(() => process.exit(0));
