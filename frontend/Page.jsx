@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { StudioHeader, StudioFooter } from './studio.jsx';
+import { RoleTesting } from './role-testing.jsx';
 import { BookSection, PreferenceToggle, usePreferences } from './preferences.jsx';
 import { PillarDialog, usePillar } from './pillars.jsx';
 import {
@@ -936,6 +937,7 @@ export default function Page() {
   return (
     <>
       <Navigation />
+      <RoleTesting />
       <Hero />
       <nav className="intro-links" aria-label={t('了解阳明何为')}>
         <a href="/factsheet.html">{t('产品事实页')}</a>

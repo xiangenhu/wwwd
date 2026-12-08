@@ -9,3 +9,19 @@
   --vermillion: #e68c7e;
   --jade: #a5c19a;
 }
+/* App-specific test notice; shared Studio controls remain centrally styled. */
+.role-testing {
+  position: sticky;
+  top: var(--studio-header-height, 4rem);
+  z-index: 30;
+  padding: 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid currentColor;
+}
+.role-testing p {
+  margin: 0.3rem 0;
+}
+.role-testing button {
+  padding: 0.4rem 0.75rem;
+}

@@ -81,6 +81,13 @@ export async function resolveActor(req, { verifySession = verifySessionUser } = 
     }
     req.gatewayUser = user;
     req.studioSessionVerified = true;
+    const sessionCookie = (req.headers.cookie || '')
+      .split(';')
+      .map((value) => value.trim())
+      .find((value) => /^(?:__Host-)?wwwd_session=/.test(value));
+    req.studioSessionBinding = sessionCookie
+      ? crypto.createHash('sha256').update(sessionCookie).digest('hex')
+      : '';
     const actor = new Actor(hash(`gateway:${user.email}`), 'gateway');
     actor.email = user.email;
     return actor;

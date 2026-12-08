@@ -11,12 +11,24 @@ export function accessFor(req, env = process.env) {
   );
   const administrator =
     centrallyVerified && administrators.has(req.gatewayUser.email.toLowerCase());
-  return {
+  const result = {
     authenticated,
     role: administrator ? 'administrator' : authenticated ? 'learner' : 'anonymous',
     administrator,
     centrallyVerified,
   };
+  if (req.testContext) {
+    result.role = req.testContext.role;
+    result.administrator = result.role === 'administrator';
+    result.testing = {
+      id: req.testContext.id,
+      role: req.testContext.role,
+      expiresAt: req.testContext.expiresAt,
+      actorRole: administrator ? 'administrator' : 'learner',
+      storage: 'isolated ephemeral fixture',
+    };
+  }
+  return result;
 }
 
 export function requireAdministrator(req, res, next) {

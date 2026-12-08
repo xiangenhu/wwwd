@@ -31,6 +31,7 @@ export function AuthProvider({ initialToken, children }) {
     const result = await response.json().catch(() => ({}));
     if (response.ok || result.localSignedOut === true) {
       sessionStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem('wwwd_test_session');
       clearPrivateCache(sessionStorage);
       setToken('');
       setProfile(null);

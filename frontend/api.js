@@ -1,7 +1,25 @@
 const backend = window.location.origin;
+import { clearPrivateCache } from './session.js';
 
-export function api(path, options) {
-  return fetch(backend + path, { credentials: 'same-origin', ...options });
+export async function api(path, options = {}) {
+  const headers = new Headers(options.headers);
+  let testing;
+  try {
+    testing = JSON.parse(sessionStorage.getItem('wwwd_test_session'));
+  } catch {
+    /* invalid local fixture */
+  }
+  if (testing?.token && !path.startsWith('/api/auth/')) {
+    headers.set('X-Wwwd-Test-Session', testing.token);
+    headers.set('X-Wwwd-Test-Tab', testing.tabId);
+  }
+  const response = await fetch(backend + path, { credentials: 'same-origin', ...options, headers });
+  if (testing && response.status === 410) {
+    sessionStorage.removeItem('wwwd_test_session');
+    clearPrivateCache(sessionStorage);
+    window.location.reload();
+  }
+  return response;
 }
 
 export function authHeaders(token) {
