@@ -4,7 +4,6 @@ import { usePreferences } from './preferences.jsx';
 
 const AuthContext = createContext(null);
 const TOKEN_KEY = 'wwwd_gateway_token';
-const gateway = window.OAUTH_GATEWAY_URL || 'https://oauth.xiangenhu.info';
 
 export function captureToken() {
   const url = new URL(window.location.href);
@@ -24,11 +23,8 @@ export function captureToken() {
 }
 
 function signIn() {
-  const redirect = new URL(window.location.href);
-  redirect.hash = '';
-  const url = new URL(`${gateway}/auth/google/login`);
-  url.searchParams.set('redirect_uri', redirect.href);
-  window.location.assign(url);
+  sessionStorage.removeItem(TOKEN_KEY);
+  window.location.assign('/api/auth/login');
 }
 
 function displayName(profile, token) {
@@ -47,14 +43,15 @@ export function AuthProvider({ initialToken, children }) {
   const [token, setToken] = useState(initialToken);
   const [profile, setProfile] = useState(null);
 
-  function signOut() {
+  async function signOut() {
+    const response = await api('/api/auth/logout', { method: 'POST' });
+    if (!response.ok) return;
     sessionStorage.removeItem(TOKEN_KEY);
     setToken('');
     setProfile(null);
   }
 
   useEffect(() => {
-    if (!token) return;
     const controller = new AbortController();
     async function loadProfile() {
       const response = await api('/api/profile', {
@@ -62,15 +59,20 @@ export function AuthProvider({ initialToken, children }) {
         signal: controller.signal,
       });
       if (controller.signal.aborted) return;
-      if (response.status === 401) signOut();
-      else if (response.ok) setProfile((await response.json()).profile || null);
+      if (response.status === 401) {
+        sessionStorage.removeItem(TOKEN_KEY);
+        setToken('');
+        setProfile(null);
+      } else if (response.ok) setProfile((await response.json()).profile || null);
     }
     loadProfile().catch(() => {});
     return () => controller.abort();
   }, [token]);
 
   return (
-    <AuthContext.Provider value={{ token, profile, signOut }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ token, profile, signedIn: Boolean(profile), signOut }}>
+      {children}
+    </AuthContext.Provider>
   );
 }
 
@@ -79,12 +81,12 @@ export function useAuth() {
 }
 
 export function AuthBar() {
-  const { token, profile, signOut } = useAuth();
+  const { token, profile, signedIn, signOut } = useAuth();
   const { t } = usePreferences();
   return (
     <div id="authBar" className="auth-bar">
-      <span className="auth-bar-label">{t(token ? '已化名 · ' : '匿名问心 · ')}</span>
-      {token ? (
+      <span className="auth-bar-label">{t(signedIn ? '已化名 · ' : '匿名问心 · ')}</span>
+      {signedIn ? (
         <>
           <span className="auth-bar-name">{displayName(profile, token)}</span>
           <button id="signOutBtn" className="auth-bar-btn" onClick={signOut}>
@@ -101,7 +103,7 @@ export function AuthBar() {
 }
 
 export function LoginLink() {
-  const { token } = useAuth();
+  const { signedIn } = useAuth();
   const { t } = usePreferences();
   return (
     <a
@@ -109,7 +111,7 @@ export function LoginLink() {
       href="#"
       onClick={(event) => {
         event.preventDefault();
-        if (!token) signIn();
+        if (!signedIn) signIn();
       }}
     >
       {t('入门')}

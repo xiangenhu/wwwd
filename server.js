@@ -38,6 +38,7 @@ import {
 import { generateScenarios } from './src/scenario.js';
 import { sendEmail, EmailError } from './src/email.js';
 import { gatewayConfig } from './src/oauth-gateway.js';
+import { installStudioLogin } from './src/studio-login.js';
 import * as lrs from './src/lrs.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -180,6 +181,7 @@ app.use((req, res, next) => {
 
 app.use(cors);
 app.use(express.json({ limit: '32kb' }));
+installStudioLogin(app);
 app.use(actorMiddleware());
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -308,6 +310,7 @@ app.get(
   requireGatewayAuth,
   asyncHandler(async (req, res) => {
     const profile = await profileStore.getOrCreate(req.gatewayUser);
+    res.set('Cache-Control', 'no-store');
     res.json({ profile, schema: PROFILE_SCHEMA });
   }),
 );

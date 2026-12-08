@@ -5,6 +5,8 @@
 // auth and SMTP-over-OAuth on its side.
 
 import { getGatewayClient } from './oauth-gateway.js';
+import { randomUUID } from 'node:crypto';
+import { studioConfig, studioRequest } from './studio-login.js';
 
 const SUBJECT_MAX = 200;
 const BODY_MAX = 32_000;
@@ -39,7 +41,14 @@ export async function sendEmail(opts) {
     client = getGatewayClient(),
   } = opts || {};
 
-  ensure(typeof gatewayToken === 'string' && gatewayToken.length > 8, 401, 'gatewayToken required');
+  const config = studioConfig();
+  const commonClient = Boolean(config.clientId && config.clientSecret);
+  if (!commonClient)
+    ensure(
+      typeof gatewayToken === 'string' && gatewayToken.length > 8,
+      401,
+      'gatewayToken required',
+    );
   ensure(typeof to === 'string' && to.includes('@') && to.length <= 320, 422, 'invalid `to`');
   ensure(
     typeof subject === 'string' && subject.length > 0 && subject.length <= SUBJECT_MAX,
@@ -55,6 +64,24 @@ export async function sendEmail(opts) {
     ensure(typeof html === 'string' && html.length <= BODY_MAX, 422, 'invalid html');
   if (cc != null) ensure(typeof cc === 'string' && cc.length <= 320, 422, 'invalid cc');
   if (bcc != null) ensure(typeof bcc === 'string' && bcc.length <= 320, 422, 'invalid bcc');
+
+  if (commonClient) {
+    try {
+      const result = await studioRequest('smtp/send', {
+        to,
+        subject,
+        body,
+        requestId: randomUUID(),
+      });
+      ensure(result.success === true, 502, 'gateway email delivery could not be confirmed');
+      return result;
+    } catch {
+      throw new EmailError(
+        502,
+        'Email delivery could not be confirmed. Do not automatically retry.',
+      );
+    }
+  }
 
   const payload = { to, subject, body, gatewayToken, provider };
   if (html) payload.html = html;

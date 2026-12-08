@@ -5,6 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { seal, studioConfig } from '../src/studio-login.js';
 
 process.env.ACTOR_SALT = 'test-salt-not-the-placeholder';
 process.env.REQUIRE_AUTH = '0';
@@ -65,6 +66,31 @@ test('authConfig reflects environment', () => {
   assert.equal(typeof auth.authConfig.requireAuth, 'boolean');
   assert.equal(typeof auth.authConfig.oauthConfigured, 'boolean');
   assert.equal(typeof auth.authConfig.gatewayEnabled, 'boolean');
+});
+
+test('resolveActor: encrypted app session preserves the existing actor identity and rejects CSRF', async () => {
+  process.env.COOKIE_SECRET = 'test-stable-cookie-encryption-key-at-least-32-characters';
+  const config = studioConfig();
+  const user = {
+    sub: 'studio-user-id',
+    email: 'alice@example.com',
+    name: 'Alice',
+    provider: 'google',
+  };
+  const cookie = `__Host-wwwd_session=${seal({ user }, 'session', config, 60)}`;
+  const request = { method: 'GET', headers: { cookie } };
+  const actor = await auth.resolveActor(request);
+  assert.equal(actor.source, 'gateway');
+  assert.equal(request.gatewayUser.email, user.email);
+  await assert.rejects(
+    auth.resolveActor({ method: 'PUT', headers: { cookie, origin: 'https://other.example' } }),
+    (error) => error.status === 403,
+  );
+  const sameOrigin = await auth.resolveActor({
+    method: 'PUT',
+    headers: { cookie, origin: config.origin },
+  });
+  assert.equal(sameOrigin.identity, actor.identity);
 });
 
 test('resolveActor: gateway path attaches gatewayUser and returns gateway actor', async () => {

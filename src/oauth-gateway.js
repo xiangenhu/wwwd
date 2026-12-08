@@ -10,13 +10,13 @@
 // on every request. The cache holds positive results only; failures fall
 // through and re-verify next time.
 
-const DEFAULT_GATEWAY = 'https://oauth.xiangenhu.info';
+const DEFAULT_GATEWAY = 'https://oauth.skoonline.org';
 const DEFAULT_TTL_MS = 5 * 60 * 1000; // 5 min
 const MAX_CACHE = 5_000;
 const FETCH_TIMEOUT_MS = 4_000;
 
 function envGatewayUrl(env = process.env) {
-  return (env.OAUTH_GATEWAY_URL || DEFAULT_GATEWAY).replace(/\/+$/, '');
+  return (env.OAUTH_GATEWAY_URL || env.OAUTH_BASE_URL || DEFAULT_GATEWAY).replace(/\/+$/, '');
 }
 
 export class OAuthGatewayClient {
