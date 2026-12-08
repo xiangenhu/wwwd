@@ -71,6 +71,31 @@ export function sessionUser(req, config = studioConfig()) {
   return open(cookieValue(req, cookieName(config, 'session')), 'session', config)?.user || null;
 }
 
+export function safeReturnTo(value, origin) {
+  if (typeof value !== 'string' || value.length > 2000 || !value.startsWith('/')) return '/';
+  try {
+    const decoded = decodeURIComponent(value);
+    if (
+      decoded.startsWith('//') ||
+      decoded.includes('\\') ||
+      [...decoded].some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)
+    )
+      return '/';
+    const target = new URL(value, origin);
+    if (target.origin !== origin || target.pathname.startsWith('/api/')) return '/';
+    if (
+      [...target.searchParams.keys()].some((key) =>
+        /token|code|state|password|secret|ticket/i.test(key),
+      )
+    )
+      return '/';
+    if (/token|password|secret|ticket/i.test(target.hash)) return '/';
+    return target.pathname + target.search + target.hash;
+  } catch {
+    return '/';
+  }
+}
+
 export async function studioRequest(path, body, config = studioConfig(), fetchImpl = fetch) {
   if (!config.clientId || !config.clientSecret) throw new Error('Studio client is not configured');
   const result = await fetchImpl(`${config.gateway}/genai/services/${path}`, {
@@ -88,6 +113,12 @@ export async function studioRequest(path, body, config = studioConfig(), fetchIm
 }
 
 export function installStudioLogin(app, { config = studioConfig(), fetchImpl = fetch } = {}) {
+  app.get('/api/auth/session', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const user = sessionUser(req, config);
+    res.json({ authenticated: Boolean(user), user });
+  });
+
   app.get('/api/auth/login', async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {
@@ -96,7 +127,8 @@ export function installStudioLogin(app, { config = studioConfig(), fetchImpl = f
       const verifier = crypto.randomBytes(32).toString('base64url');
       const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
       // Seal before contacting the proxy: do not start a flow without an encryption key.
-      const flow = seal({ state, verifier }, 'flow', config, FLOW_TTL);
+      const returnTo = safeReturnTo(req.query.returnTo, config.origin);
+      const flow = seal({ state, verifier, returnTo }, 'flow', config, FLOW_TTL);
       const result = await studioRequest(
         'oauth/start',
         {
@@ -159,7 +191,7 @@ export function installStudioLogin(app, { config = studioConfig(), fetchImpl = f
         SESSION_TTL,
         config,
       );
-      res.redirect(303, '/');
+      res.redirect(303, safeReturnTo(flow.returnTo, config.origin));
     } catch {
       res.status(401).json({ error: 'Sign-in could not be verified. Start again.' });
     }

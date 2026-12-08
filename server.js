@@ -182,8 +182,10 @@ app.use((req, res, next) => {
 app.use(cors);
 app.use(express.json({ limit: '32kb' }));
 installStudioLogin(app);
-app.use(actorMiddleware());
 app.use(express.static(path.join(__dirname, 'public')));
+// Public HTML/assets never depend on an authenticated actor. API guards still
+// enforce their own policy, including when REQUIRE_AUTH is enabled.
+app.use(actorMiddleware());
 
 // Express 4 doesn't catch async-handler rejections. Wrap async handlers so
 // any throw lands in the global error middleware instead of hanging the

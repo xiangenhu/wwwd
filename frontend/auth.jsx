@@ -1,25 +1,15 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api, authHeaders } from './api.js';
 import { usePreferences } from './preferences.jsx';
+import { clearLegacyTokens } from './session.js';
 
 const AuthContext = createContext(null);
 const TOKEN_KEY = 'wwwd_gateway_token';
 
 export function captureToken() {
-  const url = new URL(window.location.href);
-  const hash = new URLSearchParams(url.hash.slice(1));
-  const token =
-    url.searchParams.get('wwwd_token') ||
-    url.searchParams.get('token') ||
-    hash.get('wwwd_token') ||
-    hash.get('token');
-  if (!token) return sessionStorage.getItem(TOKEN_KEY) || '';
-  sessionStorage.setItem(TOKEN_KEY, token);
-  url.searchParams.delete('wwwd_token');
-  url.searchParams.delete('token');
-  if (hash.has('wwwd_token') || hash.has('token')) url.hash = '';
-  history.replaceState(null, '', url);
-  return token;
+  return clearLegacyTokens(window.location.href, sessionStorage, (url) =>
+    history.replaceState(null, '', url),
+  );
 }
 
 function signIn() {
@@ -27,16 +17,11 @@ function signIn() {
   window.location.assign('/api/auth/login');
 }
 
-function displayName(profile, token) {
+function displayName(profile) {
   if (profile?.identity?.name || profile?.identity?.email) {
     return profile.identity.name || profile.identity.email;
   }
-  try {
-    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-    return payload.name || payload.email || '已登录';
-  } catch {
-    return '已登录';
-  }
+  return '已登录';
 }
 
 export function AuthProvider({ initialToken, children }) {
@@ -81,14 +66,14 @@ export function useAuth() {
 }
 
 export function AuthBar() {
-  const { token, profile, signedIn, signOut } = useAuth();
+  const { profile, signedIn, signOut } = useAuth();
   const { t } = usePreferences();
   return (
     <div id="authBar" className="auth-bar">
       <span className="auth-bar-label">{t(signedIn ? '已化名 · ' : '匿名问心 · ')}</span>
       {signedIn ? (
         <>
-          <span className="auth-bar-name">{displayName(profile, token)}</span>
+          <span className="auth-bar-name">{displayName(profile)}</span>
           <button id="signOutBtn" className="auth-bar-btn" onClick={signOut}>
             {t('退')}
           </button>

@@ -51,7 +51,7 @@ test('login binds state and PKCE, exchanges server-side and sets a private sessi
       sso_receipt: 'must-not-reach-the-browser',
     });
   });
-  const start = await request('/api/auth/login');
+  const start = await request('/api/auth/login?returnTo=%2F%23cases');
   assert.equal(start.status, 303);
   const flowCookie = start.headers.get('set-cookie').split(';')[0];
   assert.match(start.headers.get('set-cookie'), /HttpOnly/);
@@ -65,7 +65,7 @@ test('login binds state and PKCE, exchanges server-side and sets a private sessi
     headers: { cookie: flowCookie },
   });
   assert.equal(callback.status, 303);
-  assert.equal(callback.headers.get('location'), '/');
+  assert.equal(callback.headers.get('location'), '/#cases');
   const tokenCall = calls[1];
   assert.equal(tokenCall.url, 'https://oauth.skoonline.org/genai/services/oauth/token');
   assert.equal(tokenCall.body.redirect_uri, 'https://wwwd.skoonline.org/');
@@ -86,6 +86,12 @@ test('login binds state and PKCE, exchanges server-side and sets a private sessi
   );
   assert.ok(!sessionCookie.includes('alice@example.com'));
   assert.ok(!sessionCookie.includes('must-not-reach-the-browser'));
+  const identity = await request('/api/auth/session', { headers: { cookie: sessionCookie } });
+  assert.equal(identity.headers.get('cache-control'), 'no-store');
+  const state = await identity.json();
+  assert.equal(state.authenticated, true);
+  assert.equal(state.user.sub, 'opaque-stable-id');
+  assert.ok(!JSON.stringify(state).includes('must-not-reach-the-browser'));
   const noBrowserFlow = await request(`/?code=test&state=${calls[0].body.state}`);
   assert.equal(noBrowserFlow.status, 400);
 });

@@ -19,6 +19,7 @@ test(
         NODE_ENV: 'test',
         PORT: '0',
         ACTOR_SALT: 'local-showcase-test',
+        REQUIRE_AUTH: '1',
         DOTENV_CONFIG_PATH: devNull,
         CORPUS_DEFER_LOAD: '1',
         LLM_PROVIDER: 'openai',
@@ -38,6 +39,10 @@ test(
       }
     }
     assert.ok(base, 'server must start');
+    assert.equal((await fetch(base + '/api/profile')).status, 401);
+    const session = await fetch(base + '/api/auth/session');
+    assert.equal(session.headers.get('cache-control'), 'no-store');
+    assert.deepEqual(await session.json(), { authenticated: false, user: null });
     for (const path of ['/', '/factsheet.html', '/teasers/about.html']) {
       const response = await fetch(base + path);
       assert.equal(response.status, 200, path);

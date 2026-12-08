@@ -1,8 +1,7 @@
-const params = new URLSearchParams(window.location.search);
-const backend = window.BACKEND_URL || params.get('api') || window.location.origin;
+const backend = window.location.origin;
 
 export function api(path, options) {
-  return fetch(backend + path, options);
+  return fetch(backend + path, { credentials: 'same-origin', ...options });
 }
 
 export function authHeaders(token) {
