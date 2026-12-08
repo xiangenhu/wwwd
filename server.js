@@ -40,6 +40,7 @@ import { gatewayConfig } from './src/oauth-gateway.js';
 import { installStudioLogin } from './src/studio-login.js';
 import { installAccessRoutes, accessFor } from './src/access.js';
 import { installRoleTesting } from './src/role-testing.js';
+import { runtimeFailure } from './src/runtime-errors.js';
 import * as lrs from './src/lrs.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -380,8 +381,7 @@ app.post(
       });
       res.json({ scenarios, profile_summary: summary });
     } catch (err) {
-      console.error(`[scenario/generate] ${err?.stack || err}`);
-      res.status(502).json({ error: `scenario generation failed: ${err.message}` });
+      res.status(502).json(runtimeFailure(err, 'scenario'));
     } finally {
       clearTimeout(timer);
     }
@@ -430,8 +430,7 @@ app.get(
       });
       res.json({ scenario: scenarios[0] });
     } catch (err) {
-      console.error(`[scenario/demo] ${err?.stack || err}`);
-      res.status(502).json({ error: `demo scenario failed: ${err.message}` });
+      res.status(502).json(runtimeFailure(err, 'scenario'));
     } finally {
       clearTimeout(timer);
     }
@@ -506,11 +505,18 @@ app.post(
     if (typeof scenario !== 'string' || scenario.length < 10 || scenario.length > 2000) {
       return res.status(422).json({ error: 'scenario must be 10..2000 chars' });
     }
+    if (
+      !['standard', 'deep', 'novice'].includes(mode) ||
+      !['cn', 'tw'].includes(script) ||
+      !['classical', 'vernacular'].includes(style)
+    ) {
+      return res.status(422).json({ error: 'unsupported mode, script or style' });
+    }
 
     try {
       await loadCorpus();
     } catch (error) {
-      console.error('[rag] corpus unavailable:', error.message);
+      runtimeFailure(error, 'corpus');
       return res.status(503).json({ error: 'Corpus unavailable. Please try again later.' });
     }
 
@@ -654,14 +660,19 @@ app.post(
         } catch (err) {
           // Don't fail the SSE response if the history write fails —
           // the user has already received their deliberation.
-          console.error(`[profile.appendHistory] ${err?.message || err}`);
+          runtimeFailure(err, 'profile-history');
         }
       }
     } catch (err) {
       const totalMs = Date.now() - startedAt;
       lrs.completedDeliberation(req.actor, totalMs, stagesCompleted, sessionId);
       if (!abortCtrl.signal.aborted) {
-        send('error', { message: err.message || String(err), stage: stagesCompleted + 1 });
+        const failure = runtimeFailure(err, 'deliberation');
+        send('error', {
+          message: failure.error,
+          errorId: failure.errorId,
+          stage: stagesCompleted + 1,
+        });
       }
     } finally {
       res.end();
@@ -713,18 +724,22 @@ app.use((err, req, res, next) => {
   if (err?.type === 'entity.too.large') {
     return res.status(413).json({ error: 'request body too large' });
   }
-  const safeMessage = IS_PROD ? 'internal error' : err?.message || String(err);
-  console.error(`[error] ${req.method} ${req.path} → ${err?.stack || err}`);
+  const failure = runtimeFailure(err, 'request');
+  const safeMessage = failure.error;
   if (res.headersSent) {
     try {
       res.write(`event: error\n`);
-      res.write(`data: ${JSON.stringify({ message: safeMessage, stage: null })}\n\n`);
+      res.write(
+        `data: ${JSON.stringify({ message: safeMessage, errorId: failure.errorId, stage: null })}\n\n`,
+      );
     } catch (_) {
       /* connection probably already dead */
     }
     return res.end();
   }
-  res.status(err?.status || 500).json({ error: safeMessage });
+  const status =
+    Number.isInteger(err?.status) && err.status >= 400 && err.status <= 599 ? err.status : 500;
+  res.status(status).json(failure);
 });
 
 // ────────────────────────────────────────────────

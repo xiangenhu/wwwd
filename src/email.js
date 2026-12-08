@@ -129,15 +129,9 @@ export async function sendEmail(opts) {
 
   const res = await client.post('/api/send-email', payload);
   if (!res.ok) {
-    let detail = '';
-    try {
-      detail = await res.text();
-    } catch (_) {
-      /* ignore */
-    }
     throw new EmailError(
       res.status,
-      `gateway send-email failed: ${res.status} ${detail.slice(0, 200)}`,
+      `gateway send-email failed: ${res.status}; delivery was not confirmed`,
     );
   }
   try {

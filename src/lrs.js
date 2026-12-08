@@ -75,14 +75,11 @@ async function postToLrs(stmt) {
     });
     clearTimeout(t);
     if (!res.ok && recordLrsErrorAndShouldLog()) {
-      const body = await res.text().catch(() => '');
-      console.warn(
-        `[lrs] POST failed ${res.status} (total=${lrsTotalErrors}) ${body.slice(0, 200)}`,
-      );
+      console.warn(`[lrs] POST failed ${res.status} (total=${lrsTotalErrors})`);
     }
-  } catch (err) {
+  } catch {
     if (recordLrsErrorAndShouldLog()) {
-      console.warn(`[lrs] POST error: ${err.message} (total=${lrsTotalErrors})`);
+      console.warn(`[lrs] transport unavailable (total=${lrsTotalErrors})`);
     }
   }
 }
@@ -271,20 +268,26 @@ const ALLOWED_FRONTEND_EVENTS = {
   'declined-followup': { display: { 'zh-CN': '辞回访', 'en-US': 'declined follow-up' } },
 };
 
-const SAFE_RESULT_KEYS = new Set([
-  'action-index',
-  'has-concept-tag',
-  'session-count',
-  'days-since-first',
-  'scrolled-to-bottom',
-]);
+const SAFE_INTEGER_LIMITS = {
+  'action-index': 100,
+  'session-count': 100000,
+  'days-since-first': 36500,
+};
+const SAFE_BOOLEAN_KEYS = new Set(['has-concept-tag', 'scrolled-to-bottom']);
 
 export function frontendEvent(actor, verbKey, sessionId, resultExt) {
-  if (!(verbKey in ALLOWED_FRONTEND_EVENTS)) return null;
+  if (!Object.hasOwn(ALLOWED_FRONTEND_EVENTS, verbKey)) return null;
   const safeExt = {};
   if (resultExt && typeof resultExt === 'object') {
     for (const [k, v] of Object.entries(resultExt)) {
-      if (SAFE_RESULT_KEYS.has(k)) safeExt[k] = v;
+      if (SAFE_BOOLEAN_KEYS.has(k) && typeof v === 'boolean') safeExt[k] = v;
+      if (
+        Object.hasOwn(SAFE_INTEGER_LIMITS, k) &&
+        Number.isSafeInteger(v) &&
+        v >= 0 &&
+        v <= SAFE_INTEGER_LIMITS[k]
+      )
+        safeExt[k] = v;
     }
   }
   const stmt = {

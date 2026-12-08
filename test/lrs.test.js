@@ -28,6 +28,8 @@ test('frontendEvent: allowed verb returns an xAPI statement', () => {
 test('frontendEvent: rejected verb returns null', () => {
   const stmt = lrs.frontendEvent(actor(), 'not-in-allowlist', 'session-123');
   assert.equal(stmt, null);
+  assert.equal(lrs.frontendEvent(actor(), '__proto__', 'session-123'), null);
+  assert.equal(lrs.frontendEvent(actor(), 'constructor', 'session-123'), null);
 });
 
 test('frontendEvent: result_ext is filtered to SAFE_RESULT_KEYS', () => {
@@ -52,6 +54,19 @@ test('frontendEvent: missing result_ext → no extensions field', () => {
   const stmt = lrs.frontendEvent(actor(), 'parted-ways', 'session-x');
   // result is either {} or has no extensions key.
   assert.ok(!stmt.result?.extensions);
+});
+
+test('frontendEvent: allowlisted names cannot smuggle text, nested data or unbounded values', () => {
+  const stmt = lrs.frontendEvent(actor(), 'committed-action', 'session-x', {
+    'action-index': { prompt: 'private learner text' },
+    'has-concept-tag': 'user@example.com',
+    'session-count': Infinity,
+    'days-since-first': -1,
+    'scrolled-to-bottom': true,
+  });
+  assert.deepEqual(stmt.result.extensions, {
+    'https://wwwd.skoonline.org/activities/ext/scrolled-to-bottom': true,
+  });
 });
 
 test('lrsConfig reflects the absence of an LRS endpoint by default', () => {
