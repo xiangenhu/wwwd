@@ -387,6 +387,20 @@ export class ProfileStore {
     });
   }
 
+  // Delivery is confirmed before this bookkeeping. Preserve a concurrent opt-out;
+  // never re-enable mail or send again because a timestamp could not be saved.
+  async recordEmailSent(gatewayUser) {
+    const userId = userIdFor(gatewayUser.email, this.salt);
+    return this._withLock(userId, async () => {
+      const profile = await this._readRaw(userId);
+      if (!profile) throw new Error('Profile is unavailable after delivery');
+      profile.email_prefs.last_sent_at = todayIso();
+      profile.updated_at = todayIso();
+      await this._writeRaw(userId, profile);
+      return profile;
+    });
+  }
+
   describe() {
     return {
       backend: this.backend,

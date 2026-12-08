@@ -35,7 +35,7 @@ import {
   PROFILE_SCHEMA,
 } from './src/profile-store.js';
 import { generateScenarios } from './src/scenario.js';
-import { sendEmail, EmailError } from './src/email.js';
+import { sendEmail, EmailError, summaryRequestId } from './src/email.js';
 import { gatewayConfig } from './src/oauth-gateway.js';
 import { installStudioLogin } from './src/studio-login.js';
 import * as lrs from './src/lrs.js';
@@ -460,6 +460,7 @@ app.post(
         .json({ error: 'email summaries not enabled — opt in via PUT /api/profile first' });
     }
     try {
+      const requestId = summaryRequestId(req.actor.identity, req.body?.request_id);
       const result = await sendEmail({
         to: req.gatewayUser.email,
         subject: typeof subject === 'string' ? subject : '阳明何为 · 问心摘要',
@@ -467,15 +468,19 @@ app.post(
         html,
         gatewayToken: req.gatewayToken,
         provider: req.gatewayUser.provider || 'google',
+        requestId,
       });
-      await profileStore.update(req.gatewayUser, {
-        email_prefs: { receive_summaries: true },
-      });
-      // last_sent_at is not in the validated patch shape, write through directly.
-      const p = await profileStore.getOrCreate(req.gatewayUser);
-      p.email_prefs.last_sent_at = new Date().toISOString();
-      await profileStore._writeRaw(p.id, p);
-      res.json({ ok: true, result });
+      let metadataSaved = null;
+      if (!result.duplicate) {
+        metadataSaved = true;
+        try {
+          await profileStore.recordEmailSent(req.gatewayUser);
+        } catch {
+          metadataSaved = false;
+          console.warn('[email] delivery confirmed; timestamp update unavailable');
+        }
+      }
+      res.json({ ok: true, result, metadataSaved });
     } catch (err) {
       if (err instanceof EmailError) {
         return res.status(err.status || 502).json({ error: err.message });

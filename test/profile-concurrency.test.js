@@ -96,3 +96,17 @@ test('storage outages propagate without blind retry or losing the process lock',
   assert.equal(attempts, 1);
   assert.equal(s._locks.size, 0);
 });
+
+test('delivery timestamps cannot re-enable summaries after a concurrent opt-out', async () => {
+  const f = fixture(),
+    first = f.store(),
+    second = f.store();
+  await first.update(user, { email_prefs: { receive_summaries: true } });
+  await Promise.all([
+    first.recordEmailSent(user),
+    second.update(user, { email_prefs: { receive_summaries: false } }),
+  ]);
+  const profile = await first.getOrCreate(user);
+  assert.equal(profile.email_prefs.receive_summaries, false);
+  assert.ok(profile.email_prefs.last_sent_at);
+});

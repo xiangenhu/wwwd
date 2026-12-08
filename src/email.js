@@ -5,7 +5,7 @@
 // auth and SMTP-over-OAuth on its side.
 
 import { getGatewayClient } from './oauth-gateway.js';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
 import { studioConfig, studioRequest } from './studio-login.js';
 
 const SUBJECT_MAX = 200;
@@ -20,6 +20,18 @@ class EmailError extends Error {
 
 function ensure(condition, status, message) {
   if (!condition) throw new EmailError(status, message);
+}
+
+export function summaryRequestId(actor, supplied) {
+  if (supplied == null) return randomUUID();
+  ensure(
+    typeof supplied === 'string' && /^[A-Za-z0-9_-]{16,100}$/.test(supplied),
+    422,
+    'invalid request_id',
+  );
+  return createHash('sha256')
+    .update(String(actor) + '\0' + supplied)
+    .digest('hex');
 }
 
 // sendEmail({to, subject, body, html?, cc?, bcc?, provider?, gatewayToken})
@@ -39,9 +51,11 @@ export async function sendEmail(opts) {
     provider = 'google',
     gatewayToken,
     client = getGatewayClient(),
+    config = studioConfig(),
+    request = studioRequest,
+    requestId = randomUUID(),
   } = opts || {};
 
-  const config = studioConfig();
   const commonClient = Boolean(config.clientId && config.clientSecret);
   if (!commonClient)
     ensure(
@@ -49,9 +63,16 @@ export async function sendEmail(opts) {
       401,
       'gatewayToken required',
     );
-  ensure(typeof to === 'string' && to.includes('@') && to.length <= 320, 422, 'invalid `to`');
   ensure(
-    typeof subject === 'string' && subject.length > 0 && subject.length <= SUBJECT_MAX,
+    typeof to === 'string' && /^[^\s<>@,;]+@[^\s<>@,;]+\.[^\s<>@,;]+$/.test(to) && to.length <= 254,
+    422,
+    'invalid `to`',
+  );
+  ensure(
+    typeof subject === 'string' &&
+      subject.length > 0 &&
+      subject.length <= SUBJECT_MAX &&
+      !/[\r\n]/.test(subject),
     422,
     `subject must be 1..${SUBJECT_MAX} chars`,
   );
@@ -66,15 +87,33 @@ export async function sendEmail(opts) {
   if (bcc != null) ensure(typeof bcc === 'string' && bcc.length <= 320, 422, 'invalid bcc');
 
   if (commonClient) {
+    ensure(
+      typeof requestId === 'string' && /^[A-Za-z0-9_-]{16,100}$/.test(requestId),
+      422,
+      'invalid requestId',
+    );
+    ensure(
+      html == null && cc == null && bcc == null,
+      422,
+      'This SMTP service supports one recipient and plain-text summaries only.',
+    );
     try {
-      const result = await studioRequest('smtp/send', {
-        to,
-        subject,
-        body,
-        requestId: randomUUID(),
-      });
-      ensure(result.success === true, 502, 'gateway email delivery could not be confirmed');
-      return result;
+      const result = await request(
+        'smtp/send',
+        {
+          to,
+          subject,
+          body,
+          requestId,
+        },
+        config,
+      );
+      ensure(
+        result.success === true && result.requestId === requestId,
+        502,
+        'gateway email delivery could not be confirmed',
+      );
+      return { success: true, requestId, duplicate: result.duplicate === true };
     } catch {
       throw new EmailError(
         502,
