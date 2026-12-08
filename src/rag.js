@@ -26,8 +26,11 @@ export class CorpusRetriever {
     this.manifest = {};
   }
 
-  async load() {
+  async load({ requireVerified = false } = {}) {
     const corpus = await this.loader.loadCorpus();
+    if (requireVerified && corpus._meta?.verification_required === true) {
+      throw new Error('Corpus is marked verification_required=true. Use a verified edition.');
+    }
     this.passages = corpus.passages || [];
     this.manifest = corpus._meta || {};
 

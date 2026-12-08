@@ -81,6 +81,11 @@ npm run build
 npm start
 ```
 
+Set `CORPUS_DEFER_LOAD=1` on Cloud Run to start the portal before the verified
+corpus is available. Deliberation requests return HTTP 503 while loading fails.
+After uploading the verified corpus, the next deliberation request retries the
+load without requiring a redeploy.
+
 Layout in the bucket:
 
 ```

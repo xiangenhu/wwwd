@@ -113,26 +113,22 @@ console.log(
 );
 console.log('='.repeat(60));
 
-await retriever.load();
-console.log(`语料 · ${retriever.size} 段, dim=${retriever.dim}`);
-
-// Kick off a background LLM ping so the first /api/health hit returns a
-// real result. Fire-and-forget; failures are surfaced via the next health
-// response, not a boot abort.
-warmLLMHealthCache(provider);
-
-// Corpus data/corpus.json carries an explicit verification_required flag
-// when it's the sample/unverified text. Refuse to serve such a corpus in
-// production — the third-stage prompt cites these passages verbatim and
-// presents them as classical Confucian text; an unverified version
-// circulating under that framing would be misleading.
-if (IS_PROD && retriever.manifest?.verification_required === true) {
-  console.error(
-    '✗ Refusing to start: corpus is marked verification_required=true. ' +
-      'Replace data/corpus.json with a verified edition before deploying.',
-  );
-  process.exit(1);
+let corpusLoad;
+function loadCorpus() {
+  corpusLoad ??= retriever
+    .load({ requireVerified: IS_PROD })
+    .then(() => console.log(`语料 · ${retriever.size} 段, dim=${retriever.dim}`))
+    .catch((error) => {
+      corpusLoad = undefined;
+      throw error;
+    });
+  return corpusLoad;
 }
+
+if (process.env.CORPUS_DEFER_LOAD !== '1') await loadCorpus();
+
+// The health endpoint can report LLM status without waiting for a live call at boot.
+warmLLMHealthCache(provider);
 
 // ────────────────────────────────────────────────
 // App
@@ -473,6 +469,13 @@ app.post(
     const { scenario, mode = 'standard', script = 'cn', style = 'classical' } = req.body || {};
     if (typeof scenario !== 'string' || scenario.length < 10 || scenario.length > 2000) {
       return res.status(422).json({ error: 'scenario must be 10..2000 chars' });
+    }
+
+    try {
+      await loadCorpus();
+    } catch (error) {
+      console.error('[rag] corpus unavailable:', error.message);
+      return res.status(503).json({ error: 'Corpus unavailable. Please try again later.' });
     }
 
     const sessionId = randomUUID();
