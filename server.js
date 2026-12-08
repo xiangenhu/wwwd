@@ -9,7 +9,7 @@
 //
 // Pluggable layers:
 //   • LLM provider  · LLM_PROVIDER  · anthropic | openai | deepseek | zhipu | openai-compat
-//   • Corpus loader · WWWD_CORPUS_SOURCE · local | gcs
+//   • Corpus loader · CORPUS_SOURCE · local | gcs
 //   • LRS sink      · stdout always; +HTTP POST when LRS_ENDPOINT is set
 
 import 'dotenv/config';
@@ -58,10 +58,10 @@ const CORS_ORIGINS = (process.env.CORS_ORIGINS || CORS_DEFAULT)
   .map((s) => s.trim())
   .filter(Boolean);
 
-if (IS_PROD && CORS_ORIGINS.includes('*') && process.env.WWWD_REQUIRE_AUTH !== '1') {
+if (IS_PROD && CORS_ORIGINS.includes('*') && process.env.REQUIRE_AUTH !== '1') {
   console.error(
-    "✗ Refusing to start: CORS_ORIGINS='*' with WWWD_REQUIRE_AUTH unset in production.\n" +
-      '  Either set CORS_ORIGINS to an explicit allow-list, or set WWWD_REQUIRE_AUTH=1.',
+    "✗ Refusing to start: CORS_ORIGINS='*' with REQUIRE_AUTH unset in production.\n" +
+      '  Either set CORS_ORIGINS to an explicit allow-list, or set REQUIRE_AUTH=1.',
   );
   process.exit(1);
 }
@@ -245,8 +245,8 @@ const healthLimiter = rateLimit({
 // frontend to render the "实时 AI · model · N 段语料" badge.
 // In production, the same detail leaks reconnaissance signal (provider,
 // model name, GCS bucket, LRS endpoint); it's only included when a
-// matching WWWD_HEALTH_DETAIL_TOKEN is presented in ?token=...
-const HEALTH_DETAIL_TOKEN = process.env.WWWD_HEALTH_DETAIL_TOKEN || '';
+// matching HEALTH_DETAIL_TOKEN is presented in ?token=...
+const HEALTH_DETAIL_TOKEN = process.env.HEALTH_DETAIL_TOKEN || '';
 app.get('/api/health', healthLimiter, async (req, res) => {
   const wantDetail = !IS_PROD || (HEALTH_DETAIL_TOKEN && req.query.token === HEALTH_DETAIL_TOKEN);
   if (!wantDetail) {
@@ -255,7 +255,7 @@ app.get('/api/health', healthLimiter, async (req, res) => {
   // Real-time LLM probe: cached path is non-blocking (returns the cached
   // value when fresh, or kicks off a background refresh and returns a
   // pending/stale marker so /api/health stays sub-millisecond). The cache
-  // is warmed at boot, TTL via WWWD_HEALTH_LLM_TTL_MS (default 30s).
+  // is warmed at boot, TTL via HEALTH_LLM_TTL_MS (default 30s).
   // `?probe=fresh` forces a live call for on-demand verification.
   const llm = req.query.probe === 'fresh' ? await pingLLM(provider) : pingLLMCached(provider);
   res.json({
@@ -263,7 +263,7 @@ app.get('/api/health', healthLimiter, async (req, res) => {
     // 'pending' on cold cache (warm-up still in flight).
     status: llm.ok === false ? 'degraded' : llm.pending ? 'pending' : 'ok',
     corpus_size: retriever.size,
-    corpus_version: process.env.WWWD_CORPUS_VERSION || 'local-dev',
+    corpus_version: process.env.CORPUS_VERSION || 'local-dev',
     corpus_source: loader.describe(),
     model: providerInfo.model,
     provider: providerInfo.provider,
@@ -517,7 +517,7 @@ app.post(
       });
 
       const STAGE_TIMEOUT_MS = Number(process.env.STAGE_TIMEOUT_MS || 60_000);
-      const PARALLEL_STAGES = process.env.WWWD_PARALLEL_STAGES === '1';
+      const PARALLEL_STAGES = process.env.PARALLEL_STAGES === '1';
 
       // Run one stage end-to-end. Emits stage_start, stage_chunk*, stage_end.
       // Throws if the stage's timeout fires (parent abort is silent).

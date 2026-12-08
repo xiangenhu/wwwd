@@ -1,16 +1,16 @@
-// One-shot bucket creator. Tries WWWD_GCS_BUCKET, then WWWD_GCS_BUCKET-{project}
+// One-shot bucket creator. Tries GCS_BUCKET_NAME, then GCS_BUCKET_NAME-{project}
 // as a fallback if the global name is taken.
 
 import 'dotenv/config';
 import fs from 'node:fs';
 import { Storage } from '@google-cloud/storage';
 
-const keyFile = process.env.WWWD_GCS_KEY_FILE || process.env.GOOGLE_APPLICATION_CREDENTIALS;
-const wantedBucket = process.env.WWWD_GCS_BUCKET;
-const location = process.env.WWWD_GCS_LOCATION || 'asia-east1';
+const keyFile = process.env.GCS_KEY_FILE || process.env.GOOGLE_APPLICATION_CREDENTIALS;
+const wantedBucket = process.env.GCS_BUCKET_NAME;
+const location = process.env.GCS_LOCATION || 'asia-east1';
 
 if (!wantedBucket) {
-  console.error('✗ WWWD_GCS_BUCKET not set');
+  console.error('✗ GCS_BUCKET_NAME not set');
   process.exit(1);
 }
 
@@ -65,5 +65,5 @@ if (!res.ok) {
 console.log(`[bucket] ✓ created gs://${res.name}`);
 if (res.name !== wantedBucket) {
   console.log(`\n⚠ Fallback name used. Update .env:`);
-  console.log(`    WWWD_GCS_BUCKET=${res.name}`);
+  console.log(`    GCS_BUCKET_NAME=${res.name}`);
 }

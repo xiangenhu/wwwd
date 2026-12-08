@@ -1,8 +1,8 @@
 // Corpus loader factory
 //
-// Selection: WWWD_CORPUS_SOURCE (default: local)
-//   local  — read from disk; paths via WWWD_CORPUS_PATH / WWWD_EMBEDDINGS_PATH
-//   gcs    — read from gs://{WWWD_GCS_BUCKET}/corpus/{WWWD_CORPUS_VERSION}/
+// Selection: CORPUS_SOURCE (default: local)
+//   local  — read from disk; paths via CORPUS_PATH / EMBEDDINGS_PATH
+//   gcs    — read from gs://{GCS_BUCKET_NAME}/corpus/{CORPUS_VERSION}/
 //
 // Both loaders implement: loadCorpus(), loadEmbeddings(), saveEmbeddings(payload),
 // describe().
@@ -16,22 +16,22 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '../..');
 
 export function createCorpusLoader(env = process.env) {
-  const src = (env.WWWD_CORPUS_SOURCE || 'local').trim().toLowerCase();
+  const src = (env.CORPUS_SOURCE || 'local').trim().toLowerCase();
   if (src === 'gcs') {
-    const bucket = env.WWWD_GCS_BUCKET;
-    if (!bucket) throw new Error('WWWD_CORPUS_SOURCE=gcs requires WWWD_GCS_BUCKET');
+    const bucket = env.GCS_BUCKET_NAME;
+    if (!bucket) throw new Error('CORPUS_SOURCE=gcs requires GCS_BUCKET_NAME');
     return new GCSCorpusLoader({
       bucket,
-      version: env.WWWD_CORPUS_VERSION || 'v1',
-      keyFilename: env.WWWD_GCS_KEY_FILE || env.GOOGLE_APPLICATION_CREDENTIALS || undefined,
-      projectId: env.WWWD_GCP_PROJECT || undefined,
+      version: env.CORPUS_VERSION || 'v1',
+      keyFilename: env.GCS_KEY_FILE || env.GOOGLE_APPLICATION_CREDENTIALS || undefined,
+      projectId: env.GCS_PROJECT_ID || undefined,
     });
   }
   if (src !== 'local') {
-    throw new Error(`Unknown WWWD_CORPUS_SOURCE='${src}'. Expected: local | gcs`);
+    throw new Error(`Unknown CORPUS_SOURCE='${src}'. Expected: local | gcs`);
   }
   return new LocalCorpusLoader({
-    corpusPath: env.WWWD_CORPUS_PATH || path.join(projectRoot, 'data/corpus.json'),
-    embeddingsPath: env.WWWD_EMBEDDINGS_PATH || path.join(projectRoot, 'data/embeddings.json'),
+    corpusPath: env.CORPUS_PATH || path.join(projectRoot, 'data/corpus.json'),
+    embeddingsPath: env.EMBEDDINGS_PATH || path.join(projectRoot, 'data/embeddings.json'),
   });
 }

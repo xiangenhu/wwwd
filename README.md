@@ -68,9 +68,9 @@ The server prints the active provider on boot and exposes it at
 gcloud auth application-default login
 
 # 2. Configure
-echo 'WWWD_CORPUS_SOURCE=gcs'       >> .env
-echo 'WWWD_GCS_BUCKET=wwwd-corpus'  >> .env
-echo 'WWWD_CORPUS_VERSION=v1'       >> .env
+echo 'CORPUS_SOURCE=gcs'       >> .env
+echo 'GCS_BUCKET_NAME=wwwd-corpus'  >> .env
+echo 'CORPUS_VERSION=v1'       >> .env
 
 # 3. Precompute + upload embeddings (one-time, repeat when corpus.json changes)
 npm run precompute
@@ -121,7 +121,7 @@ The privacy whitelist is enforced regardless of sink:
 ## OAuth gateway
 
 The backend trusts the gateway at `oauth.xiangenhu.info` (override with
-`WWWD_OAUTH_GATEWAY_URL`) as the primary identity source. The flow is:
+`OAUTH_GATEWAY_URL`) as the primary identity source. The flow is:
 
 1. Frontend redirects the user to `https://oauth.xiangenhu.info/auth/{provider}/login`
    (`google`, `microsoft`, `github`, …).
@@ -134,7 +134,7 @@ The backend trusts the gateway at `oauth.xiangenhu.info` (override with
 JWT signature verification is the gateway's responsibility — this backend
 holds no provider secrets. The user's actor identity is keyed off their
 lower-cased email, so the same human is the same actor regardless of
-which provider they used. Set `WWWD_OAUTH_GATEWAY_DISABLE=1` to skip the
+which provider they used. Set `OAUTH_GATEWAY_DISABLE=1` to skip the
 gateway entirely (useful for fully-offline dev).
 
 The legacy direct Google ID-token path (`GOOGLE_OAUTH_CLIENT_ID`) is

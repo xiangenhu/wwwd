@@ -18,10 +18,10 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 # Warm the transformers cache. Pin the model name so the cache key
 # matches what src/rag.js resolves at runtime.
-ENV WWWD_HF_CACHE=/app/.cache/transformers
+ENV HF_CACHE=/app/.cache/transformers
 RUN node -e "import('@xenova/transformers').then(m => { \
   const { env } = m; \
-  env.cacheDir = process.env.WWWD_HF_CACHE; \
+  env.cacheDir = process.env.HF_CACHE; \
   env.allowLocalModels = false; \
   return m.pipeline('feature-extraction', 'Xenova/bge-small-zh-v1.5', { quantized: true }); \
 }).then(() => console.log('model cache warmed'))"
@@ -34,7 +34,7 @@ RUN npm run build
 FROM node:20-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
-ENV WWWD_HF_CACHE=/app/.cache/transformers
+ENV HF_CACHE=/app/.cache/transformers
 ENV PORT=8000
 
 # Drop privileges. The base image ships a 'node' user (uid 1000).

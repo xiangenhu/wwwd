@@ -6,8 +6,8 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 
 before(() => {
-  process.env.WWWD_ACTOR_SALT = 'test-salt-for-lrs';
-  process.env.WWWD_REQUIRE_AUTH = '0';
+  process.env.ACTOR_SALT = 'test-salt-for-lrs';
+  process.env.REQUIRE_AUTH = '0';
 });
 
 const auth = await import('../src/auth.js');

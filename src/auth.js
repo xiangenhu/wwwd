@@ -5,7 +5,7 @@
 //   2. Bearer <Google ID token>  → "google:<hash>"
 //   3. X-Wwwd-Session: <UUID>    → "anon:<hash>"
 //
-// WWWD_REQUIRE_AUTH=1 rejects mode 3.
+// REQUIRE_AUTH=1 rejects mode 3.
 //
 // When the gateway path succeeds, req.gatewayUser is populated with
 // { email, name, picture, provider } and req.gatewayToken with the raw
@@ -17,18 +17,18 @@ import { getGatewayClient } from './oauth-gateway.js';
 
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_OAUTH_CLIENT_ID || '';
 const PLACEHOLDER_SALT = 'wwwd-CHANGE-ME-via-Secret-Manager';
-const HASH_SALT = process.env.WWWD_ACTOR_SALT || PLACEHOLDER_SALT;
-const ACTOR_HOMEPAGE = process.env.WWWD_ACTOR_HOMEPAGE || 'https://wwwd.skoonline.org';
-const REQUIRE_AUTH = process.env.WWWD_REQUIRE_AUTH === '1';
-const GATEWAY_ENABLED = process.env.WWWD_OAUTH_GATEWAY_DISABLE !== '1';
+const HASH_SALT = process.env.ACTOR_SALT || PLACEHOLDER_SALT;
+const ACTOR_HOMEPAGE = process.env.ACTOR_HOMEPAGE || 'https://wwwd.skoonline.org';
+const REQUIRE_AUTH = process.env.REQUIRE_AUTH === '1';
+const GATEWAY_ENABLED = process.env.OAUTH_GATEWAY_DISABLE !== '1';
 
 // Refuse to boot in production with the placeholder salt — otherwise every
-// instance that forgot to set WWWD_ACTOR_SALT would share the same hash
+// instance that forgot to set ACTOR_SALT would share the same hash
 // space, making cross-deployment correlation of pseudonymous actor IDs
 // trivially possible.
 if (process.env.NODE_ENV === 'production' && HASH_SALT === PLACEHOLDER_SALT) {
   console.error(
-    '✗ Refusing to start: WWWD_ACTOR_SALT is unset (or equal to the placeholder) ' +
+    '✗ Refusing to start: ACTOR_SALT is unset (or equal to the placeholder) ' +
       'in production. Set it to a long random secret via env / Secret Manager.',
   );
   process.exit(1);
@@ -114,7 +114,7 @@ export async function resolveActor(req) {
 
   // 3. Anonymous mode requires a session ID when REQUIRE_AUTH is on
   if (REQUIRE_AUTH) {
-    throw new HttpError(401, 'Authentication required (WWWD_REQUIRE_AUTH=1)');
+    throw new HttpError(401, 'Authentication required (REQUIRE_AUTH=1)');
   }
 
   if (sessionHeader) return new Actor(hash(String(sessionHeader)), 'anon');

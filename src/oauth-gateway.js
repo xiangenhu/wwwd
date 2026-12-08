@@ -16,7 +16,7 @@ const MAX_CACHE = 5_000;
 const FETCH_TIMEOUT_MS = 4_000;
 
 function envGatewayUrl(env = process.env) {
-  return (env.WWWD_OAUTH_GATEWAY_URL || DEFAULT_GATEWAY).replace(/\/+$/, '');
+  return (env.OAUTH_GATEWAY_URL || DEFAULT_GATEWAY).replace(/\/+$/, '');
 }
 
 export class OAuthGatewayClient {
@@ -110,6 +110,6 @@ export function getGatewayClient() {
 export function gatewayConfig() {
   return {
     gatewayUrl: envGatewayUrl(),
-    enabled: !!(process.env.WWWD_OAUTH_GATEWAY_URL || DEFAULT_GATEWAY),
+    enabled: !!(process.env.OAUTH_GATEWAY_URL || DEFAULT_GATEWAY),
   };
 }

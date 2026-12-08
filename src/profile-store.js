@@ -1,9 +1,9 @@
 // GCS-backed user profile store.
 //
 // Layout:
-//   gs://{WWWD_GCS_BUCKET}/users/{userid}.json
+//   gs://{GCS_BUCKET_NAME}/users/{userid}.json
 //
-// where userid = sha256(WWWD_ACTOR_SALT + "profile:" + email).slice(0,32).
+// where userid = sha256(ACTOR_SALT + "profile:" + email).slice(0,32).
 // Same salt-and-prefix scheme as src/auth.js so the on-disk identifier
 // cannot be reversed to an email even by someone with bucket read access.
 //
@@ -377,15 +377,15 @@ export class ProfileStore {
 }
 
 export function createProfileStore(env = process.env) {
-  const salt = env.WWWD_ACTOR_SALT;
-  if (!salt) throw new Error('createProfileStore: WWWD_ACTOR_SALT required');
+  const salt = env.ACTOR_SALT;
+  if (!salt) throw new Error('createProfileStore: ACTOR_SALT required');
 
   // Reuse the same bucket as the corpus by default; allow override.
-  const bucket = env.WWWD_PROFILE_BUCKET || env.WWWD_GCS_BUCKET;
+  const bucket = env.PROFILE_BUCKET || env.GCS_BUCKET_NAME;
   if (!bucket) {
     if (env.NODE_ENV === 'production') {
       throw new Error(
-        'createProfileStore: WWWD_PROFILE_BUCKET (or WWWD_GCS_BUCKET) required in production',
+        'createProfileStore: PROFILE_BUCKET (or GCS_BUCKET_NAME) required in production',
       );
     }
     // Dev fallback: in-memory store so the rest of the system boots
@@ -397,9 +397,9 @@ export function createProfileStore(env = process.env) {
     backend: {
       kind: 'gcs',
       bucket,
-      keyFilename: env.WWWD_GCS_KEY_FILE || env.GOOGLE_APPLICATION_CREDENTIALS || undefined,
-      projectId: env.WWWD_GCP_PROJECT || undefined,
-      cacheDir: env.WWWD_CACHE_DIR || undefined,
+      keyFilename: env.GCS_KEY_FILE || env.GOOGLE_APPLICATION_CREDENTIALS || undefined,
+      projectId: env.GCS_PROJECT_ID || undefined,
+      cacheDir: env.CACHE_DIR || undefined,
     },
     salt,
   });

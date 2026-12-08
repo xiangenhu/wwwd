@@ -6,8 +6,8 @@
 // load-balancer / uptime monitors hitting /api/health every few seconds
 // don't translate into a paid API call every few seconds.
 
-const DEFAULT_TTL_MS = Number(process.env.WWWD_HEALTH_LLM_TTL_MS || 30_000);
-const DEFAULT_TIMEOUT_MS = Number(process.env.WWWD_HEALTH_LLM_TIMEOUT_MS || 5_000);
+const DEFAULT_TTL_MS = Number(process.env.HEALTH_LLM_TTL_MS || 30_000);
+const DEFAULT_TIMEOUT_MS = Number(process.env.HEALTH_LLM_TIMEOUT_MS || 5_000);
 
 let cache = null; // {ok, latency_ms, error?, model, checked_at}
 let inflight = null;

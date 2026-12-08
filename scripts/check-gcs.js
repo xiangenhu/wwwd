@@ -3,10 +3,10 @@
 //   npm run check-gcs
 //
 // What it does:
-//   1. Reads service-account credentials from WWWD_GCS_KEY_FILE / ADC.
+//   1. Reads service-account credentials from GCS_KEY_FILE / ADC.
 //   2. Lists buckets the credential can see (sanity check on the SA).
-//   3. If WWWD_GCS_BUCKET is set, probes that bucket and lists objects
-//      under corpus/{WWWD_CORPUS_VERSION}/.
+//   3. If GCS_BUCKET_NAME is set, probes that bucket and lists objects
+//      under corpus/{CORPUS_VERSION}/.
 
 import 'dotenv/config';
 import path from 'node:path';
@@ -14,10 +14,10 @@ import fs from 'node:fs';
 import { Storage } from '@google-cloud/storage';
 import { GCSCorpusLoader } from '../src/corpus/gcs.js';
 
-const keyFile = process.env.WWWD_GCS_KEY_FILE || process.env.GOOGLE_APPLICATION_CREDENTIALS;
-const projectId = process.env.WWWD_GCP_PROJECT;
-const bucket = process.env.WWWD_GCS_BUCKET;
-const version = process.env.WWWD_CORPUS_VERSION || 'v1';
+const keyFile = process.env.GCS_KEY_FILE || process.env.GOOGLE_APPLICATION_CREDENTIALS;
+const projectId = process.env.GCS_PROJECT_ID;
+const bucket = process.env.GCS_BUCKET_NAME;
+const version = process.env.CORPUS_VERSION || 'v1';
 
 console.log('credentials ·', keyFile ? path.resolve(keyFile) : '(ADC / metadata)');
 if (keyFile && !fs.existsSync(keyFile)) {
@@ -58,8 +58,8 @@ try {
 }
 
 if (!bucket) {
-  console.log('\n[2/2] WWWD_GCS_BUCKET not set — skipping bucket probe.');
-  console.log('       set WWWD_GCS_BUCKET in .env, then re-run.');
+  console.log('\n[2/2] GCS_BUCKET_NAME not set — skipping bucket probe.');
+  console.log('       set GCS_BUCKET_NAME in .env, then re-run.');
   process.exit(0);
 }
 

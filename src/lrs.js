@@ -9,8 +9,8 @@
 
 import crypto from 'node:crypto';
 
-const VERB_BASE = process.env.WWWD_VERB_BASE || 'https://wwwd.skoonline.org/verbs';
-const ACTIVITY_BASE = process.env.WWWD_ACTIVITY_BASE || 'https://wwwd.skoonline.org/activities';
+const VERB_BASE = process.env.VERB_BASE || 'https://wwwd.skoonline.org/verbs';
+const ACTIVITY_BASE = process.env.ACTIVITY_BASE || 'https://wwwd.skoonline.org/activities';
 const PLATFORM = 'wwwd-portal';
 
 // Optional real LRS forwarding. When LRS_ENDPOINT is set, every emitted

@@ -9,8 +9,8 @@
 //   → writes data/corpus.json, data/embeddings.json, data/manifest.json
 //
 // GCS:
-//   WWWD_CORPUS_SOURCE=gcs npm run precompute
-//   → uploads to gs://{WWWD_GCS_BUCKET}/corpus/{WWWD_CORPUS_VERSION}/
+//   CORPUS_SOURCE=gcs npm run precompute
+//   → uploads to gs://{GCS_BUCKET_NAME}/corpus/{CORPUS_VERSION}/
 
 import 'dotenv/config';
 import fs from 'node:fs/promises';
@@ -19,15 +19,15 @@ import { fileURLToPath } from 'node:url';
 import { pipeline, env as xfEnv } from '@xenova/transformers';
 import { createCorpusLoader } from '../src/corpus/index.js';
 
-xfEnv.cacheDir = process.env.WWWD_HF_CACHE || './.cache/transformers';
+xfEnv.cacheDir = process.env.HF_CACHE || './.cache/transformers';
 xfEnv.allowLocalModels = false;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..');
 
-const SOURCE = process.env.WWWD_SOURCE_CORPUS || path.join(projectRoot, 'data/corpus.json');
-const MODEL = process.env.WWWD_EMBEDDING_MODEL || 'Xenova/bge-small-zh-v1.5';
-const VERSION = process.env.WWWD_CORPUS_VERSION || 'v1';
+const SOURCE = process.env.SOURCE_CORPUS || path.join(projectRoot, 'data/corpus.json');
+const MODEL = process.env.EMBEDDING_MODEL || 'Xenova/bge-small-zh-v1.5';
+const VERSION = process.env.CORPUS_VERSION || 'v1';
 
 console.log(`[precompute] source · ${SOURCE}`);
 const corpus = JSON.parse(await fs.readFile(SOURCE, 'utf8'));

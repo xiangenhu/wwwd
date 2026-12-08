@@ -18,7 +18,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { Storage } from '@google-cloud/storage';
 
-const CACHE_DIR = process.env.WWWD_CACHE_DIR || path.join(os.tmpdir(), 'wwwd-cache');
+const CACHE_DIR = process.env.CACHE_DIR || path.join(os.tmpdir(), 'wwwd-cache');
 
 export class GCSCorpusLoader {
   constructor({ bucket, version = 'v1', keyFilename, projectId }) {

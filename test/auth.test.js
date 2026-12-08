@@ -6,8 +6,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-process.env.WWWD_ACTOR_SALT = 'test-salt-not-the-placeholder';
-process.env.WWWD_REQUIRE_AUTH = '0';
+process.env.ACTOR_SALT = 'test-salt-not-the-placeholder';
+process.env.REQUIRE_AUTH = '0';
 // NODE_ENV intentionally left as-is — production guards exit() the
 // process, which would tear down the whole test runner.
 

@@ -10,10 +10,10 @@
 
 import { pipeline, env as xfEnv } from '@xenova/transformers';
 
-xfEnv.cacheDir = process.env.WWWD_HF_CACHE || './.cache/transformers';
+xfEnv.cacheDir = process.env.HF_CACHE || './.cache/transformers';
 xfEnv.allowLocalModels = false;
 
-const DEFAULT_MODEL = process.env.WWWD_EMBEDDING_MODEL || 'Xenova/bge-small-zh-v1.5';
+const DEFAULT_MODEL = process.env.EMBEDDING_MODEL || 'Xenova/bge-small-zh-v1.5';
 
 export class CorpusRetriever {
   constructor({ loader, modelName = DEFAULT_MODEL } = {}) {

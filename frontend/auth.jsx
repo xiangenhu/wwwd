@@ -4,7 +4,7 @@ import { usePreferences } from './preferences.jsx';
 
 const AuthContext = createContext(null);
 const TOKEN_KEY = 'wwwd_gateway_token';
-const gateway = window.WWWD_OAUTH_GATEWAY_URL || 'https://oauth.xiangenhu.info';
+const gateway = window.OAUTH_GATEWAY_URL || 'https://oauth.xiangenhu.info';
 
 export function captureToken() {
   const url = new URL(window.location.href);

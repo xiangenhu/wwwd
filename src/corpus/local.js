@@ -1,5 +1,5 @@
 // Local-disk corpus loader.
-// Used for development and as the default when WWWD_CORPUS_SOURCE is unset.
+// Used for development and as the default when CORPUS_SOURCE is unset.
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
