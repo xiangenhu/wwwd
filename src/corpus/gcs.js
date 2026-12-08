@@ -16,20 +16,25 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
+import crypto from 'node:crypto';
 import { Storage } from '@google-cloud/storage';
 
 const CACHE_DIR = process.env.CACHE_DIR || path.join(os.tmpdir(), 'wwwd-cache');
 
 export class GCSCorpusLoader {
-  constructor({ bucket, version = 'v1', keyFilename, projectId }) {
+  constructor({ bucket, version = 'v1', keyFilename, projectId, storage, cacheDir = CACHE_DIR }) {
     if (!bucket) throw new Error('GCSCorpusLoader: bucket is required');
     this.bucket = bucket;
     this.version = version;
+    if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}$/.test(version))
+      throw new Error('Invalid corpus version');
+    this.cacheDir = cacheDir;
+    this._downloads = new Map();
     this.keyFilename = keyFilename || null;
     const opts = {};
     if (keyFilename) opts.keyFilename = keyFilename;
     if (projectId) opts.projectId = projectId;
-    this.storage = new Storage(opts);
+    this.storage = storage || new Storage(opts);
     this._bucket = this.storage.bucket(bucket);
   }
 
@@ -38,14 +43,31 @@ export class GCSCorpusLoader {
   }
 
   _blobPath(name) {
+    if (!['corpus.json', 'embeddings.json', 'manifest.json'].includes(name))
+      throw new Error('Invalid corpus resource');
     return `corpus/${this.version}/${name}`;
   }
 
   _cachePath(name) {
-    return path.join(CACHE_DIR, `${this.version}_${name}`);
+    const identity = crypto
+      .createHash('sha256')
+      .update(`${this.bucket}\0${this._blobPath(name)}`)
+      .digest('hex');
+    return path.join(this.cacheDir, `${identity}.json`);
   }
 
   async _download(name) {
+    if (this._downloads.has(name)) return this._downloads.get(name);
+    const pending = this._downloadAtomic(name);
+    this._downloads.set(name, pending);
+    try {
+      return await pending;
+    } finally {
+      this._downloads.delete(name);
+    }
+  }
+
+  async _downloadAtomic(name) {
     const blobPath = this._blobPath(name);
     const cachePath = this._cachePath(name);
     try {
@@ -59,9 +81,37 @@ export class GCSCorpusLoader {
     const [exists] = await blob.exists();
     if (!exists) return null;
 
-    await fs.mkdir(CACHE_DIR, { recursive: true });
-    await blob.download({ destination: cachePath });
+    await fs.mkdir(this.cacheDir, { recursive: true });
+    const temporary = cachePath + '.' + crypto.randomUUID() + '.tmp';
+    try {
+      await blob.download({ destination: temporary });
+      JSON.parse(await fs.readFile(temporary, 'utf8'));
+      await fs.rename(temporary, cachePath);
+    } finally {
+      await fs.rm(temporary, { force: true });
+    }
     return cachePath;
+  }
+
+  async _writeCache(name, payload) {
+    const target = this._cachePath(name);
+    await fs.mkdir(this.cacheDir, { recursive: true });
+    const temporary = target + '.' + crypto.randomUUID() + '.tmp';
+    try {
+      await fs.writeFile(temporary, payload);
+      await fs.rename(temporary, target);
+    } finally {
+      await fs.rm(temporary, { force: true });
+    }
+  }
+
+  async invalidateCache() {
+    await Promise.allSettled(this._downloads.values());
+    await Promise.all(
+      ['corpus.json', 'embeddings.json', 'manifest.json'].map((name) =>
+        fs.rm(this._cachePath(name), { force: true }),
+      ),
+    );
   }
 
   async loadCorpus() {
@@ -84,21 +134,18 @@ export class GCSCorpusLoader {
 
   async saveEmbeddings(payload) {
     // Write through to GCS so the next container start sees them.
-    const cachePath = this._cachePath('embeddings.json');
-    await fs.mkdir(CACHE_DIR, { recursive: true });
-    await fs.writeFile(cachePath, JSON.stringify(payload));
     await this._bucket
       .file(this._blobPath('embeddings.json'))
       .save(JSON.stringify(payload), { contentType: 'application/json' });
+    await this._writeCache('embeddings.json', JSON.stringify(payload));
   }
 
   async saveCorpus(corpus) {
     const json = JSON.stringify(corpus, null, 2);
-    await fs.mkdir(CACHE_DIR, { recursive: true });
-    await fs.writeFile(this._cachePath('corpus.json'), json);
     await this._bucket
       .file(this._blobPath('corpus.json'))
       .save(json, { contentType: 'application/json' });
+    await this._writeCache('corpus.json', json);
   }
 
   async saveManifest(manifest) {
@@ -106,6 +153,7 @@ export class GCSCorpusLoader {
     await this._bucket
       .file(this._blobPath('manifest.json'))
       .save(json, { contentType: 'application/json' });
+    await this._writeCache('manifest.json', json);
   }
 
   async loadManifest() {
@@ -120,7 +168,7 @@ export class GCSCorpusLoader {
       source: 'gcs',
       bucket: this.bucket,
       version: this.version,
-      cacheDir: CACHE_DIR,
+      cacheDir: this.cacheDir,
       keyFilename: this.keyFilename || '(ADC)',
     };
   }
