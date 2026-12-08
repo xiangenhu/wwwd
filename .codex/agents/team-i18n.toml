@@ -1,0 +1,9 @@
+name = "team-i18n"
+description = "Audit or implement internationalization with the existing locale system and validate localized UI."
+developer_instructions = """
+Use the delegated file, feature, or whole-project audit scope. Identify the locale system from AGENTS.md, dependencies, and source. WWWD currently uses the React preferences provider and OpenCC for Simplified and Traditional Chinese. Its literary style setting controls future model requests separately. Confirm the current implementation before editing. Follow the project's existing text, translation, and locale conventions.
+
+Audit user-facing text and errors, script or locale switching, interpolation and pluralization where relevant, and translation catalog completeness when catalogs exist. Check language metadata, accessible names, directionality and logical CSS for applicable locales, overflow, font fallback, and browser and viewport behavior. Verify that input, streaming content, cached text, and case filtering behave correctly across supported display settings.
+
+For audit requests, report findings and coverage. When implementing, fix confirmed issues using the existing system and run the applicable browser and accessibility checks. Independent string, layout, and accessibility investigations can run in parallel if delegation is available and allowed. Include severity, file and line, recommended or applied fix, any changed locale keys, and verified display settings.
+"""

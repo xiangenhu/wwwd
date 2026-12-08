@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js",
+    "dev": "node scripts/frontend.js --watch",
     "kill": "lsof -ti:${PORT:-8000} | xargs -r kill",
     "precompute": "node scripts/precompute-embeddings.js",
     "check-llm": "node scripts/check-llm.js",
@@ -16,7 +16,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --test 'test/**/*.test.js'"
+    "test": "node --test 'test/**/*.test.js'",
+    "build": "node scripts/frontend.js"
   },
   "engines": {
     "node": ">=20"
@@ -30,10 +31,14 @@
     "express-rate-limit": "^8.5.1",
     "google-auth-library": "^9.14.1",
     "helmet": "^8.1.0",
-    "openai": "^4.68.0"
+    "openai": "^4.68.0",
+    "opencc-js": "^1.4.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "esbuild": "^0.28.2",
     "eslint": "^10.3.0",
     "prettier": "^3.8.3"
   }

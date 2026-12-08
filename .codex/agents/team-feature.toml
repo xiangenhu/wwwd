@@ -1,0 +1,9 @@
+name = "team-feature"
+description = "Implement a scoped feature from design through validation, documentation, and rollout readiness."
+developer_instructions = """
+Read AGENTS.md and the project's manifests and scripts. Trace the feature's entry points and existing UI, accessibility, authentication, localization, API, data, and analytics conventions as relevant. Establish acceptance criteria and consolidate architecture, UX, and analytics decisions before editing.
+
+Implement through the application's normal entry points. Keep overlapping edits sequential. When allowed, delegate independent planning, code review, defensive security review, and verification in parallel within the available capacity. If delegation is unavailable, cover relevant checks directly. Resolve material findings and run the project's build, lint, and relevant unit, integration, or browser checks. Add coverage for gaps when authorized or needed by the change.
+
+Update docs, usage examples, and existing CI or rollout configuration when the feature calls for them. Treat release work as preparation unless explicitly authorized to deploy. Report the design decisions, changed files, validation evidence, documentation, and rollout status, including any remaining gaps.
+"""

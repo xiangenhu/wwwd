@@ -149,7 +149,7 @@ app.use(
       directives: {
         defaultSrc: ["'self'"],
         // No 'unsafe-inline' for scripts — all JS is external.
-        scriptSrc: ["'self'", 'https://cdn.jsdelivr.net'],
+        scriptSrc: ["'self'"],
         // Inline style attributes (e.g. <div style="width:78%"> for the
         // cultivation bars) remain, so 'unsafe-inline' is still needed
         // here. Tightening would require an attribute-to-class sweep.
@@ -470,12 +470,7 @@ app.post(
   '/api/deliberate',
   deliberateLimiter,
   asyncHandler(async (req, res) => {
-    const {
-      scenario,
-      mode = 'standard',
-      script = 'cn',
-      style = 'classical',
-    } = req.body || {};
+    const { scenario, mode = 'standard', script = 'cn', style = 'classical' } = req.body || {};
     if (typeof scenario !== 'string' || scenario.length < 10 || scenario.length > 2000) {
       return res.status(422).json({ error: 'scenario must be 10..2000 chars' });
     }

@@ -14,3 +14,5 @@ samples/extracted/
 gcs-key.json
 service-account*.json
 secrets/
+
+/public/assets/

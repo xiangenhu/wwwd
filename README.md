@@ -1,13 +1,12 @@
 # 阳明何为 · WWWD (Node.js)
 
 Node.js port of the Wang Yangming four-stage deliberation backend.
-Same API contract as the Python/Cloud Run version — the bundled
-`public/index.html` frontend works against this backend unchanged.
+Express serves the React portal and the same API contract as the Python/Cloud Run version.
 
 ## Stack
 
 ```
-[ Browser · public/index.html ]
+[ Browser · React portal ]
        │  fetch / SSE
        ▼
 [ Express server.js ]
@@ -30,10 +29,12 @@ Same API contract as the Python/Cloud Run version — the bundled
 npm install
 cp .env.example .env
 # edit .env → set ANTHROPIC_API_KEY
-npm start
+npm run dev
 ```
 
-Open http://localhost:8000/.
+Open http://localhost:8000/ or use the port configured in `.env`. The development command rebuilds React and restarts Express when their respective sources change. Reload the browser to see frontend edits.
+
+Run `npm run build` before `npm start` for a production build. The Dockerfile builds the frontend during image creation.
 
 > First start downloads `Xenova/bge-small-zh-v1.5` (~50 MB, quantized) into
 > `.cache/transformers/` and encodes the 24 sample passages once
@@ -75,7 +76,8 @@ echo 'WWWD_CORPUS_VERSION=v1'       >> .env
 npm run precompute
 # → uploads gs://wwwd-corpus/corpus/v1/embeddings.json
 
-# 4. Boot
+# 4. Build and boot
+npm run build
 npm start
 ```
 
@@ -192,7 +194,8 @@ src/
 ├── email.js                    SMTP wrapper for the gateway's send-email proxy
 └── lrs.js                      xAPI builders + stdout/LRS sinks
 data/                           corpus.json, embeddings.json (auto-generated)
-public/index.html               frontend portal
+frontend/                       React portal, browser state, and API client
+public/                         HTML shell, CSS, and generated bundle
 scripts/precompute-embeddings.js
 samples/extracted/              original Python reference (kept for reference)
 ```

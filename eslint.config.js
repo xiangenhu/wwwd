@@ -5,7 +5,7 @@ import js from '@eslint/js';
 export default [
   js.configs.recommended,
   {
-    files: ['**/*.js'],
+    files: ['**/*.{js,jsx}'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
@@ -45,12 +45,42 @@ export default [
     },
   },
   {
+    files: ['frontend/**/*.{js,jsx}'],
+    languageOptions: {
+      parserOptions: { ecmaFeatures: { jsx: true } },
+      globals: Object.fromEntries(
+        [
+          'atob',
+          'document',
+          'getComputedStyle',
+          'history',
+          'IntersectionObserver',
+          'localStorage',
+          'navigator',
+          'requestAnimationFrame',
+          'ResizeObserver',
+          'sessionStorage',
+          'TextDecoderStream',
+          'TextEncoder',
+          'window',
+        ].map((name) => [name, 'readonly']),
+      ),
+    },
+  },
+  {
+    files: ['frontend/**/*.jsx'],
+    rules: {
+      // ESLint core does not count JSX tags as references to component identifiers.
+      'no-unused-vars': ['warn', { varsIgnorePattern: '^(_|[A-Z])', argsIgnorePattern: '^_' }],
+    },
+  },
+  {
     ignores: [
       'node_modules/**',
       '.cache/**',
       'data/**',
       'samples/**',
-      'public/**', // frontend has its own conventions; revisit after §6.1 split
+      'public/assets/**',
       '.git/**',
     ],
   },

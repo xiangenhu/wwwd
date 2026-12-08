@@ -3,6 +3,6 @@ node_modules
 data
 samples
 package-lock.json
-public/index.html
+public/assets
 .claude/
 REVIEW.md

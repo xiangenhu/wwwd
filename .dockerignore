@@ -18,3 +18,5 @@ gcs-key.json
 *-credentials.json
 service-account*.json
 secrets/
+
+public/assets

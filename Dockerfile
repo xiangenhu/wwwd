@@ -26,6 +26,10 @@ RUN node -e "import('@xenova/transformers').then(m => { \
   return m.pipeline('feature-extraction', 'Xenova/bge-small-zh-v1.5', { quantized: true }); \
 }).then(() => console.log('model cache warmed'))"
 
+COPY frontend ./frontend
+COPY scripts/frontend.js ./scripts/frontend.js
+RUN npm run build
+
 # ─────────────────────────────────────────────────────────────
 FROM node:20-slim AS runtime
 WORKDIR /app
@@ -42,6 +46,7 @@ COPY --chown=node:node package.json package-lock.json                   ./
 COPY --chown=node:node server.js                                        ./
 COPY --chown=node:node src                                              ./src
 COPY --chown=node:node public                                           ./public
+COPY --chown=node:node --from=model /app/public/assets                   ./public/assets
 COPY --chown=node:node data                                             ./data
 
 EXPOSE 8000
