@@ -20,6 +20,7 @@ function signIn() {
 export function AuthProvider({ initialToken, children }) {
   const [token, setToken] = useState(initialToken);
   const [profile, setProfile] = useState(null);
+  const [access, setAccess] = useState({ role: 'anonymous', administrator: false });
   const [sessionStatus, setSessionStatus] = useState('loading');
 
   async function signOut(scope = 'application') {
@@ -33,6 +34,7 @@ export function AuthProvider({ initialToken, children }) {
       clearPrivateCache(sessionStorage);
       setToken('');
       setProfile(null);
+      setAccess({ role: 'anonymous', administrator: false });
       setSessionStatus('anonymous');
     }
     if (!response.ok)
@@ -53,9 +55,12 @@ export function AuthProvider({ initialToken, children }) {
         sessionStorage.removeItem(TOKEN_KEY);
         setToken('');
         setProfile(null);
+        setAccess({ role: 'anonymous', administrator: false });
         setSessionStatus('anonymous');
       } else if (response.ok) {
-        setProfile((await response.json()).profile || null);
+        const data = await response.json();
+        setProfile(data.profile || null);
+        setAccess(data.access || { role: 'learner', administrator: false });
         setSessionStatus('authenticated');
       } else {
         setSessionStatus('error');
@@ -69,7 +74,7 @@ export function AuthProvider({ initialToken, children }) {
 
   return (
     <AuthContext.Provider
-      value={{ token, profile, signedIn: Boolean(profile), sessionStatus, signOut, signIn }}
+      value={{ token, profile, access, signedIn: Boolean(profile), sessionStatus, signOut, signIn }}
     >
       {children}
     </AuthContext.Provider>

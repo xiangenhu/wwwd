@@ -62,12 +62,12 @@ export function StudioHeader() {
   const widget = useRef(null),
     help = useRef(null),
     account = useRef(null);
-  const { signedIn, profile, sessionStatus, signOut, signIn } = useAuth();
+  const { signedIn, profile, access, sessionStatus, signOut, signIn } = useAuth();
   const { script, select, theme, t } = usePreferences();
   const { sdk, failed } = useStudio();
   const [page, setPage] = useState(() => pageKey(window.location.hash));
   const current = useRef(null);
-  current.current = { page, script, t, signedIn };
+  current.current = { page, script, t, signedIn, access };
 
   useEffect(() => {
     const change = () => setPage(pageKey(window.location.hash));
@@ -106,7 +106,7 @@ export function StudioHeader() {
       change: (value) => select('theme', value),
     },
     languageCode: script === 'tw' ? 'zh-Hant' : 'zh-Hans',
-    auth: { authenticated: signedIn, identity: profile?.identity },
+    auth: { authenticated: signedIn, identity: profile?.identity, role: access.role },
     help: { open: () => help.current?.open() },
     feedback: { available: false, reason: t('反馈服务尚未接通；不会发送未经确认的报告。') },
     profile: { open: () => account.current?.open() },
@@ -143,7 +143,7 @@ export function StudioHeader() {
     if (!sdk) return;
     const context = () => ({
       pageId: current.current.page,
-      role: current.current.signedIn ? 'learner' : 'anonymous',
+      role: current.current.access.role,
       language: current.current.script === 'tw' ? 'zh-Hant' : 'zh-Hans',
       revision: '1',
     });
@@ -162,7 +162,7 @@ export function StudioHeader() {
           const { profile } = await response.json();
           return {
             connected: true,
-            details: [profile.identity.name || profile.identity.email],
+            details: [profile.identity.name || profile.identity.email, current.current.access.role],
             message: '账户已连接。AI 能力配置尚未接通；不会自动授权或切换付费来源。',
           };
         },
@@ -181,7 +181,7 @@ export function StudioHeader() {
     help.current?.update({
       getContext: () => ({
         pageId: page,
-        role: current.current.signedIn ? 'learner' : 'anonymous',
+        role: current.current.access.role,
         language: script === 'tw' ? 'zh-Hant' : 'zh-Hans',
         revision: '1',
       }),

@@ -38,6 +38,7 @@ import { generateScenarios } from './src/scenario.js';
 import { sendEmail, EmailError, summaryRequestId } from './src/email.js';
 import { gatewayConfig } from './src/oauth-gateway.js';
 import { installStudioLogin } from './src/studio-login.js';
+import { installAccessRoutes, accessFor } from './src/access.js';
 import * as lrs from './src/lrs.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -192,6 +193,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Public HTML/assets never depend on an authenticated actor. API guards still
 // enforce their own policy, including when REQUIRE_AUTH is enabled.
 app.use(actorMiddleware({ verifySession: (req) => studioSession.verify(req) }));
+installAccessRoutes(app);
 
 // Express 4 doesn't catch async-handler rejections. Wrap async handlers so
 // any throw lands in the global error middleware instead of hanging the
@@ -316,7 +318,7 @@ app.get(
   asyncHandler(async (req, res) => {
     const profile = await profileStore.getOrCreate(req.gatewayUser);
     res.set('Cache-Control', 'no-store');
-    res.json({ profile, schema: PROFILE_SCHEMA });
+    res.json({ profile, schema: PROFILE_SCHEMA, access: accessFor(req) });
   }),
 );
 

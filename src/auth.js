@@ -80,6 +80,7 @@ export async function resolveActor(req, { verifySession = verifySessionUser } = 
       throw new HttpError(403, 'Invalid origin');
     }
     req.gatewayUser = user;
+    req.studioSessionVerified = true;
     const actor = new Actor(hash(`gateway:${user.email}`), 'gateway');
     actor.email = user.email;
     return actor;
