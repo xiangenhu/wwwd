@@ -890,9 +890,13 @@ function Research() {
           <div className="pledge-item">
             <h5>
               {t('不传 ')}
-              <small>{t('所书之事，永不外传')}</small>
+              <small>{t('最少记录，明确传送范围')}</small>
             </h5>
-            <p>{t('所有问心内容，端到端加密。除非用户主动选择匿名共享于同修，否则永远私密。')}</p>
+            <p>
+              {t(
+                '问心内容经加密连接传至本服务，并发送给已配置的 AI 服务生成回应。学习事件与历史摘要不记录原始困境或生成全文；请勿输入敏感资料。',
+              )}
+            </p>
           </div>
           <div className="pledge-item">
             <h5>

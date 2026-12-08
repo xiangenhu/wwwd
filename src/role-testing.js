@@ -111,6 +111,9 @@ export function installRoleTesting(
     if (req.method === 'GET' && ['/api/access', '/api/admin/status'].includes(req.path))
       return next();
     try {
+      if (req.path === '/api/health' && req.method === 'GET') {
+        return res.json({ status: 'ok', synthetic: true, model: 'fixed-test-output' });
+      }
       if (req.path === '/api/profile' && req.method === 'GET') {
         return res.json({
           profile: await session.store.getOrCreate(session.user),

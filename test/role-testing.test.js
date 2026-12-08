@@ -67,6 +67,9 @@ test('synthetic roles isolate actor, records, tabs, expiry and external operatio
     );
     assert.equal((await call('/api/access', { token, user: 'other@example.com' })).status, 403);
     const access = await (await call('/api/access', { token })).json();
+    const health = await call('/api/health', { token });
+    assert.equal(health.status, 200);
+    assert.equal((await health.json()).synthetic, true);
     assert.equal(access.role, role);
     assert.equal(access.testing.actorRole, 'administrator');
     assert.equal(

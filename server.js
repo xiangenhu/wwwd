@@ -41,6 +41,7 @@ import { installStudioLogin } from './src/studio-login.js';
 import { installAccessRoutes, accessFor } from './src/access.js';
 import { installRoleTesting } from './src/role-testing.js';
 import { runtimeFailure } from './src/runtime-errors.js';
+import { requestAbortController } from './src/request-lifecycle.js';
 import * as lrs from './src/lrs.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -365,8 +366,7 @@ app.post(
     const profile = await profileStore.getOrCreate(req.gatewayUser);
     const summary = profileSummaryForPrompt(profile);
 
-    const abortCtrl = new AbortController();
-    req.on('close', () => abortCtrl.abort());
+    const abortCtrl = requestAbortController(req, res);
 
     const SCENARIO_TIMEOUT_MS = Number(process.env.SCENARIO_TIMEOUT_MS || 45_000);
     const timer = setTimeout(() => abortCtrl.abort(), SCENARIO_TIMEOUT_MS);
@@ -414,8 +414,7 @@ app.get(
       : null;
     const styleParam = typeof req.query.style === 'string' ? req.query.style : 'classical';
 
-    const abortCtrl = new AbortController();
-    req.on('close', () => abortCtrl.abort());
+    const abortCtrl = requestAbortController(req, res);
 
     const SCENARIO_TIMEOUT_MS = Number(process.env.SCENARIO_TIMEOUT_MS || 45_000);
     const timer = setTimeout(() => abortCtrl.abort(), SCENARIO_TIMEOUT_MS);
@@ -530,8 +529,7 @@ app.post(
       res.write(`data: ${JSON.stringify(data)}\n\n`);
     };
 
-    const abortCtrl = new AbortController();
-    req.on('close', () => abortCtrl.abort());
+    const abortCtrl = requestAbortController(req, res);
 
     try {
       retrieved = await retriever.search(scenario, 8);
@@ -583,8 +581,8 @@ app.post(
         });
 
         // Per-stage soft deadline: a stalled provider would otherwise hold
-        // the SSE stream open indefinitely (req.on('close') only fires if
-        // the client gives up first). The timeout aborts only this stage.
+        // the SSE stream open indefinitely. A response disconnect cancels the
+        // parent; this timeout aborts only the stalled stage.
         const stageAbort = new AbortController();
         const onParentAbort = () => stageAbort.abort();
         abortCtrl.signal.addEventListener('abort', onParentAbort, { once: true });

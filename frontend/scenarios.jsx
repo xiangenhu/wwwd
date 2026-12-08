@@ -98,6 +98,7 @@ export function ScenarioProvider({ children }) {
       if (controller.signal.aborted) return;
       const scenario = {
         ...item,
+        catFull: examples.find((example) => example.cat === item.cat)?.catFull || '其他',
         id: 'generated-' + crypto.randomUUID(),
         full: item.scenario,
         excerpt: item.scenario.slice(0, 50) + '……',
@@ -202,16 +203,9 @@ export function ScenarioProvider({ children }) {
       validationTimer.current = setTimeout(() => setInvalid(false), 1200);
       return;
     }
-    if (health) {
-      if (!request.current) void deliberate(scenario, latest.current);
-    } else {
-      setResult({
-        status: 'error',
-        label: '问心受阻 · 后端不可用',
-        stages: emptyStages.map(() => '后端未连接，无法生成本阶之论。请稍后再试。'),
-      });
-      scrollToOutput();
-    }
+    // Passive readiness may time out during a cold start; an explicit action
+    // reaches the authenticated endpoint and handles its current response.
+    if (!request.current) void deliberate(scenario, latest.current);
   }
 
   useEffect(() => {
@@ -498,7 +492,9 @@ export function ScenarioDialog() {
               <span className="word-count">
                 <em id="wordCount">{visibleDraft.length}</em> / {t('800 字')}
               </span>
-              <span className="privacy-pledge">{t('默认匿名 · 端到端加密 · 永不外传')}</span>
+              <span className="privacy-pledge">
+                {t('登录后生成 · 内容经服务器发送给已配置的 AI 服务 · 请勿输入敏感资料')}
+              </span>
             </div>
             <div className="submit-row">
               <button
