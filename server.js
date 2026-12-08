@@ -139,11 +139,13 @@ app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 1));
 // Security headers + CSP. The frontend now navigates to the OAuth
 // gateway via top-level redirect (not iframe / XHR), so the CSP needs
 // no allowlist entry for the gateway origin.
-app.use(
-  helmet({
+function securityHeaders(allowCatalogue) {
+  return helmet({
+    xFrameOptions: allowCatalogue ? false : { action: 'sameorigin' },
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
+        frameAncestors: allowCatalogue ? ["'self'", 'https://web.skoonline.org'] : ["'self'"],
         // The standalone teaser has one inline player. Pin its exact bytes on that page only.
         scriptSrc: [
           (req) =>
@@ -165,8 +167,16 @@ app.use(
     },
     // SSE responses include credentials by virtue of cookies; the default
     // CORP of 'same-origin' is fine for the static assets.
-  }),
-);
+  });
+}
+
+const portalHeaders = securityHeaders(false);
+const showcaseHeaders = securityHeaders(true);
+const showcasePaths = new Set(['/factsheet.html', '/teasers/about.html']);
+app.use((req, res, next) => {
+  const headers = showcasePaths.has(req.path) ? showcaseHeaders : portalHeaders;
+  headers(req, res, next);
+});
 
 app.use(cors);
 app.use(express.json({ limit: '32kb' }));

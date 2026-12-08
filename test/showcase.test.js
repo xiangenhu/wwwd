@@ -7,7 +7,7 @@ import { createInterface } from 'node:readline';
 import { test } from 'node:test';
 
 test(
-  'Express serves each showcase page and permits only the teaser player inline',
+  'Express serves the showcase with its catalogue framing policy and pinned teaser player',
   {
     timeout: 15000,
   },
@@ -46,6 +46,14 @@ test(
       const file = path === '/' ? '/index.html' : path;
       assert.equal(html, await readFile(new URL('public' + file, root), 'utf8'));
       const policy = response.headers.get('content-security-policy').split(';');
+      const ancestors = policy.find((directive) => directive.startsWith('frame-ancestors '));
+      if (path === '/') {
+        assert.equal(ancestors, "frame-ancestors 'self'");
+        assert.equal(response.headers.get('x-frame-options'), 'SAMEORIGIN');
+      } else {
+        assert.equal(ancestors, "frame-ancestors 'self' https://web.skoonline.org");
+        assert.equal(response.headers.get('x-frame-options'), null);
+      }
       const scriptSrc = policy.find((directive) => directive.startsWith('script-src '));
       if (path === '/teasers/about.html') {
         const seconds = [...html.matchAll(/data-dur="([\d.]+)"/g)].map((m) => Number(m[1]));
