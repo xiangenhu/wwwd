@@ -20,9 +20,6 @@
 // writer's data.
 
 import crypto from 'node:crypto';
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import os from 'node:os';
 import { Storage } from '@google-cloud/storage';
 
 const HISTORY_CAP = 50;
@@ -233,6 +230,7 @@ export class ProfileStore {
     if (!salt) throw new Error('ProfileStore: salt required');
     this.salt = salt;
     this._locks = new Map(); // userId -> Promise (write coalescing)
+    this._generations = new Map(); // generation observed by the current locked transaction
 
     if (backend.kind === 'memory') {
       this.backend = 'memory';
@@ -249,7 +247,6 @@ export class ProfileStore {
     if (backend.projectId) opts.projectId = backend.projectId;
     this.storage = new Storage(opts);
     this._bucket = this.storage.bucket(backend.bucket);
-    this._cacheDir = backend.cacheDir || path.join(os.tmpdir(), 'wwwd-cache');
   }
 
   _blobPath(userId) {
@@ -262,10 +259,19 @@ export class ProfileStore {
       return raw ? JSON.parse(raw) : null;
     }
     const blob = this._bucket.file(this._blobPath(userId));
-    const [exists] = await blob.exists();
-    if (!exists) return null;
-    const [buf] = await blob.download();
-    return JSON.parse(buf.toString('utf8'));
+    try {
+      const [metadata] = await blob.getMetadata();
+      if (!/^\d+$/.test(String(metadata.generation || ''))) {
+        throw new Error('Profile object generation is unavailable');
+      }
+      this._generations.set(userId, metadata.generation);
+      const [buf] = await blob.download();
+      return JSON.parse(buf.toString('utf8'));
+    } catch (error) {
+      if (Number(error.code) !== 404) throw error;
+      this._generations.set(userId, 0);
+      return null;
+    }
   }
 
   async _writeRaw(userId, profile) {
@@ -274,27 +280,40 @@ export class ProfileStore {
       this._mem.set(userId, json);
       return;
     }
-    await fs.mkdir(this._cacheDir, { recursive: true });
     await this._bucket.file(this._blobPath(userId)).save(json, {
       contentType: 'application/json',
+      preconditionOpts: { ifGenerationMatch: this._generations.get(userId) ?? 0 },
       // Skip resumable upload — these are tiny.
       resumable: false,
     });
   }
 
-  // Serialise writes per user so concurrent get+update operations don't
-  // race. Reads are not gated (the worst case is a slightly stale read,
-  // which is fine — the GET endpoint is the only caller, and history
-  // append flows through update()).
+  // Coalesce within a process and retry the entire read/modify/write on a GCS
+  // generation conflict. The storage precondition protects other instances too.
   async _withLock(userId, fn) {
     const prev = this._locks.get(userId) || Promise.resolve();
-    const next = prev.then(fn, fn);
+    const run = async () => {
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          return await fn();
+        } catch (error) {
+          if (Number(error.code) !== 412) throw error;
+        }
+      }
+      throw Object.assign(new Error('Profile changed concurrently. Please try again.'), {
+        status: 409,
+      });
+    };
+    const next = prev.then(run, run);
     // Don't store rejected promises — they would poison the chain.
-    this._locks.set(
-      userId,
-      next.catch(() => null),
-    );
-    return next;
+    const tracked = next.catch(() => null);
+    this._locks.set(userId, tracked);
+    return next.finally(() => {
+      if (this._locks.get(userId) === tracked) {
+        this._locks.delete(userId);
+        this._generations.delete(userId);
+      }
+    });
   }
 
   // get-or-create. The gateway has already verified email/name/picture,
