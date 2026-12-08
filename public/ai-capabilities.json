@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "wwwd",
+  "revision": 1,
+  "allowedAccessModes": ["studio", "byok", "custom"],
+  "capabilities": [
+    {
+      "id": "deliberation",
+      "operation": "text.generate",
+      "required": true,
+      "feature": "four-stage-deliberation",
+      "purpose": {
+        "en": "Stream four stages of reflection on an explicitly submitted dilemma using verified corpus excerpts.",
+        "zh": "根据明确提交的困境与已核验语料，流式生成四阶问心回应。"
+      },
+      "inputModalities": ["text"],
+      "outputModalities": ["text"],
+      "taskTiers": ["medium", "complex"],
+      "constraints": { "outputTokens": 1024, "streaming": true },
+      "dependencies": ["corpus-embedding"]
+    },
+    {
+      "id": "scenario-generation",
+      "operation": "text.generate",
+      "required": false,
+      "feature": "personalized-scenarios",
+      "purpose": {
+        "en": "Generate optional age-appropriate practice dilemmas from the learner's approved profile after an explicit action.",
+        "zh": "用户明确操作后，根据其已授权档案生成适龄练习案例；静态案例无需此能力。"
+      },
+      "inputModalities": ["text"],
+      "outputModalities": ["text"],
+      "taskTiers": ["medium"],
+      "constraints": { "outputTokens": 1400, "streaming": true },
+      "dependencies": []
+    },
+    {
+      "id": "corpus-embedding",
+      "operation": "embedding.encode",
+      "required": true,
+      "feature": "local-corpus-retrieval",
+      "purpose": {
+        "en": "Encode text locally with the bundled BGE model for corpus retrieval; no hosted embedding request or credential is used.",
+        "zh": "使用随服务部署的 BGE 模型在本地编码文本以检索语料，不请求外部嵌入服务或凭据。"
+      },
+      "inputModalities": ["text"],
+      "outputModalities": ["vector"],
+      "taskTiers": ["easy"],
+      "constraints": {},
+      "dependencies": []
+    }
+  ]
+}
