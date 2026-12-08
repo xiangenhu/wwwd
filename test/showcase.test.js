@@ -72,7 +72,10 @@ test(
         const digest = createHash('sha256').update(scripts[0][1]).digest('base64');
         assert.equal(scriptSrc, `script-src 'sha256-${digest}'`, 'pin the exact teaser player');
       } else {
-        assert.equal(scriptSrc, "script-src 'self'");
+        assert.equal(
+          scriptSrc,
+          path === '/' ? "script-src 'self' https://oauth.skoonline.org" : "script-src 'self'",
+        );
       }
     }
   },

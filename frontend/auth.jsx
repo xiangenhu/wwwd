@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api, authHeaders } from './api.js';
-import { usePreferences } from './preferences.jsx';
 import { clearLegacyTokens } from './session.js';
 
 const AuthContext = createContext(null);
@@ -17,20 +16,13 @@ function signIn() {
   window.location.assign('/api/auth/login');
 }
 
-function displayName(profile) {
-  if (profile?.identity?.name || profile?.identity?.email) {
-    return profile.identity.name || profile.identity.email;
-  }
-  return '已登录';
-}
-
 export function AuthProvider({ initialToken, children }) {
   const [token, setToken] = useState(initialToken);
   const [profile, setProfile] = useState(null);
 
   async function signOut() {
     const response = await api('/api/auth/logout', { method: 'POST' });
-    if (!response.ok) return;
+    if (!response.ok) throw new Error('退出失败，请重试。');
     sessionStorage.removeItem(TOKEN_KEY);
     setToken('');
     setProfile(null);
@@ -55,7 +47,7 @@ export function AuthProvider({ initialToken, children }) {
   }, [token]);
 
   return (
-    <AuthContext.Provider value={{ token, profile, signedIn: Boolean(profile), signOut }}>
+    <AuthContext.Provider value={{ token, profile, signedIn: Boolean(profile), signOut, signIn }}>
       {children}
     </AuthContext.Provider>
   );
@@ -63,43 +55,4 @@ export function AuthProvider({ initialToken, children }) {
 
 export function useAuth() {
   return useContext(AuthContext);
-}
-
-export function AuthBar() {
-  const { profile, signedIn, signOut } = useAuth();
-  const { t } = usePreferences();
-  return (
-    <div id="authBar" className="auth-bar">
-      <span className="auth-bar-label">{t(signedIn ? '已化名 · ' : '匿名问心 · ')}</span>
-      {signedIn ? (
-        <>
-          <span className="auth-bar-name">{displayName(profile)}</span>
-          <button id="signOutBtn" className="auth-bar-btn" onClick={signOut}>
-            {t('退')}
-          </button>
-        </>
-      ) : (
-        <button id="gatewaySignInBtn" className="auth-bar-btn" onClick={signIn}>
-          {t('化名登入')}
-        </button>
-      )}
-    </div>
-  );
-}
-
-export function LoginLink() {
-  const { signedIn } = useAuth();
-  const { t } = usePreferences();
-  return (
-    <a
-      className="login-btn"
-      href="#"
-      onClick={(event) => {
-        event.preventDefault();
-        if (!signedIn) signIn();
-      }}
-    >
-      {t('入门')}
-    </a>
-  );
 }

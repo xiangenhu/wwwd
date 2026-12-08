@@ -153,14 +153,21 @@ function securityHeaders(allowCatalogue) {
             req.path === '/teasers/about.html'
               ? "'sha256-4rJzVPw5lcj8OajhncqxrL2pNzjL6X4znQwxCbzYqXk='"
               : "'self'",
+          ...(!allowCatalogue ? ['https://oauth.skoonline.org'] : []),
         ],
         // Inline style attributes (e.g. <div style="width:78%"> for the
         // cultivation bars) remain, so 'unsafe-inline' is still needed
         // here. Tightening would require an attribute-to-class sweep.
-        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        styleSrc: [
+          "'self'",
+          "'unsafe-inline'",
+          'https://fonts.googleapis.com',
+          ...(!allowCatalogue ? ['https://oauth.skoonline.org'] : []),
+        ],
         fontSrc: ["'self'", 'https://fonts.gstatic.com'],
         imgSrc: ["'self'", 'data:', 'https:'],
-        connectSrc: ["'self'"],
+        connectSrc: ["'self'", ...(!allowCatalogue ? ['https://oauth.skoonline.org'] : [])],
+        frameSrc: ["'self'", ...(!allowCatalogue ? ['https://web.xiangenhu.info'] : [])],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
         formAction: ["'self'"],

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AuthBar, LoginLink } from './auth.jsx';
+import { StudioHeader, StudioFooter } from './studio.jsx';
 import { BookSection, PreferenceToggle, usePreferences } from './preferences.jsx';
 import { PillarDialog, usePillar } from './pillars.jsx';
 import {
@@ -12,43 +12,14 @@ import {
 
 function Navigation() {
   const { t } = usePreferences();
-
   return (
-    <nav className="topbar">
-      <div className="brand">
-        <span className="seal">{t('阳明')}</span>
-        <div className="brand-text">
-          {t(' 阳明何为 ')}
-          <small>{t('知行合一 · 活态门户')}</small>
-        </div>
-      </div>
-      <ul className="nav-mid">
-        <li>
-          <a href="#deliberate">{t('问心')}</a>
-        </li>
-        <li>
-          <a href="#cases">{t('案例馆')}</a>
-        </li>
-        <li>
-          <a href="#concepts">{t('要义')}</a>
-        </li>
-        <li>
-          <a href="#corpus">{t('良知库')}</a>
-        </li>
-        <li>
-          <a href="#architecture">{t('架构')}</a>
-        </li>
-        <li>
-          <a href="#cultivation">{t('修行')}</a>
-        </li>
-      </ul>
-      <div className="nav-right">
+    <>
+      <StudioHeader />
+      <div className="intro-links" aria-label={t('阅读偏好')}>
         <PreferenceToggle name="style" />
-        <PreferenceToggle name="script" />
         <PreferenceToggle name="orient" />
-        <LoginLink />
       </div>
-    </nav>
+    </>
   );
 }
 
@@ -959,107 +930,11 @@ function Research() {
   );
 }
 
-function Footer() {
-  const { t } = usePreferences();
-
-  return (
-    <footer>
-      <div className="footer-grid">
-        <div>
-          <div className="footer-brand">{t('阳明何为')}</div>
-          <p className="footer-tagline">
-            {t(' 知行合一之活态门户——AI 澄心之用，致良知之事，归然于人。')}
-            <br />
-            {t(' 本门户立心于：替你看清，不替你决断。 ')}
-          </p>
-          <span className="seal">{t('致良知')}</span>
-        </div>
-        <div className="footer-col">
-          <h5>{t('修行')}</h5>
-          <ul>
-            <li>
-              <a href="#deliberate">{t('问心')}</a>
-            </li>
-            <li>
-              <a href="#cases">{t('案例馆')}</a>
-            </li>
-            <li>
-              <a href="#cultivation">{t('修身台帐')}</a>
-            </li>
-            <li>
-              <a href="#cultivation">{t('省察日志')}</a>
-            </li>
-          </ul>
-        </div>
-        <div className="footer-col">
-          <h5>{t('典籍')}</h5>
-          <ul>
-            <li>
-              <a href="#corpus">{t('《传习录》上')}</a>
-            </li>
-            <li>
-              <a href="#corpus">{t('《传习录》中')}</a>
-            </li>
-            <li>
-              <a href="#corpus">{t('《传习录》下')}</a>
-            </li>
-            <li>
-              <a href="#corpus">{t('《大学问》')}</a>
-            </li>
-            <li>
-              <a href="#corpus">{t('良知库全目')}</a>
-            </li>
-          </ul>
-        </div>
-        <div className="footer-col">
-          <h5>{t('关于')}</h5>
-          <ul>
-            <li>
-              <a href="#architecture">{t('系统架构')}</a>
-            </li>
-            <li>
-              <a href="#research">{t('HAA 框架')}</a>
-            </li>
-            <li>
-              <a href="#research">{t('研究札记')}</a>
-            </li>
-            <li>
-              <a href="#research">{t('伦理承诺')}</a>
-            </li>
-          </ul>
-        </div>
-        <div className="footer-col">
-          <h5>{t('开放')}</h5>
-          <ul>
-            <li>
-              <a href="#">{t('开放源码 · GitHub')}</a>
-            </li>
-            <li>
-              <a href="#">{t('学术合作申请')}</a>
-            </li>
-            <li>
-              <a href="#">{t('语料贡献')}</a>
-            </li>
-            <li>
-              <a href="#">{t('联系我们')}</a>
-            </li>
-          </ul>
-        </div>
-      </div>
-      <div className="footer-bottom">
-        <span>{t('© 2026 · 阳明门户 · 立心于知行合一')}</span>
-        <span>{t('人为本 · 机为辅 · HAA 原则')}</span>
-      </div>
-    </footer>
-  );
-}
-
 export default function Page() {
   const { t } = usePreferences();
 
   return (
     <>
-      <AuthBar />
       <Navigation />
       <Hero />
       <nav className="intro-links" aria-label={t('了解阳明何为')}>
@@ -1074,7 +949,7 @@ export default function Page() {
       <Architecture />
       <Cultivation />
       <Research />
-      <Footer />
+      <StudioFooter />
       <ScenarioDialog />
       <PillarDialog />
     </>

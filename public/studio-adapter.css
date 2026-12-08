@@ -1,0 +1,11 @@
+/* Native visualizations inherit the centrally selected theme, retaining the book palette. */
+:root[data-studio-theme='dark'] {
+  --paper: #211e19;
+  --paper-deep: #2d2821;
+  --paper-edge: #514735;
+  --ink: #f4ecdc;
+  --ink-soft: #dfd3bd;
+  --ink-mute: #c2b296;
+  --vermillion: #e68c7e;
+  --jade: #a5c19a;
+}

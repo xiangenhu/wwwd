@@ -40,7 +40,34 @@ export function PreferencesProvider({ children }) {
   const [orient, setOrient] = useState(() =>
     localStorage.getItem('wwwd.orient') === 'horizontal' ? 'horizontal' : 'vertical',
   );
-  const [requestedScript, setScript] = useState(preferredScript);
+  const [requestedScript, setScript] = useState(() => {
+    try {
+      return ['cn', 'tw'].includes(localStorage.getItem('wwwd.script'))
+        ? localStorage.getItem('wwwd.script')
+        : preferredScript();
+    } catch {
+      return preferredScript();
+    }
+  });
+  const [theme, setTheme] = useState(() => {
+    try {
+      return ['light', 'dark', 'system'].includes(localStorage.getItem('wwwd.theme'))
+        ? localStorage.getItem('wwwd.theme')
+        : 'system';
+    } catch {
+      return 'system';
+    }
+  });
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      document.documentElement.dataset.studioTheme =
+        theme === 'system' ? (media.matches ? 'dark' : 'light') : theme;
+    };
+    apply();
+    media.addEventListener('change', apply);
+    return () => media.removeEventListener('change', apply);
+  }, [theme]);
   const [converter, setConverter] = useState(null);
   const script = requestedScript === 'tw' && converter ? 'tw' : 'cn';
   const t = script === 'tw' ? converter : identity;
@@ -73,6 +100,17 @@ export function PreferencesProvider({ children }) {
   function select(name, value) {
     if (name === 'script') {
       setScript(value);
+      try {
+        localStorage.setItem('wwwd.script', value);
+      } catch {}
+      return;
+    }
+    if (name === 'theme') {
+      if (!['light', 'dark', 'system'].includes(value)) return;
+      setTheme(value);
+      try {
+        localStorage.setItem('wwwd.theme', value);
+      } catch {}
       return;
     }
     if (name === 'style') setStyle(value);
@@ -85,7 +123,7 @@ export function PreferencesProvider({ children }) {
   }
 
   return (
-    <Preferences.Provider value={{ style, orient, script, t, select }}>
+    <Preferences.Provider value={{ style, orient, script, theme, t, select }}>
       {children}
     </Preferences.Provider>
   );
