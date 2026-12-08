@@ -14,7 +14,7 @@
 import crypto from 'node:crypto';
 import { OAuth2Client } from 'google-auth-library';
 import { getGatewayClient } from './oauth-gateway.js';
-import { sessionUser, studioConfig } from './studio-login.js';
+import { verifySessionUser, studioConfig } from './studio-login.js';
 
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_OAUTH_CLIENT_ID || '';
 const PLACEHOLDER_SALT = 'wwwd-CHANGE-ME-via-Secret-Manager';
@@ -69,12 +69,12 @@ class HttpError extends Error {
   }
 }
 
-export async function resolveActor(req) {
+export async function resolveActor(req, { verifySession = verifySessionUser } = {}) {
   const authorization = req.headers.authorization || '';
   const sessionHeader = req.headers['x-wwwd-session'] || '';
 
   const config = studioConfig();
-  const user = !authorization ? sessionUser(req, config) : null;
+  const user = !authorization ? await verifySession(req) : null;
   if (user) {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.headers.origin !== config.origin) {
       throw new HttpError(403, 'Invalid origin');
@@ -137,10 +137,10 @@ export async function resolveActor(req) {
 }
 
 // Express middleware that attaches req.actor.
-export function actorMiddleware() {
+export function actorMiddleware(options) {
   return async (req, res, next) => {
     try {
-      req.actor = await resolveActor(req);
+      req.actor = await resolveActor(req, options);
       next();
     } catch (err) {
       if (err instanceof HttpError) {

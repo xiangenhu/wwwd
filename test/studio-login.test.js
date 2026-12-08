@@ -41,7 +41,17 @@ test('login binds state and PKCE, exchanges server-side and sets a private sessi
         url: 'https://oauth.skoonline.org/genai/services/oauth/authorize?ticket=test',
       });
     }
+    if (url.endsWith('/oauth/introspect'))
+      return Response.json({
+        active: true,
+        iss: config.gateway,
+        aud: config.clientId,
+        sub: 'opaque-stable-id',
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      });
     return Response.json({
+      studio_session: 'a'.repeat(43),
+      studio_expires_in: 3600,
       user: {
         sub: 'opaque-stable-id',
         email: 'Alice@Example.com',

@@ -62,7 +62,7 @@ export function StudioHeader() {
   const widget = useRef(null),
     help = useRef(null),
     account = useRef(null);
-  const { signedIn, profile, signOut, signIn } = useAuth();
+  const { signedIn, profile, sessionStatus, signOut, signIn } = useAuth();
   const { script, select, theme, t } = usePreferences();
   const { sdk, failed } = useStudio();
   const [page, setPage] = useState(() => pageKey(window.location.hash));
@@ -113,8 +113,26 @@ export function StudioHeader() {
     login: { open: signIn },
     logoutApp: {
       open: async () => {
-        await signOut();
-        sdk?.markStudioApplicationSignOut({ appId: 'wwwd', confirmed: true });
+        try {
+          await signOut();
+          sdk?.markStudioApplicationSignOut({ appId: 'wwwd', confirmed: true });
+        } catch (error) {
+          if (error.localSignedOut)
+            sdk?.markStudioApplicationSignOut({ appId: 'wwwd', confirmed: true });
+          throw error;
+        }
+      },
+    },
+    logoutStudio: {
+      open: async () => {
+        try {
+          await signOut('studio');
+          sdk?.markStudioApplicationSignOut({ appId: 'wwwd', confirmed: true });
+        } catch (error) {
+          if (error.localSignedOut)
+            sdk?.markStudioApplicationSignOut({ appId: 'wwwd', confirmed: true });
+          throw error;
+        }
       },
     },
   };
@@ -170,6 +188,19 @@ export function StudioHeader() {
       fallback: (ctx) => helpFor(ctx, t),
     });
   }, [signedIn, profile, script, page, theme, sdk]);
+
+  useEffect(() => {
+    if (!sdk) return;
+    if (sessionStatus === 'authenticated')
+      sdk.completeStudioSession({ appId: 'wwwd', sessionStatus });
+    else if (sessionStatus === 'anonymous')
+      sdk.recognizeStudioSession({
+        appId: 'wwwd',
+        sessionStatus,
+        eligible: true,
+        startUrl: '/api/auth/login',
+      });
+  }, [sdk, sessionStatus]);
 
   return (
     <>

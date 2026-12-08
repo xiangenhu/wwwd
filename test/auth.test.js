@@ -5,7 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { seal, studioConfig } from '../src/studio-login.js';
+import { seal, studioConfig, sessionUser } from '../src/studio-login.js';
 
 process.env.ACTOR_SALT = 'test-salt-not-the-placeholder';
 process.env.REQUIRE_AUTH = '0';
@@ -79,17 +79,24 @@ test('resolveActor: encrypted app session preserves the existing actor identity 
   };
   const cookie = `__Host-wwwd_session=${seal({ user }, 'session', config, 60)}`;
   const request = { method: 'GET', headers: { cookie } };
-  const actor = await auth.resolveActor(request);
+  const verifySession = async (request) => sessionUser(request, config);
+  const actor = await auth.resolveActor(request, { verifySession });
   assert.equal(actor.source, 'gateway');
   assert.equal(request.gatewayUser.email, user.email);
   await assert.rejects(
-    auth.resolveActor({ method: 'PUT', headers: { cookie, origin: 'https://other.example' } }),
+    auth.resolveActor(
+      { method: 'PUT', headers: { cookie, origin: 'https://other.example' } },
+      { verifySession },
+    ),
     (error) => error.status === 403,
   );
-  const sameOrigin = await auth.resolveActor({
-    method: 'PUT',
-    headers: { cookie, origin: config.origin },
-  });
+  const sameOrigin = await auth.resolveActor(
+    {
+      method: 'PUT',
+      headers: { cookie, origin: config.origin },
+    },
+    { verifySession },
+  );
   assert.equal(sameOrigin.identity, actor.identity);
 });
 

@@ -13,20 +13,32 @@ export function captureToken() {
 
 function signIn() {
   sessionStorage.removeItem(TOKEN_KEY);
-  window.location.assign('/api/auth/login');
+  const returnTo = window.location.pathname + window.location.search + window.location.hash;
+  window.location.assign('/api/auth/login?returnTo=' + encodeURIComponent(returnTo));
 }
 
 export function AuthProvider({ initialToken, children }) {
   const [token, setToken] = useState(initialToken);
   const [profile, setProfile] = useState(null);
+  const [sessionStatus, setSessionStatus] = useState('loading');
 
-  async function signOut() {
-    const response = await api('/api/auth/logout', { method: 'POST' });
-    if (!response.ok) throw new Error('退出失败，请重试。');
-    sessionStorage.removeItem(TOKEN_KEY);
-    clearPrivateCache(sessionStorage);
-    setToken('');
-    setProfile(null);
+  async function signOut(scope = 'application') {
+    const response = await api(
+      scope === 'studio' ? '/api/auth/logout/studio' : '/api/auth/logout',
+      { method: 'POST' },
+    );
+    const result = await response.json().catch(() => ({}));
+    if (response.ok || result.localSignedOut === true) {
+      sessionStorage.removeItem(TOKEN_KEY);
+      clearPrivateCache(sessionStorage);
+      setToken('');
+      setProfile(null);
+      setSessionStatus('anonymous');
+    }
+    if (!response.ok)
+      throw Object.assign(new Error('退出工作室的确认失败，请重试。'), {
+        localSignedOut: result.localSignedOut === true,
+      });
   }
 
   useEffect(() => {
@@ -41,14 +53,24 @@ export function AuthProvider({ initialToken, children }) {
         sessionStorage.removeItem(TOKEN_KEY);
         setToken('');
         setProfile(null);
-      } else if (response.ok) setProfile((await response.json()).profile || null);
+        setSessionStatus('anonymous');
+      } else if (response.ok) {
+        setProfile((await response.json()).profile || null);
+        setSessionStatus('authenticated');
+      } else {
+        setSessionStatus('error');
+      }
     }
-    loadProfile().catch(() => {});
+    loadProfile().catch(() => {
+      if (!controller.signal.aborted) setSessionStatus('error');
+    });
     return () => controller.abort();
   }, [token]);
 
   return (
-    <AuthContext.Provider value={{ token, profile, signedIn: Boolean(profile), signOut, signIn }}>
+    <AuthContext.Provider
+      value={{ token, profile, signedIn: Boolean(profile), sessionStatus, signOut, signIn }}
+    >
       {children}
     </AuthContext.Provider>
   );
