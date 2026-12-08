@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api, authHeaders } from './api.js';
-import { clearLegacyTokens } from './session.js';
+import { clearLegacyTokens, clearPrivateCache } from './session.js';
 
 const AuthContext = createContext(null);
 const TOKEN_KEY = 'wwwd_gateway_token';
@@ -24,6 +24,7 @@ export function AuthProvider({ initialToken, children }) {
     const response = await api('/api/auth/logout', { method: 'POST' });
     if (!response.ok) throw new Error('退出失败，请重试。');
     sessionStorage.removeItem(TOKEN_KEY);
+    clearPrivateCache(sessionStorage);
     setToken('');
     setProfile(null);
   }

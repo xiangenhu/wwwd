@@ -22,3 +22,24 @@ export function clearLegacyTokens(location, storage, replace) {
   if (changed) replace(url.pathname + url.search + url.hash);
   return '';
 }
+
+export function clearPrivateCache(storage) {
+  try {
+    const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index));
+    for (const key of keys) {
+      if (/^wwwd:(?:user|demo):/.test(key || '')) storage.removeItem(key);
+    }
+  } catch {
+    // No persistent authentication is stored here.
+  }
+}
+
+export async function userCacheKey(scenario, style, mode, owner) {
+  if (!crypto.subtle || typeof owner !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(owner))
+    return null;
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(scenario.trim()));
+  const hash = Array.from(new Uint8Array(bytes).slice(0, 16), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('');
+  return `wwwd:user:v3:${owner}:${hash}:${style}:${mode}`;
+}

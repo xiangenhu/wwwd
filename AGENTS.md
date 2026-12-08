@@ -8,7 +8,7 @@ Use `npm run dev` for local development and `npm run build` to bundle the fronte
 
 Express serves `public/` at `/`, including nested HTML pages. `public/index.html` loads `/assets/app.js`, which esbuild generates from `frontend/main.jsx`. Standalone HTML belongs directly under `public/` and can be checked without rebuilding the React portal. Exercise interactive pages through Express so the check includes the response's Content Security Policy.
 
-For static-page checks, `CORPUS_DEFER_LOAD=1 npm start` postpones corpus loading until a deliberation request. The server still requires `ACTOR_SALT`, initializes the selected LLM provider and sends a startup health probe. The showcase test starts Express with a local test salt, a loopback provider endpoint and a dummy key. It checks the exact script hash in the teaser's response policy. When you edit the inline player, update the matching SHA-256 digest in `server.js`. To verify the React portal, build its bundle first.
+For static-page checks, `CORPUS_DEFER_LOAD=1 npm start` postpones corpus loading until a deliberation request. The server still requires `ACTOR_SALT`, initializes the selected LLM provider without making a paid startup or health-probe call. The showcase test starts Express with a local test salt, a loopback provider endpoint and a dummy key. It checks the exact script hash in the teaser's response policy. When you edit the inline player, update the matching SHA-256 digest in `server.js`. To verify the React portal, build its bundle first.
 
 ## Codex team agents
 

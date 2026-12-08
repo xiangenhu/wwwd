@@ -40,6 +40,7 @@ test(
     }
     assert.ok(base, 'server must start');
     assert.equal((await fetch(base + '/api/profile')).status, 401);
+    assert.deepEqual(await (await fetch(base + '/healthz')).json(), { status: 'ok' });
     const session = await fetch(base + '/api/auth/session');
     assert.equal(session.headers.get('cache-control'), 'no-store');
     assert.deepEqual(await session.json(), { authenticated: false, user: null });

@@ -8,13 +8,7 @@ import {
   writeCache,
 } from './api.js';
 import { useAuth } from './auth.jsx';
-import {
-  caseLibrary,
-  CAT_KEY_BY_FULL,
-  generatedScenarios,
-  pillarData,
-  scenarios,
-} from './content.js';
+import { caseLibrary, CAT_KEY_BY_FULL, pillarData, scenarios } from './content.js';
 import { Dialog } from './pillars.jsx';
 import { usePreferences } from './preferences.jsx';
 
@@ -36,7 +30,7 @@ function useScenarios() {
 }
 
 export function ScenarioProvider({ children }) {
-  const { token } = useAuth();
+  const { token, profile, signedIn } = useAuth();
   const { script, style, t } = usePreferences();
   const [health, setHealth] = useState(undefined);
   const [generated, setGenerated] = useState([]);
@@ -52,12 +46,12 @@ export function ScenarioProvider({ children }) {
   const output = useRef(null);
   const edited = useRef(false);
   const request = useRef(null);
-  const generationTimer = useRef(null);
+  const generationRequest = useRef(null);
   const validationTimer = useRef(null);
-  const latest = useRef({ token, script, style, mode });
+  const latest = useRef({ token, script, style, mode, owner: profile?.id });
   useLayoutEffect(() => {
-    latest.current = { token, script, style, mode };
-  }, [token, script, style, mode]);
+    latest.current = { token, script, style, mode, owner: profile?.id };
+  }, [token, script, style, mode, profile?.id]);
 
   function open() {
     const modal = dialog.current;
@@ -84,21 +78,43 @@ export function ScenarioProvider({ children }) {
     open();
   }
 
-  function generate() {
+  async function generate() {
+    if (!signedIn || generating) return;
+    const controller = new AbortController();
+    generationRequest.current = controller;
     setGenerating(true);
-    generationTimer.current = setTimeout(() => {
-      const example = generatedScenarios[generated.length % generatedScenarios.length];
+    try {
+      const response = await api('/api/scenario/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders(token) },
+        body: JSON.stringify({ count: 1, style }),
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error('生成暂不可用，请稍后重试。');
+      const data = await response.json(),
+        item = data.scenarios?.[0];
+      if (!item || typeof item.scenario !== 'string' || typeof item.title !== 'string')
+        throw new Error('生成结果不完整。');
+      if (controller.signal.aborted) return;
       const scenario = {
-        ...example,
-        id: `generated-${generated.length}`,
-        excerpt: example.full.slice(0, 50) + '……',
+        ...item,
+        id: 'generated-' + crypto.randomUUID(),
+        full: item.scenario,
+        excerpt: item.scenario.slice(0, 50) + '……',
         generated: true,
       };
-      setGenerated([scenario, ...generated]);
+      setGenerated((old) => [scenario, ...old]);
       setSelected(scenario.id);
       editDraft(scenario.full, 'cn');
-      setGenerating(false);
-    }, 1600);
+    } catch (error) {
+      if (!controller.signal.aborted)
+        setResult({ status: 'error', label: error.message, stages: emptyStages });
+    } finally {
+      if (generationRequest.current === controller) {
+        generationRequest.current = null;
+        setGenerating(false);
+      }
+    }
   }
 
   function scrollToOutput() {
@@ -131,7 +147,7 @@ export function ScenarioProvider({ children }) {
     scrollToOutput();
 
     try {
-      const key = await userCacheKey(scenario, style, mode);
+      const key = await userCacheKey(scenario, style, mode, settings.owner);
       if (signal.aborted) return;
       const cached = key && readCache(key);
       if (cached?.scenario === scenario) {
@@ -142,7 +158,10 @@ export function ScenarioProvider({ children }) {
 
       await streamDeliberation({
         scenario,
-        ...settings,
+        token: settings.token,
+        mode,
+        style,
+        script: settings.script,
         signal,
         onChunk(index, text) {
           if (signal.aborted) return;
@@ -172,6 +191,10 @@ export function ScenarioProvider({ children }) {
   }
 
   function submit() {
+    if (!signedIn) {
+      setResult({ status: 'error', label: '请先登录，再主动开始问心。', stages: emptyStages });
+      return;
+    }
     const scenario = visibleDraft.trim();
     if (scenario.length < 10) {
       clearTimeout(validationTimer.current);
@@ -208,26 +231,6 @@ export function ScenarioProvider({ children }) {
       } finally {
         clearTimeout(timeout);
       }
-      if (!active || edited.current || request.current) return;
-
-      const settings = latest.current;
-      const key = `wwwd:demo:v2:${settings.style}:${settings.mode}`;
-      const cached = readCache(key);
-      if (cached) {
-        setDraft({ text: cached.scenario, script: settings.script });
-        showCached(cached, true);
-        return;
-      }
-      const response = await api(`/api/scenario/demo?style=${encodeURIComponent(settings.style)}`, {
-        headers: authHeaders(settings.token),
-        signal: controller.signal,
-      });
-      if (!response.ok) return;
-      const data = await response.json();
-      const scenario = data?.scenario?.scenario;
-      if (!active || edited.current || request.current || !scenario) return;
-      setDraft({ text: scenario, script: 'cn' });
-      await deliberate(scenario, settings, key);
     }
 
     initialize().catch(() => {});
@@ -236,15 +239,26 @@ export function ScenarioProvider({ children }) {
       clearTimeout(timeout);
       controller.abort();
       request.current?.abort();
-      clearTimeout(generationTimer.current);
+      generationRequest.current?.abort();
       clearTimeout(validationTimer.current);
     };
   }, []);
+
+  useEffect(() => {
+    request.current?.abort();
+    generationRequest.current?.abort();
+    setResult({ status: 'idle', label: '问心待启', stages: emptyStages });
+    setPreview(null);
+    setDraft({ text: '', script: 'cn' });
+    setGenerated([]);
+    setGenerating(false);
+  }, [profile?.id]);
 
   return (
     <ScenarioContext.Provider
       value={{
         health,
+        signedIn,
         generated,
         generating,
         selected,
@@ -337,7 +351,7 @@ function TypingDots() {
 }
 
 export function GenerateButton() {
-  const { generate, generating } = useScenarios();
+  const { generate, generating, signedIn } = useScenarios();
   const { t } = usePreferences();
   return (
     <button
@@ -345,7 +359,8 @@ export function GenerateButton() {
       id="aiGenBtn"
       type="button"
       onClick={generate}
-      disabled={generating}
+      disabled={generating || !signedIn}
+      title={!signedIn ? t('请先登录') : undefined}
     >
       <span className="pulse" /> {t(generating ? '生成中' : 'AI 生成新案')}
       {generating && <TypingDots />}
@@ -376,7 +391,9 @@ function BackendBadge({ health }) {
         <span>
           {t(
             health
-              ? `实时 AI · ${health.model || 'Claude'} · ${health.corpus_size || 0} 段语料`
+              ? health.model
+                ? `已配置 · ${health.model} · 主动开始后生成`
+                : '服务已连接 · 主动开始后生成'
               : '演示模式 · 后端未连',
           )}
         </span>

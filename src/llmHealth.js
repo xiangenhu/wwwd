@@ -24,7 +24,6 @@ export async function pingLLM(provider, { timeoutMs = DEFAULT_TIMEOUT_MS } = {})
     });
     // First yielded chunk (or clean end of stream) is enough — we only
     // care that the request was accepted and the stream opened.
-    // eslint-disable-next-line no-unused-vars
     for await (const _ of iter) break;
     return {
       ok: true,

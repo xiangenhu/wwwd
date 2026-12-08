@@ -27,7 +27,6 @@ import { createCorpusLoader } from './src/corpus/index.js';
 import { buildStageMessages, STAGE_NAMES } from './src/prompts.js';
 import { actorMiddleware, authConfig, requireGatewayAuth } from './src/auth.js';
 import { createProvider, describeProvider } from './src/providers/index.js';
-import { pingLLM, pingLLMCached, warmLLMHealthCache } from './src/llmHealth.js';
 import {
   createProfileStore,
   validateProfilePatch,
@@ -128,8 +127,7 @@ function loadCorpus() {
 
 if (process.env.CORPUS_DEFER_LOAD !== '1') await loadCorpus();
 
-// The health endpoint can report LLM status without waiting for a live call at boot.
-warmLLMHealthCache(provider);
+// Startup and readiness must not spend provider credits.
 
 // ────────────────────────────────────────────────
 // App
@@ -189,6 +187,7 @@ app.use((req, res, next) => {
 app.use(cors);
 app.use(express.json({ limit: '32kb' }));
 installStudioLogin(app);
+app.get('/healthz', (_req, res) => res.json({ status: 'ok' }));
 app.use(express.static(path.join(__dirname, 'public')));
 // Public HTML/assets never depend on an authenticated actor. API guards still
 // enforce their own policy, including when REQUIRE_AUTH is enabled.
@@ -274,12 +273,9 @@ app.get('/api/health', healthLimiter, async (req, res) => {
   if (!wantDetail) {
     return res.json({ status: 'ok' });
   }
-  // Real-time LLM probe: cached path is non-blocking (returns the cached
-  // value when fresh, or kicks off a background refresh and returns a
-  // pending/stale marker so /api/health stays sub-millisecond). The cache
-  // is warmed at boot, TTL via HEALTH_LLM_TTL_MS (default 30s).
-  // `?probe=fresh` forces a live call for on-demand verification.
-  const llm = req.query.probe === 'fresh' ? await pingLLM(provider) : pingLLMCached(provider);
+  // Configuration/readiness is separate from provider connectivity. Never infer or spend
+  // provider credits from startup, load-balancer probes or passive page visits.
+  const llm = { ok: null, probed: false, configured: providerInfo.configured };
   res.json({
     // 'ok' on cached hit or fresh-ok; 'degraded' on real failure;
     // 'pending' on cold cache (warm-up still in flight).
@@ -389,7 +385,9 @@ app.post(
 );
 
 // /api/scenario/demo · one fresh scenario for the homepage live demo.
-// Open to anonymous visitors so the landing page isn't blank pre-login;
+// Available only after verified gateway sign-in; passive landing pages use static examples.
+// Never invoke this endpoint automatically on page entry.
+// Previously open to anonymous visitors;
 // the gateway profile is used when present so signed-in users get a
 // personalized example. Rate-limited tighter than the authenticated
 // endpoint because anyone (incl. bots) can hit it.
@@ -405,6 +403,7 @@ const demoScenarioLimiter = rateLimit({
 app.get(
   '/api/scenario/demo',
   demoScenarioLimiter,
+  requireGatewayAuth,
   asyncHandler(async (req, res) => {
     const summary = req.gatewayUser
       ? profileSummaryForPrompt(await profileStore.getOrCreate(req.gatewayUser))
@@ -492,6 +491,7 @@ app.post(
 app.post(
   '/api/deliberate',
   deliberateLimiter,
+  requireGatewayAuth,
   asyncHandler(async (req, res) => {
     const { scenario, mode = 'standard', script = 'cn', style = 'classical' } = req.body || {};
     if (typeof scenario !== 'string' || scenario.length < 10 || scenario.length > 2000) {

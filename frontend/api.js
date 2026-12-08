@@ -106,11 +106,4 @@ export function writeCache(key, scenario, stages, extra = {}) {
   }
 }
 
-export async function userCacheKey(scenario, style, mode) {
-  if (!crypto.subtle) return null;
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(scenario.trim()));
-  const hash = Array.from(new Uint8Array(bytes).slice(0, 8), (byte) =>
-    byte.toString(16).padStart(2, '0'),
-  ).join('');
-  return `wwwd:user:v2:${hash}:${style}:${mode}`;
-}
+export { userCacheKey } from './session.js';
