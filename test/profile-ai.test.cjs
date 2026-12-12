@@ -324,3 +324,40 @@ test('stable configured vault keys preserve legacy records and survive registere
   assert.equal((await f.bridge().runtime('alice')).connection.model, 'model-a');
   assert.ok(!JSON.stringify([...f.records.values()]).includes('mock-private-provider-key'));
 });
+
+test('complete v2 saves preserve unchanged legacy capacities and reject hidden edits or removal', async () => {
+  const f = fixture(),
+    api = f.bridge();
+  await f.consent(api);
+  const legacy = {
+    connectionIds: ['legacy-image'],
+    defaultConnectionId: 'legacy-image',
+    fallbackConnectionIds: [],
+    fallbackMode: 'manual',
+  };
+  const connections = f.client.connections;
+  f.client.connections = async (token) => {
+    const data = await connections(token);
+    return {
+      ...data,
+      capacityConfiguration: {
+        ...data.capacityConfiguration,
+        capacities: { ...data.capacityConfiguration.capacities, image: structuredClone(legacy) },
+      },
+    };
+  };
+  const draft = structuredClone((await api.settings('alice')).capacityConfiguration);
+  draft.capacities.text.defaultConnectionId = 'text-b';
+  await api.save('alice', draft);
+  assert.equal((await api.runtime('alice')).connection.model, 'model-b');
+  assert.deepEqual((await api.settings('alice')).capacityConfiguration.capacities.image, legacy);
+  const writes = f.calls.filter((call) => call.operation === 'save').length;
+  const changed = structuredClone((await api.settings('alice')).capacityConfiguration);
+  changed.capacities.image.defaultConnectionId = null;
+  await assert.rejects(() => api.save('alice', changed), { status: 400 });
+  const removed = structuredClone((await api.settings('alice')).capacityConfiguration);
+  delete removed.capacities.image;
+  await assert.rejects(() => api.save('alice', removed), { status: 400 });
+  assert.equal(f.calls.filter((call) => call.operation === 'save').length, writes);
+  assert.equal((await api.runtime('alice')).connection.model, 'model-b');
+});
