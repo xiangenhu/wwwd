@@ -332,9 +332,10 @@ export function installStudioLogin(
       const user = await verifier.verify(req);
       if (!user) return null;
       const binding = cookieValue(req, cookieName(config, 'session'));
+      const bound = open(cookieValue(req, cookieName(config, 'session')), 'session', config);
       req.appSession = {
         key: crypto.createHash('sha256').update(binding).digest('hex'),
-        record: { central: true },
+        record: { central: { handle: bound.studio_session } },
       };
       return { ...user, subject: user.sub };
     },

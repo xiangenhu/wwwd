@@ -172,10 +172,13 @@ function securityHeaders(allowCatalogue) {
         fontSrc: ["'self'", 'https://fonts.gstatic.com'],
         imgSrc: ["'self'", 'data:', 'https:'],
         connectSrc: ["'self'", ...(!allowCatalogue ? ['https://oauth.skoonline.org'] : [])],
-        frameSrc: ["'self'", ...(!allowCatalogue ? ['https://web.xiangenhu.info'] : [])],
+        frameSrc: [
+          "'self'",
+          ...(!allowCatalogue ? ['https://web.xiangenhu.info', 'https://oauth.skoonline.org'] : []),
+        ],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
-        formAction: ["'self'"],
+        formAction: ["'self'", ...(!allowCatalogue ? ['https://oauth.skoonline.org'] : [])],
       },
     },
     // SSE responses include credentials by virtue of cookies; the default

@@ -51,6 +51,18 @@ function fixture() {
         verifier: 'v'.repeat(43),
       };
     },
+    request: async (path, options) => {
+      calls.push({ operation: 'handoff', options });
+      assert.equal(path, '/services/sso/start');
+      assert.equal(options.body.expected_email, 'alice@example.org');
+      assert.equal(options.body.studio_session, 'h'.repeat(43));
+      assert.equal(options.body.credential_storage, 'application');
+      assert.equal(options.body.setup_action, 'manage');
+      return {
+        action: 'https://oauth.skoonline.org/genai/services/sso/consume',
+        ticket: 't'.repeat(43),
+      };
+    },
     exchange: async (value) => {
       calls.push({ operation: 'exchange', value });
       return {
@@ -111,8 +123,11 @@ function fixture() {
   const bridge = () => makeProfileAI(options);
   const req = (account = 'alice') => ({
     account,
-    user: { subject: account },
-    appSession: { key: 'session-' + account, record: { central: { active: true } } },
+    user: { subject: account, email: account + '@example.org' },
+    appSession: {
+      key: 'session-' + account,
+      record: { central: { active: true, handle: 'h'.repeat(43) } },
+    },
     query: { code: 'mock-code' },
     get: () => 'survey.test',
   });
@@ -153,7 +168,7 @@ test('owner-bound consent, encrypted shared persistence and saved text choices s
   assert.equal(await f.consent(a), '/?profileAI=connected#profile');
   assert.equal(f.calls[0].callback, 'https://survey.test/');
   assert.deepEqual(f.calls[0].options, { intendedUses: ['text'] });
-  assert.equal(f.calls[1].value.verifier, 'v'.repeat(43));
+  assert.equal(f.calls.find((c) => c.operation === 'exchange').value.verifier, 'v'.repeat(43));
   const b = f.bridge(),
     initial = await b.settings('alice');
   assert.equal(initial.providers.length, 2);
@@ -244,4 +259,26 @@ test('rotating refresh is single-flight and an uncertain exchange cannot be repl
   await assert.rejects(() => a.settings('alice'));
   await assert.rejects(() => f.bridge().settings('alice'), { status: 409 });
   assert.equal(failed, 1);
+});
+
+test('embedded consent completion emits only the canonical same-origin result marker after owner validation', async () => {
+  const f = fixture(),
+    api = f.bridge();
+  await api.begin(f.req(), {});
+  const headers = new Map();
+  let html, status;
+  const response = {
+    status: (value) => {
+      status = value;
+    },
+    setHeader: (key, value) => headers.set(key, value),
+    send: (value) => {
+      html = value;
+    },
+  };
+  await api.complete(f.req(), response, f.tx);
+  assert.equal(status, 200);
+  assert.match(html, /id="sko-link-result" data-result="connected"/);
+  assert.equal(headers.get('X-Frame-Options'), 'SAMEORIGIN');
+  assert.ok(!html.includes('mock-private-provider-key'));
 });

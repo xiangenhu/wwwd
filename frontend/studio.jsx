@@ -185,12 +185,18 @@ export function StudioHeader() {
         saveCapacities: (configuration) => profileAIRequest('capacities', configuration, 'PUT'),
         select: (connection, capability) =>
           profileAIRequest('selection', { connection, capability }, 'PUT'),
-        connect: async () => {
+        connect: async (setup = {}) => {
           const result = await profileAIRequest('connect', {});
-          const url = new URL(result.url);
-          if (url.origin !== 'https://oauth.skoonline.org' || url.pathname !== '/genai/connect')
+          if (result.action !== 'https://oauth.skoonline.org/genai/services/sso/consume')
             throw Error('AI 授权地址无效。');
-          window.location.assign(url.href);
+          return sdk.openGenAISetup({
+            handoff: result,
+            container: setup.container,
+            signal: setup.signal,
+            onReady: setup.onReady,
+            gatewayOrigin: 'https://oauth.skoonline.org',
+            t,
+          });
         },
         disconnect: () => profileAIRequest('connection', {}, 'DELETE'),
       },

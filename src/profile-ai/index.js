@@ -249,7 +249,60 @@ function makeProfileAI({ env = process.env, client, store, sessions, now = Date.
       verifier: link.verifier,
       version: current.version,
     });
-    return { url: link.url };
+    const proof = req.appSession.record.central;
+    if (typeof proof.handle !== 'string' || typeof req.user.email !== 'string')
+      throw fail(409, 'Sign in again to renew the Studio setup proof.');
+    const handoff = await sdk().request('/services/sso/start', {
+      method: 'POST',
+      headers: {
+        Authorization:
+          'Basic ' +
+          Buffer.from(env.PROXY_CLIENT_ID + ':' + env.PROXY_CLIENT_SECRET).toString('base64'),
+      },
+      body: {
+        studio_session: proof.handle,
+        expected_email: req.user.email,
+        redirect_uri: callback,
+        state: link.state,
+        code_challenge: crypto.createHash('sha256').update(link.verifier).digest('base64url'),
+        code_challenge_method: 'S256',
+        intended_uses: ['text'],
+        setup_action: 'manage',
+        setup_capability: 'text',
+        credential_storage: 'application',
+      },
+    });
+    if (
+      handoff.action !== origin + '/genai/services/sso/consume' ||
+      !/^[A-Za-z0-9_-]{32,128}$/.test(handoff.ticket || '')
+    )
+      throw fail(502, 'The Studio setup handoff is invalid.');
+    return handoff;
+  }
+  function finish(res, ok) {
+    if (typeof res.send !== 'function')
+      return res.redirect(
+        303,
+        ok ? '/?profileAI=connected#profile' : '/?profileAI=reconnect#profile',
+      );
+    res.status(ok ? 200 : 400);
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'none'; frame-ancestors 'self'; base-uri 'none'",
+    );
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    return res.send(
+      '<!doctype html><html lang="en"><title>AI setup</title><p id="sko-link-result" data-result="' +
+        (ok ? 'connected' : 'failed') +
+        '">' +
+        (ok
+          ? 'AI connected. You can close this panel.'
+          : 'AI setup failed or expired. Close this panel and reopen Profile & AI.') +
+        '</p><a href="/">Return to the application</a></html>',
+    );
   }
   async function complete(req, res, tx) {
     try {
@@ -282,9 +335,9 @@ function makeProfileAI({ env = process.env, client, store, sessions, now = Date.
         };
       });
       await synchronize(owner, tokens.access_token);
-      res.redirect(303, '/?profileAI=connected#profile');
+      finish(res, true);
     } catch {
-      res.redirect(303, '/?profileAI=reconnect#profile');
+      finish(res, false);
     }
   }
   async function save(owner, configuration) {
