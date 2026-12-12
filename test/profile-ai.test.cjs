@@ -154,6 +154,7 @@ function fixture() {
     calls,
     records,
     client,
+    env,
     get tx() {
       return tx;
     },
@@ -307,4 +308,19 @@ test('an uncertain capacity write or failed credential export cannot keep execut
   await assert.rejects(() => api.save('alice', configuration), /lost save response/);
   await assert.rejects(() => f.bridge().runtime('alice'), { status: 409 });
   f.client.saveCapacities = save;
+});
+
+test('stable configured vault keys preserve legacy records and survive registered-client secret rotation after save', async () => {
+  const f = fixture(),
+    api = f.bridge();
+  await f.consent(api);
+  f.env.COOKIE_SECRET = 'mock-existing-native-stable-key-'.repeat(2);
+  assert.equal((await f.bridge().runtime('alice')).connection.model, 'model-a');
+  await f.bridge().save('alice', (await api.settings('alice')).capacityConfiguration);
+  f.env.GENAI_TOKEN_ENCRYPTION_KEY = 'mock-stable-independent-vault-key-'.repeat(2);
+  assert.equal((await f.bridge().runtime('alice')).connection.model, 'model-a');
+  await f.bridge().save('alice', (await api.settings('alice')).capacityConfiguration);
+  f.env.PROXY_CLIENT_SECRET = 'mock-rotated-confidential-client-secret';
+  assert.equal((await f.bridge().runtime('alice')).connection.model, 'model-a');
+  assert.ok(!JSON.stringify([...f.records.values()]).includes('mock-private-provider-key'));
 });

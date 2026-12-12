@@ -3,8 +3,8 @@ const crypto = require('node:crypto');
 const { GenAIClient } = require('./vendor/sko-genai');
 const fail = (status, message) => Object.assign(Error(message), { status });
 const hash = (value) => crypto.createHash('sha256').update(value).digest('hex');
-// The existing confidential client secret stays server-side and derives a separate
-// authenticated encryption key. Rotating it requires reconnecting personal grants.
+// Stable configured vault/session keys take precedence. Purpose-separated legacy
+// keys remain readable; the next confirmed save migrates the owner-bound record.
 function makeProfileAI({ env = process.env, client, store, sessions, now = Date.now } = {}) {
   const origin = (env.OAUTH_BASE_URL || 'https://oauth.skoonline.org').replace(/\/$/, '');
   const configured = !!(env.PROXY_CLIENT_ID && env.PROXY_CLIENT_SECRET);
@@ -22,11 +22,11 @@ function makeProfileAI({ env = process.env, client, store, sessions, now = Date.
       }))
     );
   };
-  function key() {
+  function key(material) {
     if (!configured) throw fail(503, 'The application AI client is not configured.');
     return crypto.hkdfSync(
       'sha256',
-      env.PROXY_CLIENT_SECRET,
+      material || env.GENAI_TOKEN_ENCRYPTION_KEY || env.COOKIE_SECRET || env.PROXY_CLIENT_SECRET,
       env.PROXY_CLIENT_ID,
       'wwwd:personal-ai:v1',
       32,
@@ -40,11 +40,21 @@ function makeProfileAI({ env = process.env, client, store, sessions, now = Date.
     return Buffer.concat([iv, c.getAuthTag(), body]).toString('base64url');
   }
   function open(cipher, owner) {
-    const b = Buffer.from(cipher, 'base64url'),
-      d = crypto.createDecipheriv('aes-256-gcm', key(), b.subarray(0, 12));
-    d.setAAD(Buffer.from(owner));
-    d.setAuthTag(b.subarray(12, 28));
-    return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString());
+    let failure;
+    for (const material of new Set(
+      [env.GENAI_TOKEN_ENCRYPTION_KEY, env.COOKIE_SECRET, env.PROXY_CLIENT_SECRET].filter(Boolean),
+    )) {
+      try {
+        const b = Buffer.from(cipher, 'base64url'),
+          d = crypto.createDecipheriv('aes-256-gcm', key(material), b.subarray(0, 12));
+        d.setAAD(Buffer.from(owner));
+        d.setAuthTag(b.subarray(12, 28));
+        return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString());
+      } catch (error) {
+        failure = error;
+      }
+    }
+    throw failure;
   }
   function io() {
     if (storage) return storage;
