@@ -184,7 +184,10 @@ export async function studioRequest(path, body, config = studioConfig(), fetchIm
   return result.json();
 }
 
-export function installStudioLogin(app, { config = studioConfig(), fetchImpl = fetch } = {}) {
+export function installStudioLogin(
+  app,
+  { config = studioConfig(), fetchImpl = fetch, profileAI } = {},
+) {
   const verifier = createSessionVerifier({ config, fetchImpl });
   app.get('/api/auth/session', async (req, res) => {
     res.set('Cache-Control', 'no-store');
@@ -236,6 +239,10 @@ export function installStudioLogin(app, { config = studioConfig(), fetchImpl = f
     setCookie(res, 'flow', '', 0, config);
     if (!flow || typeof req.query.state !== 'string' || flow.state !== req.query.state) {
       return res.status(400).json({ error: 'Sign-in state is invalid or expired. Start again.' });
+    }
+    if (flow.mode === 'genai') {
+      if (!profileAI) return res.status(503).json({ error: 'Personal AI setup is unavailable.' });
+      return profileAI.complete(req, res, flow);
     }
     if (req.query.error || typeof req.query.code !== 'string') {
       if (flow.automatic && req.query.error === 'login_required') {
@@ -316,5 +323,20 @@ export function installStudioLogin(app, { config = studioConfig(), fetchImpl = f
   };
   app.post('/api/auth/logout', clearLocal, logout('application'));
   app.post('/api/auth/logout/studio', clearLocal, logout('studio'));
-  return verifier;
+  return {
+    ...verifier,
+    async beginAI(req, res, flow) {
+      setCookie(res, 'flow', seal(flow, 'flow', config, FLOW_TTL), FLOW_TTL, config);
+    },
+    async loadAI(req) {
+      const user = await verifier.verify(req);
+      if (!user) return null;
+      const binding = cookieValue(req, cookieName(config, 'session'));
+      req.appSession = {
+        key: crypto.createHash('sha256').update(binding).digest('hex'),
+        record: { central: true },
+      };
+      return { ...user, subject: user.sub };
+    },
+  };
 }

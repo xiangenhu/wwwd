@@ -5,6 +5,17 @@ import { api } from './api.js';
 import { helpFor, pageKey } from './help.js';
 
 const canonicalSDK = 'https://oauth.skoonline.org/sdk/studio.js';
+async function profileAIRequest(path, body, method = body === undefined ? 'GET' : 'POST') {
+  const response = await api('/api/studio/genai/' + path, {
+    method,
+    ...(body === undefined
+      ? {}
+      : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  });
+  const value = await response.json();
+  if (!response.ok) throw Error(value.error || '个人 AI 设置暂时不可用。');
+  return value;
+}
 let pendingSDK;
 function useStudio() {
   const [sdk, setSDK] = useState(null);
@@ -163,11 +174,35 @@ export function StudioHeader() {
           return {
             connected: true,
             details: [profile.identity.name || profile.identity.email, current.current.access.role],
-            message: '账户已连接。AI 能力配置尚未接通；不会自动授权或切换付费来源。',
+            message: '账户已连接。个人 AI 模型须单独明确授权。',
           };
         },
       },
+      genai: {
+        capabilities: ['text'],
+        load: () => profileAIRequest('settings'),
+        refreshConnections: () => profileAIRequest('settings'),
+        saveCapacities: (configuration) => profileAIRequest('capacities', configuration, 'PUT'),
+        select: (connection, capability) =>
+          profileAIRequest('selection', { connection, capability }, 'PUT'),
+        connect: async () => {
+          const result = await profileAIRequest('connect', {});
+          const url = new URL(result.url);
+          if (url.origin !== 'https://oauth.skoonline.org' || url.pathname !== '/genai/connect')
+            throw Error('AI 授权地址无效。');
+          window.location.assign(url.href);
+        },
+        disconnect: () => profileAIRequest('connection', {}, 'DELETE'),
+      },
+      smtp: {
+        load: async () => {
+          const response = await api('/api/studio/smtp/status');
+          if (!response.ok) throw Error('请先登录。');
+          return response.json();
+        },
+      },
     });
+    if (new URLSearchParams(window.location.search).has('profileAI')) account.current.open();
     widget.current = sdk.mountStudioHeader(host.current, latestConfig.current);
     return () => {
       widget.current?.destroy();

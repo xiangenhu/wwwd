@@ -13,6 +13,7 @@ export default [
         console: 'readonly',
         process: 'readonly',
         Buffer: 'readonly',
+        structuredClone: 'readonly',
         URL: 'readonly',
         URLSearchParams: 'readonly',
         setTimeout: 'readonly',
@@ -20,6 +21,7 @@ export default [
         setInterval: 'readonly',
         clearInterval: 'readonly',
         AbortController: 'readonly',
+        AbortSignal: 'readonly',
         fetch: 'readonly',
         Response: 'readonly',
         Request: 'readonly',
@@ -72,6 +74,17 @@ export default [
     rules: {
       // ESLint core does not count JSX tags as references to component identifiers.
       'no-unused-vars': ['warn', { varsIgnorePattern: '^(_|[A-Z])', argsIgnorePattern: '^_' }],
+    },
+  },
+  {
+    files: ['test/**/*.cjs'],
+    languageOptions: { globals: { structuredClone: 'readonly' } },
+  },
+  {
+    files: ['src/profile-ai/**/*.js'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: { require: 'readonly', module: 'readonly', TextDecoder: 'readonly' },
     },
   },
   {

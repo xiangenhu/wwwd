@@ -1,0 +1,247 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { makeProfileAI } = require('../src/profile-ai/index.js');
+function fixture() {
+  const records = new Map(),
+    calls = [];
+  let clock = 1000,
+    tx;
+  const store = {
+    async get(k) {
+      return records.has(k) ? structuredClone(records.get(k)) : null;
+    },
+    async put(k, value, generation) {
+      const current = records.get(k);
+      if ((current?.generation || 0) !== generation)
+        throw Object.assign(Error('conflict'), { code: 412 });
+      records.set(k, { generation: generation + 1, value: structuredClone(value) });
+    },
+  };
+  const env = {
+    PROXY_CLIENT_ID: 'survey-test',
+    PROXY_CLIENT_SECRET: 'mock-private-application-secret',
+    APP_URL: 'https://survey.test',
+  };
+  let configuration = {
+    schemaVersion: '2.0.0',
+    revision: 1,
+    scope: { kind: 'application', appId: 'survey-test' },
+    connections: [],
+    capacities: {
+      text: {
+        connectionIds: ['text-a', 'text-b'],
+        defaultConnectionId: 'text-a',
+        fallbackConnectionIds: [],
+        fallbackMode: 'manual',
+      },
+    },
+  };
+  const providers = ['a', 'b'].map((id) => ({
+    id: 'text-' + id,
+    provider: 'openai',
+    model: 'model-' + id,
+    capability: 'text',
+  }));
+  const client = {
+    link: (callback, options) => {
+      calls.push({ operation: 'link', callback, options });
+      return {
+        url: 'https://oauth.skoonline.org/genai/connect?mock=1',
+        state: 's'.repeat(43),
+        verifier: 'v'.repeat(43),
+      };
+    },
+    exchange: async (value) => {
+      calls.push({ operation: 'exchange', value });
+      return {
+        access_token: 'mock-alice-access',
+        refresh_token: 'mock-alice-refresh',
+        expires_in: 3600,
+      };
+    },
+    refresh: async (value) => {
+      calls.push({ operation: 'refresh', value });
+      return {
+        access_token: 'mock-alice-access',
+        refresh_token: 'mock-rotated-refresh',
+        expires_in: 3600,
+      };
+    },
+    connections: async (token) => {
+      assert.equal(token, 'mock-alice-access');
+      return {
+        connections: [...providers, { id: 'image-a', capability: 'image' }],
+        defaults: { text: configuration.capacities.text.defaultConnectionId },
+        capacityConfiguration: structuredClone(configuration),
+      };
+    },
+    exportConnection: async (token, id) => {
+      assert.equal(token, 'mock-alice-access');
+      return {
+        appId: 'survey-test',
+        execution: 'direct',
+        credentialStorage: 'application',
+        expiresAt: null,
+        connection: {
+          ...providers.find((p) => p.id === id),
+          apiKey: 'mock-private-provider-key',
+          endpoint: 'https://api.openai.com/v1',
+        },
+      };
+    },
+    saveCapacities: async (token, value) => {
+      assert.equal(token, 'mock-alice-access');
+      calls.push({ operation: 'save', value });
+      assert.equal(value.revision, configuration.revision);
+      configuration = { ...structuredClone(value), revision: value.revision + 1 };
+    },
+    selectConnection: async (token, id, cap) => {
+      assert.equal(token, 'mock-alice-access');
+      assert.equal(cap, 'text');
+      configuration.capacities.text.defaultConnectionId = id;
+    },
+  };
+  const sessions = {
+    begin: async (req, res, value) => {
+      tx = value;
+    },
+    load: async (req) => ({ subject: req.account || 'alice' }),
+  };
+  const options = { env, client, store, sessions, now: () => clock };
+  const bridge = () => makeProfileAI(options);
+  const req = (account = 'alice') => ({
+    account,
+    user: { subject: account },
+    appSession: { key: 'session-' + account, record: { central: { active: true } } },
+    query: { code: 'mock-code' },
+    get: () => 'survey.test',
+  });
+  const consent = async (api, account = 'alice') => {
+    const request = req(account);
+    await api.begin(request, {});
+    let destination;
+    await api.complete(
+      request,
+      {
+        redirect: (status, path) => {
+          assert.equal(status, 303);
+          destination = path;
+        },
+      },
+      tx,
+    );
+    return destination;
+  };
+  return {
+    bridge,
+    req,
+    consent,
+    calls,
+    records,
+    client,
+    get tx() {
+      return tx;
+    },
+    expire: () => {
+      clock += 4000000;
+    },
+  };
+}
+test('owner-bound consent, encrypted shared persistence and saved text choices survive new instances', async () => {
+  const f = fixture(),
+    a = f.bridge();
+  assert.equal(await f.consent(a), '/?profileAI=connected#profile');
+  assert.equal(f.calls[0].callback, 'https://survey.test/');
+  assert.deepEqual(f.calls[0].options, { intendedUses: ['text'] });
+  assert.equal(f.calls[1].value.verifier, 'v'.repeat(43));
+  const b = f.bridge(),
+    initial = await b.settings('alice');
+  assert.equal(initial.providers.length, 2);
+  const config = initial.capacityConfiguration;
+  config.capacities.text.defaultConnectionId = 'text-b';
+  await b.save('alice', config);
+  const c = f.bridge();
+  assert.equal(
+    (await c.settings('alice')).capacityConfiguration.capacities.text.defaultConnectionId,
+    'text-b',
+  );
+  assert.equal((await c.runtime('alice')).connection.model, 'model-b');
+  assert.ok(!JSON.stringify([...f.records.values()]).includes('mock-alice-access'));
+  assert.ok(!JSON.stringify([...f.records.values()]).includes('mock-private-provider-key'));
+  assert.ok(!JSON.stringify(initial).includes('mock-private-provider-key'));
+});
+test('another account and legacy sessions cannot consume consent or save another owner choices', async () => {
+  const f = fixture(),
+    a = f.bridge();
+  await a.begin(f.req(), {});
+  let destination;
+  await a.complete(
+    f.req('bob'),
+    {
+      redirect: (status, path) => {
+        destination = path;
+      },
+    },
+    f.tx,
+  );
+  assert.equal(destination, '/?profileAI=reconnect#profile');
+  assert.equal(f.calls.filter((c) => c.operation === 'exchange').length, 0);
+  assert.equal((await a.settings('bob')).linked, false);
+  await assert.rejects(() => a.save('bob', { schemaVersion: '2.0.0', capacities: { text: {} } }), {
+    status: 409,
+  });
+  const req = f.req();
+  delete req.appSession.record.central;
+  await assert.rejects(() => a.begin(req, {}), { status: 409 });
+  await assert.rejects(
+    () => a.save('alice', { schemaVersion: '2.0.0', capacities: { speech: {} } }),
+    { status: 400 },
+  );
+  assert.equal(f.calls.filter((c) => c.operation === 'save').length, 0);
+});
+test('explicitly clearing a default removes retained runtime and disconnect blocks stale consent', async () => {
+  const f = fixture(),
+    a = f.bridge();
+  await f.consent(a);
+  const config = (await a.settings('alice')).capacityConfiguration;
+  config.capacities.text = {
+    connectionIds: [],
+    defaultConnectionId: null,
+    fallbackConnectionIds: [],
+    fallbackMode: 'manual',
+  };
+  await a.save('alice', config);
+  await assert.rejects(() => a.runtime('alice'), { status: 409 });
+  await a.begin(f.req(), {});
+  const stale = f.tx;
+  await a.disconnect('alice');
+  let destination;
+  await a.complete(
+    f.req(),
+    {
+      redirect: (status, path) => {
+        destination = path;
+      },
+    },
+    stale,
+  );
+  assert.equal(destination, '/?profileAI=reconnect#profile');
+  assert.equal((await f.bridge().settings('alice')).linked, false);
+});
+test('rotating refresh is single-flight and an uncertain exchange cannot be replayed after restart', async () => {
+  const f = fixture(),
+    a = f.bridge();
+  await f.consent(a);
+  f.expire();
+  await Promise.all([a.settings('alice'), a.settings('alice')]);
+  assert.equal(f.calls.filter((c) => c.operation === 'refresh').length, 1);
+  f.expire();
+  let failed = 0;
+  f.client.refresh = async () => {
+    failed++;
+    throw Error('mock interrupted exchange');
+  };
+  await assert.rejects(() => a.settings('alice'));
+  await assert.rejects(() => f.bridge().settings('alice'), { status: 409 });
+  assert.equal(failed, 1);
+});

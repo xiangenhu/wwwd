@@ -38,6 +38,8 @@ import { generateScenarios } from './src/scenario.js';
 import { sendEmail, EmailError, summaryRequestId } from './src/email.js';
 import { gatewayConfig } from './src/oauth-gateway.js';
 import { installStudioLogin } from './src/studio-login.js';
+import profileAIModule from './src/profile-ai/index.js';
+import { makeRetainedProvider } from './src/personal-provider.js';
 import { installAccessRoutes, accessFor } from './src/access.js';
 import { installRoleTesting } from './src/role-testing.js';
 import { runtimeFailure } from './src/runtime-errors.js';
@@ -191,12 +193,52 @@ app.use((req, res, next) => {
 
 app.use(cors);
 app.use(express.json({ limit: '32kb' }));
-const studioSession = installStudioLogin(app);
+const personalAI = profileAIModule.makeProfileAI({
+  env: {
+    ...process.env,
+    GCS_BUCKET_NAME: process.env.PROFILE_BUCKET || process.env.GCS_BUCKET_NAME,
+  },
+  sessions: {
+    begin: (...args) => studioSession.beginAI(...args),
+    load: (...args) => studioSession.loadAI(...args),
+  },
+});
+const studioSession = installStudioLogin(app, { profileAI: personalAI });
 app.get('/health-check', (_req, res) => res.json({ status: 'ok' }));
 app.use(express.static(path.join(__dirname, 'public')));
 // Public HTML/assets never depend on an authenticated actor. API guards still
 // enforce their own policy, including when REQUIRE_AUTH is enabled.
 app.use(actorMiddleware({ verifySession: (req) => studioSession.verify(req) }));
+const requireStudioAI = (req, res, next) =>
+  studioSession
+    .loadAI(req)
+    .then((user) => {
+      if (!user)
+        return res.status(401).json({ error: 'Sign in through the Studio account first.' });
+      if (
+        !['GET', 'HEAD', 'OPTIONS'].includes(req.method) &&
+        req.headers.origin !== new URL(process.env.APP_URL || 'https://wwwd.skoonline.org').origin
+      )
+        return res.status(403).json({ error: 'Use this application to change personal settings.' });
+      req.user = user;
+      next();
+    })
+    .catch(next);
+personalAI.install(app, { requireAuth: requireStudioAI });
+const providerForRequest = async (req) => {
+  const runtime =
+    req.studioSessionVerified && req.gatewayUser?.sub
+      ? await personalAI.runtime(req.gatewayUser.sub)
+      : null;
+  return runtime ? makeRetainedProvider(runtime) : provider;
+};
+app.get('/api/studio/smtp/status', requireStudioAI, (req, res) =>
+  res.set('Cache-Control', 'no-store').json({
+    configured: Boolean(process.env.PROXY_CLIENT_ID && process.env.PROXY_CLIENT_SECRET),
+    connected: false,
+    message: '邮件通过已注册的工作室服务发送。打开设置不会发信；投递验收与登录配置分开核实。',
+  }),
+);
 installRoleTesting(app);
 installAccessRoutes(app);
 
@@ -377,7 +419,7 @@ app.post(
 
     try {
       const scenarios = await generateScenarios({
-        provider,
+        provider: await providerForRequest(req),
         summary,
         count,
         signal: abortCtrl.signal,
@@ -425,7 +467,7 @@ app.get(
 
     try {
       const scenarios = await generateScenarios({
-        provider,
+        provider: await providerForRequest(req),
         summary,
         count: 1,
         signal: abortCtrl.signal,
@@ -516,6 +558,7 @@ app.post(
       return res.status(422).json({ error: 'unsupported mode, script or style' });
     }
 
+    const selectedProvider = await providerForRequest(req);
     try {
       await loadCorpus();
     } catch (error) {
@@ -599,7 +642,7 @@ app.post(
         }, STAGE_TIMEOUT_MS);
 
         try {
-          for await (const text of provider.streamText({
+          for await (const text of selectedProvider.streamText({
             system,
             messages,
             maxTokens: 1024,
