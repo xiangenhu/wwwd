@@ -371,11 +371,9 @@ test('hosted text uses encrypted owner grant and a durable operation ID; uncerta
     const d = await connections(token);
     return {
       ...d,
-      connections: [
-        ...d.connections,
+      hosted: [
         {
-          id: 'hosted:funded',
-          source: 'hosted',
+          id: 'funded',
           provider: 'openai',
           model: 'centrally-funded-model',
           capability: 'text',
@@ -385,6 +383,11 @@ test('hosted text uses encrypted owner grant and a durable operation ID; uncerta
     };
   };
   await api.select('alice', 'hosted:funded', 'text');
+  assert(
+    (await api.settings('alice')).providers.some(
+      (p) => p.id === 'hosted:funded' && p.source === 'hosted',
+    ),
+  );
   assert.equal((await api.runtime('alice')).execution, 'proxy');
   let paid = 0,
     inspected = 0,

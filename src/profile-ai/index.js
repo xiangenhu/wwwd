@@ -148,7 +148,14 @@ function makeProfileAI({ env = process.env, client, store, sessions, now = Date.
     return task;
   }
   function publicSettings(data) {
-    const profiles = Array.isArray(data.connections) ? data.connections : data.providers || [];
+    const profiles = [
+      ...(Array.isArray(data.connections) ? data.connections : data.providers || []),
+      ...(data.hosted || []).map((p) => ({
+        ...p,
+        id: String(p.id).startsWith('hosted:') ? p.id : 'hosted:' + p.id,
+        source: 'hosted',
+      })),
+    ];
     const providers = profiles
       .filter((p) => (p.capability || 'text') === 'text')
       .map((p) => ({
@@ -230,6 +237,11 @@ function makeProfileAI({ env = process.env, client, store, sessions, now = Date.
     if (id) {
       const candidate = [
         ...(data.connections || data.providers || []),
+        ...(data.hosted || []).map((p) => ({
+          ...p,
+          id: String(p.id).startsWith('hosted:') ? p.id : 'hosted:' + p.id,
+          source: 'hosted',
+        })),
         ...(data.capacityConfiguration?.connections || []),
       ].find((c) => c.id === id);
       if (String(id).startsWith('hosted:') || candidate?.source === 'hosted') {
