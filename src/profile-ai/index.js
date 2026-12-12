@@ -179,14 +179,29 @@ function makeProfileAI({ env = process.env, client, store, sessions, now = Date.
         providers: [],
         message: 'Connect your personal AI account to authorize text models for WWWD.',
       };
-    return publicSettings(await sdk().connections(await access(owner)));
+    const result = publicSettings(await sdk().connections(await access(owner)));
+    if (saved.syncPending)
+      result.message =
+        'AI execution is paused because the last settings update was not confirmed. Save again or reconnect to authorize the displayed choices.';
+    return result;
   }
-  async function synchronize(owner, token) {
+  async function invalidate(owner) {
+    return mutate(owner, (current) => ({
+      ...current,
+      version: current.version + 1,
+      runtime: null,
+      syncPending: true,
+      updateId: null,
+    }));
+  }
+  async function synchronize(owner, token, expectedVersion) {
     const updateId = crypto.randomUUID();
     let before;
     await mutate(owner, (current) => {
+      if (expectedVersion !== undefined && current.version !== expectedVersion)
+        throw fail(409, 'AI choices changed during this update. Refresh and save again.');
       before = current;
-      return { ...current, updateId };
+      return { ...current, runtime: null, syncPending: true, updateId };
     });
     const data = await sdk().connections(token);
     const explicit =
@@ -225,7 +240,13 @@ function makeProfileAI({ env = process.env, client, store, sessions, now = Date.
     await mutate(owner, (current) => {
       if (current.version !== before.version || current.updateId !== updateId)
         throw fail(409, 'AI access changed during setup. Refresh and try again.');
-      return { ...current, runtime, updateId: null, updatedAt: new Date(now()).toISOString() };
+      return {
+        ...current,
+        runtime,
+        syncPending: false,
+        updateId: null,
+        updatedAt: new Date(now()).toISOString(),
+      };
     });
     return publicSettings(data);
   }
@@ -324,7 +345,7 @@ function makeProfileAI({ env = process.env, client, store, sessions, now = Date.
       });
       if (!tokens.access_token || !tokens.refresh_token || !(tokens.expires_in > 0))
         throw fail(409, 'AI authorization was incomplete.');
-      await mutate(owner, (current) => {
+      const updated = await mutate(owner, (current) => {
         if (current.version !== tx.version)
           throw fail(409, 'AI access changed during consent. Try again.');
         return {
@@ -332,9 +353,10 @@ function makeProfileAI({ env = process.env, client, store, sessions, now = Date.
           tokens,
           expiresAt: now() + tokens.expires_in * 1000,
           runtime: null,
+          syncPending: true,
         };
       });
-      await synchronize(owner, tokens.access_token);
+      await synchronize(owner, tokens.access_token, updated.version);
       finish(res, true);
     } catch {
       finish(res, false);
@@ -348,15 +370,17 @@ function makeProfileAI({ env = process.env, client, store, sessions, now = Date.
     )
       throw fail(400, 'WWWD supports LLM / Chat only.');
     const token = await access(owner);
+    const pending = await invalidate(owner);
     await sdk().saveCapacities(token, configuration);
-    return synchronize(owner, token);
+    return synchronize(owner, token, pending.version);
   }
   async function select(owner, connection, capability) {
     if (capability !== 'text' || typeof connection !== 'string' || !connection)
       throw fail(400, 'Choose an authorized text connection.');
     const token = await access(owner);
+    const pending = await invalidate(owner);
     await sdk().selectConnection(token, connection, 'text');
-    return synchronize(owner, token);
+    return synchronize(owner, token, pending.version);
   }
   async function disconnect(owner) {
     await mutate(owner, (current) => ({ version: current.version + 1, disconnected: true }));
@@ -366,6 +390,11 @@ function makeProfileAI({ env = process.env, client, store, sessions, now = Date.
     if (!configured || !owner) return null;
     const saved = (await read(owner)).value;
     if (!saved.tokens) return null;
+    if (saved.syncPending)
+      throw fail(
+        409,
+        'Save or reconnect the displayed AI choices before generating; the previous update was not confirmed.',
+      );
     if (!saved.runtime)
       throw fail(409, 'Select a personal text model in Profile & AI before generating.');
     return saved.runtime;

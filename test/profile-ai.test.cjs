@@ -282,3 +282,29 @@ test('embedded consent completion emits only the canonical same-origin result ma
   assert.equal(headers.get('X-Frame-Options'), 'SAMEORIGIN');
   assert.ok(!html.includes('mock-private-provider-key'));
 });
+
+test('an uncertain capacity write or failed credential export cannot keep executing the previous model', async () => {
+  const f = fixture(),
+    api = f.bridge();
+  await f.consent(api);
+  assert.equal((await api.runtime('alice')).connection.model, 'model-a');
+  const configuration = (await api.settings('alice')).capacityConfiguration;
+  configuration.capacities.text.defaultConnectionId = 'text-b';
+  const original = f.client.exportConnection;
+  f.client.exportConnection = async () => {
+    throw Error('Mock interrupted credential export');
+  };
+  await assert.rejects(() => api.save('alice', configuration), /interrupted credential export/);
+  await assert.rejects(() => f.bridge().runtime('alice'), { status: 409 });
+  assert.match((await f.bridge().settings('alice')).message, /not confirmed/);
+  f.client.exportConnection = original;
+  await api.save('alice', (await api.settings('alice')).capacityConfiguration);
+  assert.equal((await f.bridge().runtime('alice')).connection.model, 'model-b');
+  const save = f.client.saveCapacities;
+  f.client.saveCapacities = async () => {
+    throw Error('Mock lost save response');
+  };
+  await assert.rejects(() => api.save('alice', configuration), /lost save response/);
+  await assert.rejects(() => f.bridge().runtime('alice'), { status: 409 });
+  f.client.saveCapacities = save;
+});
