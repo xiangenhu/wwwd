@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeRetainedProvider } from '../src/personal-provider.js';
+import { makeRetainedProvider, providerForStudioRequest } from '../src/personal-provider.js';
 test('deliberation and scenario adapters use only retained private text configuration and preserve streaming without retries', async () => {
   let calls = 0;
   const runtime = {
@@ -32,4 +32,59 @@ test('deliberation and scenario adapters use only retained private text configur
   assert.equal(provider.model, 'retained-model');
   assert.equal(chunks.join(''), 'fixture answer');
   assert.equal(calls, 1);
+});
+
+test('registered native AI never falls back to an application provider or another owner', async () => {
+  const calls = [],
+    legacy = { name: 'old-application-key' },
+    loadRuntime = async (owner) => {
+      calls.push(owner);
+      return null;
+    };
+  assert.equal(
+    await providerForStudioRequest({ registered: false, legacyProvider: legacy, loadRuntime }),
+    legacy,
+  );
+  assert.equal(calls.length, 0);
+  await assert.rejects(
+    providerForStudioRequest({
+      registered: true,
+      verified: false,
+      owner: 'forged',
+      loadRuntime,
+      legacyProvider: legacy,
+    }),
+    (e) => e.status === 409 && e.code === 'studio_ai_setup',
+  );
+  assert.equal(calls.length, 0);
+  await assert.rejects(
+    providerForStudioRequest({
+      registered: true,
+      verified: true,
+      owner: 'verified-owner',
+      loadRuntime,
+      legacyProvider: legacy,
+    }),
+    (e) => e.status === 409 && e.code === 'studio_ai_setup',
+  );
+  assert.deepEqual(calls, ['verified-owner']);
+  const runtime = {
+    connection: {
+      provider: 'openai',
+      model: 'owner-selected',
+      endpoint: 'https://api.openai.com/v1',
+    },
+  };
+  const result = await providerForStudioRequest({
+    registered: true,
+    verified: true,
+    owner: 'verified-owner',
+    loadRuntime: async (owner) => {
+      assert.equal(owner, 'verified-owner');
+      return runtime;
+    },
+    legacyProvider: legacy,
+  });
+  assert.equal(result.model, 'owner-selected');
+  assert.notEqual(result, legacy);
 });

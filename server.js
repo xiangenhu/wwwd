@@ -40,7 +40,7 @@ import { gatewayConfig } from './src/oauth-gateway.js';
 import { installStudioLogin } from './src/studio-login.js';
 import profileAIModule from './src/profile-ai/index.js';
 import publicDemoModule from './src/public-demo.cjs';
-import { makeRetainedProvider } from './src/personal-provider.js';
+import { providerForStudioRequest } from './src/personal-provider.js';
 import { installAccessRoutes, accessFor } from './src/access.js';
 import { installRoleTesting } from './src/role-testing.js';
 import { runtimeFailure } from './src/runtime-errors.js';
@@ -98,8 +98,15 @@ function cors(req, res, next) {
 // ────────────────────────────────────────────────
 // Bootstrap
 // ────────────────────────────────────────────────
-const provider = createProvider();
-const providerInfo = describeProvider();
+const registeredStudio = Boolean(process.env.PROXY_CLIENT_ID || process.env.PROXY_CLIENT_SECRET);
+const provider = registeredStudio ? null : createProvider();
+const providerInfo = registeredStudio
+  ? {
+      provider: 'studio-selected-personal',
+      model: null,
+      configured: Boolean(process.env.PROXY_CLIENT_ID && process.env.PROXY_CLIENT_SECRET),
+    }
+  : describeProvider();
 
 const loader = createCorpusLoader();
 const retriever = new CorpusRetriever({ loader });
@@ -234,13 +241,14 @@ const requireStudioAI = (req, res, next) =>
     })
     .catch(next);
 personalAI.install(app, { requireAuth: requireStudioAI });
-const providerForRequest = async (req) => {
-  const runtime =
-    req.studioSessionVerified && req.gatewayUser?.sub
-      ? await personalAI.runtime(req.gatewayUser.sub)
-      : null;
-  return runtime ? makeRetainedProvider(runtime) : provider;
-};
+const providerForRequest = (req) =>
+  providerForStudioRequest({
+    registered: registeredStudio,
+    verified: req.studioSessionVerified,
+    owner: req.gatewayUser?.sub,
+    loadRuntime: (owner) => personalAI.runtime(owner),
+    legacyProvider: provider,
+  });
 app.get('/api/studio/smtp/status', requireStudioAI, (req, res) =>
   res.set('Cache-Control', 'no-store').json({
     configured: Boolean(process.env.PROXY_CLIENT_ID && process.env.PROXY_CLIENT_SECRET),
@@ -436,7 +444,7 @@ app.post(
       });
       res.json({ scenarios, profile_summary: summary });
     } catch (err) {
-      res.status(502).json(runtimeFailure(err, 'scenario'));
+      res.status(err.code === 'studio_ai_setup' ? 409 : 502).json(runtimeFailure(err, 'scenario'));
     } finally {
       clearTimeout(timer);
     }
@@ -484,7 +492,7 @@ app.get(
       });
       res.json({ scenario: scenarios[0] });
     } catch (err) {
-      res.status(502).json(runtimeFailure(err, 'scenario'));
+      res.status(err.code === 'studio_ai_setup' ? 409 : 502).json(runtimeFailure(err, 'scenario'));
     } finally {
       clearTimeout(timer);
     }

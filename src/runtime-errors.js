@@ -24,7 +24,10 @@ export function runtimeFailure(
   };
   log(event);
   return {
-    error: 'This operation could not be completed. Please try again later.',
+    error:
+      error?.code === 'studio_ai_setup' && error?.status === 409
+        ? 'Sign in through Studio and save a personal text model in Profile & AI before generating. No application-key fallback is used.'
+        : 'This operation could not be completed. Please try again later.',
     errorId: event.id,
   };
 }

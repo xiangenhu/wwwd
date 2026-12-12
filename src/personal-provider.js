@@ -39,3 +39,27 @@ export function makeRetainedProvider(
     },
   };
 }
+
+export async function providerForStudioRequest({
+  registered,
+  verified,
+  owner,
+  loadRuntime,
+  legacyProvider,
+}) {
+  if (!registered) return legacyProvider;
+  if (!verified || !owner)
+    throw Object.assign(Error('Sign in through the Studio account before using personal AI.'), {
+      status: 409,
+      code: 'studio_ai_setup',
+    });
+  const runtime = await loadRuntime(owner);
+  if (!runtime)
+    throw Object.assign(
+      Error(
+        'Save a personal text model in Profile & AI before generating. No application-key fallback is used.',
+      ),
+      { status: 409, code: 'studio_ai_setup' },
+    );
+  return makeRetainedProvider(runtime);
+}
