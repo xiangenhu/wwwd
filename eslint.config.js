@@ -5,7 +5,7 @@ import js from '@eslint/js';
 export default [
   js.configs.recommended,
   {
-    files: ['**/*.{js,jsx}'],
+    files: ['**/*.{js,jsx,mjs}'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
@@ -85,6 +85,18 @@ export default [
     languageOptions: {
       sourceType: 'commonjs',
       globals: { require: 'readonly', module: 'readonly', TextDecoder: 'readonly' },
+    },
+  },
+  {
+    files: ['src/public-demo.cjs', 'test/public-demo.test.cjs'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: Object.fromEntries(
+        ['process', 'fetch', 'URL', 'AbortSignal', 'Buffer', 'Response'].map((name) => [
+          name,
+          'readonly',
+        ]),
+      ),
     },
   },
   {

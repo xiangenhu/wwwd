@@ -39,6 +39,7 @@ import { sendEmail, EmailError, summaryRequestId } from './src/email.js';
 import { gatewayConfig } from './src/oauth-gateway.js';
 import { installStudioLogin } from './src/studio-login.js';
 import profileAIModule from './src/profile-ai/index.js';
+import publicDemoModule from './src/public-demo.cjs';
 import { makeRetainedProvider } from './src/personal-provider.js';
 import { installAccessRoutes, accessFor } from './src/access.js';
 import { installRoleTesting } from './src/role-testing.js';
@@ -209,6 +210,11 @@ const personalAI = profileAIModule.makeProfileAI({
 const studioSession = installStudioLogin(app, { profileAI: personalAI });
 app.get('/health-check', (_req, res) => res.json({ status: 'ok' }));
 app.use(express.static(path.join(__dirname, 'public')));
+publicDemoModule.installPublicDemo(app, {
+  origin: process.env.APP_URL || 'https://wwwd.skoonline.org',
+  prompt:
+    'Draft one brief age-neutral everyday moral dilemma about the public topic, followed by two reflective questions. Avoid personal advice and private journal analysis.',
+});
 // Public HTML/assets never depend on an authenticated actor. API guards still
 // enforce their own policy, including when REQUIRE_AUTH is enabled.
 app.use(actorMiddleware({ verifySession: (req) => studioSession.verify(req) }));

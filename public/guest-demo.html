@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>阳明何为 · Public AI demonstration</title>
+    <link rel="stylesheet" href="https://oauth.skoonline.org/sdk/studio.css" />
+    <script type="module" src="/guest-demo.mjs"></script>
+    <link rel="stylesheet" href="/guest-demo.css" />
+  </head>
+  <body>
+    <header></header>
+    <main>
+      <h1>Public AI demonstration</h1>
+      <p>
+        Explore an everyday moral dilemma with reflective questions. This demonstration is separate
+        from private workspaces, journals, participant instruments, and experiments. It never reads
+        or saves those records. Submit only a public, non-sensitive topic. Draft output requires
+        human review.
+      </p>
+      <p data-status role="status">
+        Checking central guest availability. Opening this page does not generate AI content.
+      </p>
+      <label data-personal hidden
+        ><input type="checkbox" /> Use my signed-in personal text model (requires saved Profile &
+        AI)</label
+      >
+      <form>
+        <label for="topic">Public topic (2–500 characters)</label><br /><textarea
+          id="topic"
+          minlength="2"
+          maxlength="500"
+          required
+          rows="4"
+        ></textarea
+        ><br /><button type="submit">Generate one public example</button>
+      </form>
+      <pre aria-live="polite"></pre>
+      <a href="/">Return to the application</a>
+    </main>
+    <footer></footer>
+  </body>
+</html>

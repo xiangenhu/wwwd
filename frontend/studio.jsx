@@ -98,7 +98,13 @@ export function StudioHeader() {
       ['corpus', '良知库'],
       ['architecture', '架构'],
       ['cultivation', '修行'],
-    ].map(([id, label]) => ({ id, label: t(label), href: '#' + id, active: id === page })),
+      ['public-demo', 'Public AI demo'],
+    ].map(([id, label]) => ({
+      id,
+      label: t(label),
+      href: id === 'public-demo' ? '/guest-demo.html' : '#' + id,
+      active: id === page,
+    })),
     language: {
       value: script === 'tw' ? 'zh-Hant' : 'zh-Hans',
       options: [
