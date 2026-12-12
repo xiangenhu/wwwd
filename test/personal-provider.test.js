@@ -88,3 +88,33 @@ test('registered native AI never falls back to an application provider or anothe
   assert.equal(result.model, 'owner-selected');
   assert.notEqual(result, legacy);
 });
+
+test('hosted selected provider consumes only its central proxy and preserves native chunk contract', async () => {
+  let calls = 0;
+  const runtime = {
+    execution: 'proxy',
+    connection: { id: 'hosted:fixture', model: 'hosted-fixture', provider: 'openai' },
+    proxyComplete: async (input) => {
+      calls++;
+      assert.equal(input.maxTokens, 1024);
+      return {
+        content: 'Buffered central text',
+        usage: { input: 3, output: 2 },
+        state: 'completed',
+      };
+    },
+  };
+  const selected = makeRetainedProvider(runtime, {
+    transport: () => {
+      throw Error('No hosted key export or direct endpoint');
+    },
+  });
+  const chunks = [];
+  for await (const chunk of selected.streamText({
+    system: 'Formative hint',
+    messages: [{ role: 'user', content: 'Topic' }],
+  }))
+    chunks.push(chunk);
+  assert.equal(chunks.join(''), 'Buffered central text');
+  assert.equal(calls, 1);
+});

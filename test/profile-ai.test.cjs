@@ -361,3 +361,84 @@ test('complete v2 saves preserve unchanged legacy capacities and reject hidden e
   assert.equal(f.calls.filter((call) => call.operation === 'save').length, writes);
   assert.equal((await api.runtime('alice')).connection.model, 'model-b');
 });
+
+test('hosted text uses encrypted owner grant and a durable operation ID; uncertain calls are inspected and never replayed', async () => {
+  const f = fixture(),
+    api = f.bridge();
+  await f.consent(api);
+  const connections = f.client.connections;
+  f.client.connections = async (token) => {
+    const d = await connections(token);
+    return {
+      ...d,
+      connections: [
+        ...d.connections,
+        {
+          id: 'hosted:funded',
+          source: 'hosted',
+          provider: 'openai',
+          model: 'centrally-funded-model',
+          capability: 'text',
+          available: true,
+        },
+      ],
+    };
+  };
+  await api.select('alice', 'hosted:funded', 'text');
+  assert.equal((await api.runtime('alice')).execution, 'proxy');
+  let paid = 0,
+    inspected = 0,
+    uncertain = false;
+  const original = f.client.request;
+  f.client.request = async (path, options) => {
+    if (path !== '/v1/chat/completions') return original(path, options);
+    paid++;
+    assert.equal(options.accessToken, 'mock-alice-access');
+    assert.equal(options.body.connection, 'hosted:funded');
+    assert.match(options.body.requestId, /^\d{4}-\d{2}_[A-Za-z0-9_-]{16,80}$/);
+    const persisted = (await api.read('alice')).value;
+    assert.equal(persisted.proxyOperation.requestId, options.body.requestId);
+    assert.equal(persisted.proxyOperation.state, 'pending');
+    if (uncertain) throw Error('lost hosted response');
+    return {
+      content: 'Mock funded response',
+      state: 'completed',
+      model: 'centrally-funded-model',
+      usage: { input: 4, output: 3 },
+    };
+  };
+  f.client.operation = async (token, id) => {
+    inspected++;
+    assert.equal(token, 'mock-alice-access');
+    assert.equal(id, (await api.read('alice')).value.proxyOperation.requestId);
+    return { state: 'uncertain' };
+  };
+  const input = { messages: [{ role: 'user', content: 'Public learning topic' }], maxTokens: 200 };
+  assert.equal(
+    (await (await api.runtime('alice')).proxyComplete(input)).content,
+    'Mock funded response',
+  );
+  assert.equal(paid, 1);
+  uncertain = true;
+  await assert.rejects(
+    (await api.runtime('alice')).proxyComplete(input),
+    (e) => e.status === 409 && /inspected/.test(e.message),
+  );
+  assert.equal(paid, 2);
+  assert.equal(inspected, 1);
+  await assert.rejects(
+    (await f.bridge().runtime('alice')).proxyComplete(input),
+    (e) => e.status === 409,
+  );
+  assert.equal(paid, 2);
+  assert.equal((await api.settings('bob')).linked, false);
+  const saved = (await api.settings('alice')).capacityConfiguration;
+  await api.save('alice', saved);
+  uncertain = false;
+  assert.equal(
+    (await (await api.runtime('alice')).proxyComplete(input)).content,
+    'Mock funded response',
+  );
+  assert.equal(paid, 3);
+  assert(!JSON.stringify([...f.records.values()]).includes('mock-alice-access'));
+});

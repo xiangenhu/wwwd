@@ -10,9 +10,16 @@ function makePersonalText({ complete = directComplete, transport = createProvide
       runtime.connection.maxTokens || 1000000,
     );
     const input = { messages: params.messages, maxTokens };
-    const safeFetch = transport(runtime.connection.endpoint);
+    const safeFetch = runtime.execution === 'proxy' ? null : transport(runtime.connection.endpoint);
+    const run = (input, onChunk) =>
+      runtime.execution === 'proxy'
+        ? runtime.proxyComplete(input).then((result) => {
+            if (onChunk) onChunk(result.content);
+            return result;
+          })
+        : complete(runtime, input, onChunk, safeFetch);
     if (!params.stream) {
-      const result = await complete(runtime, input, null, safeFetch);
+      const result = await run(input, null);
       const usage = result.usage
         ? {
             prompt_tokens: result.usage.input,
@@ -25,7 +32,7 @@ function makePersonalText({ complete = directComplete, transport = createProvide
         model: runtime.connection.model,
         usage,
         cached: false,
-        payer: 'personal',
+        payer: runtime.execution === 'proxy' ? 'studio-hosted' : 'personal',
         responseTime: 0,
       };
     }
@@ -39,15 +46,10 @@ function makePersonalText({ complete = directComplete, transport = createProvide
         wake = null;
         waiting?.();
       };
-      const pending = complete(
-        runtime,
-        input,
-        (text) => {
-          queue.push({ choices: [{ delta: { content: text } }] });
-          signal();
-        },
-        safeFetch,
-      )
+      const pending = run(input, (text) => {
+        queue.push({ choices: [{ delta: { content: text } }] });
+        signal();
+      })
         .then((result) => {
           queue.push({
             choices: [{ delta: {}, finish_reason: result.finishReason || 'stop' }],
@@ -71,7 +73,11 @@ function makePersonalText({ complete = directComplete, transport = createProvide
       await pending;
       if (error) throw error;
     }
-    return { stream: stream(), cached: false, payer: 'personal' };
+    return {
+      stream: stream(),
+      cached: false,
+      payer: runtime.execution === 'proxy' ? 'studio-hosted' : 'personal',
+    };
   };
 }
 module.exports = { makePersonalText, requestPersonalText: makePersonalText() };
