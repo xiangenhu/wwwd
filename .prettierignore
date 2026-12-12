@@ -6,3 +6,5 @@ package-lock.json
 public/assets
 .claude/
 REVIEW.md
+# Keep the approved capability manifest's registration bytes stable.
+public/ai-capabilities.json
