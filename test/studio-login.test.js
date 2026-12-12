@@ -149,3 +149,20 @@ test('logout rejects cross-origin requests and clears local session cookies', as
   assert.equal(response.status, 200);
   assert.match(response.headers.get('set-cookie'), /Max-Age=0/);
 });
+
+test('an explicit email sign-in request preserves PKCE and delegates to central email instead of Google', async (t) => {
+  let submitted;
+  const request = await fixture(t, async (url, init) => {
+    assert(url.endsWith('/oauth/start'));
+    submitted = JSON.parse(init.body);
+    return Response.json({
+      url: 'https://oauth.skoonline.org/genai/services/oauth/authorize?ticket=fixture',
+    });
+  });
+  const response = await request('/api/auth/login?method=email');
+  assert.equal(response.status, 303);
+  assert.equal(submitted.login_method, 'email');
+  assert.equal(submitted.code_challenge_method, 'S256');
+  assert.equal(submitted.redirect_uri, 'https://wwwd.skoonline.org/');
+  assert.match(submitted.code_challenge, /^[A-Za-z0-9_-]{43}$/);
+});

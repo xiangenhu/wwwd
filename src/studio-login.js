@@ -219,6 +219,7 @@ export function installStudioLogin(
           code_challenge: challenge,
           code_challenge_method: 'S256',
           ...(prompt ? { prompt } : {}),
+          ...(req.query.method === 'email' ? { login_method: 'email' } : {}),
         },
         config,
         fetchImpl,
