@@ -3,6 +3,7 @@ import { useAuth } from './auth.jsx';
 import { usePreferences } from './preferences.jsx';
 import { api } from './api.js';
 import { helpFor, pageKey } from './help.js';
+import { bindWWWDLogin } from './studio-login-binding.mjs';
 
 const canonicalSDK = 'https://oauth.skoonline.org/sdk/studio.js';
 async function profileAIRequest(path, body, method = body === undefined ? 'GET' : 'POST') {
@@ -69,7 +70,9 @@ export function StudioFooter() {
 export function StudioHeader() {
   const host = useRef(null),
     accountHost = useRef(null),
-    helpHost = useRef(null);
+    helpHost = useRef(null),
+    loginHost = useRef(null),
+    login = useRef(null);
   const widget = useRef(null),
     help = useRef(null),
     account = useRef(null);
@@ -127,7 +130,7 @@ export function StudioHeader() {
     help: { open: () => help.current?.open() },
     feedback: { available: false, reason: t('反馈服务尚未接通；不会发送未经确认的报告。') },
     profile: { open: () => account.current?.open() },
-    login: { open: signIn },
+    login: { open: () => login.current.open() },
     logoutApp: {
       open: async () => {
         try {
@@ -215,9 +218,20 @@ export function StudioHeader() {
       },
     });
     if (new URLSearchParams(window.location.search).has('profileAI')) account.current.open();
+    login.current = bindWWWDLogin(
+      loginHost.current,
+      {
+        language: current.current.script === 'tw' ? 'zh-Hant' : 'zh-Hans',
+        t: (text) => current.current.t(text),
+        signIn,
+      },
+      () => Promise.resolve(sdk),
+    );
     widget.current = sdk.mountStudioHeader(host.current, latestConfig.current);
     return () => {
       widget.current?.destroy();
+      login.current?.destroy();
+      login.current = null;
       help.current?.destroy();
       account.current?.destroy();
       widget.current = null;
@@ -225,6 +239,7 @@ export function StudioHeader() {
   }, [sdk, signedIn, profile?.id]);
   useEffect(() => {
     widget.current?.update(config);
+    login.current?.update({ language: script === 'tw' ? 'zh-Hant' : 'zh-Hans' });
     help.current?.update({
       getContext: () => ({
         pageId: page,
@@ -252,14 +267,11 @@ export function StudioHeader() {
   return (
     <>
       <div ref={host} data-studio-header-host="" data-studio-header-reserve="">
-        {failed && (
-          <p role="status">
-            工作室控件暂不可用。<a href="/api/auth/login">登录</a>
-          </p>
-        )}
+        {failed && <p role="status">工作室控件暂不可用，请重新加载后重试。</p>}
       </div>
       <div ref={accountHost} />
       <div ref={helpHost} />
+      <div ref={loginHost} />
     </>
   );
 }

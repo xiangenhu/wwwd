@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api, authHeaders } from './api.js';
 import { clearLegacyTokens, clearPrivateCache } from './session.js';
+import { studioLoginPath } from './studio-login-binding.mjs';
 
 const AuthContext = createContext(null);
 const TOKEN_KEY = 'wwwd_gateway_token';
@@ -11,10 +12,11 @@ export function captureToken() {
   );
 }
 
-function signIn() {
+function signIn(method = 'google', { signal } = {}) {
+  if (signal?.aborted) return;
+  const target = studioLoginPath(method, window.location);
   sessionStorage.removeItem(TOKEN_KEY);
-  const returnTo = window.location.pathname + window.location.search + window.location.hash;
-  window.location.assign('/api/auth/login?returnTo=' + encodeURIComponent(returnTo));
+  window.location.assign(target);
 }
 
 export function AuthProvider({ initialToken, children }) {
