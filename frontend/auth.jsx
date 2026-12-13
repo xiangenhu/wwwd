@@ -12,10 +12,11 @@ export function captureToken() {
   );
 }
 
-function signIn(method = 'google', { signal } = {}) {
+function signIn(method = 'google', { signal, returnOnly } = {}) {
   if (signal?.aborted) return;
   const target = studioLoginPath(method, window.location);
   sessionStorage.removeItem(TOKEN_KEY);
+  if(returnOnly)return target;
   window.location.assign(target);
 }
 

@@ -15,7 +15,7 @@ export function bindWWWDLogin(
     .then((sdk) => {
       if (disposed) return;
       if (typeof sdk.mountLogin !== 'function') throw Error('Shared sign-in unavailable');
-      control = sdk.mountLogin(host, {
+      control = sdk.mountLogin(host, {emailStart:({signal})=>signIn('email',{signal,returnOnly:true}),
         appId: 'wwwd',
         appName: 'WWWD',
         language,
