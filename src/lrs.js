@@ -1,10 +1,10 @@
 // xAPI statement emitter
 //
-// Emit pseudonymous events to stdout and forward through the registered Studio client.
+// Keep stdout pseudonymous. Include the verified name and mailbox only on authenticated Studio writes.
 //
 // 「不传」之实践:
 //   ✓ Records: pseudonymous actor hash, verb, stage num, duration, char count, passage IDs
-//   ✗ Never:   raw scenario text, model output, user names/emails
+//   ✗ Never:   raw scenario text or model output. Names and emails stay out of logs.
 
 import crypto from 'node:crypto';
 
@@ -79,11 +79,11 @@ function ctx(sessionId, extra = {}) {
 // Single point of egress. Always logs to stdout (Cloud Logging captures it
 // on Cloud Run). When registered, also sends to Studio Activity —
 // fire-and-forget so the deliberation stream is never blocked.
-function emit(stmt) {
+function emit(stmt, actor) {
   console.log(JSON.stringify({ kind: 'xapi', statement: stmt }));
   if (LRS_ENDPOINT && LRS_AUTH_HEADER) {
     // Don't await — explicitly drop the promise.
-    postToLrs(stmt);
+    postToLrs({ ...stmt, actor: actor.toLrsAgent?.() ?? stmt.actor });
   }
 }
 
@@ -145,7 +145,7 @@ export function beganDeliberation(actor, scenario, mode, script, sessionId) {
     timestamp: nowIso(),
     context: ctx(sessionId),
   };
-  emit(stmt);
+  emit(stmt, actor);
   return stmt;
 }
 
@@ -162,7 +162,7 @@ export function consultedPassages(actor, passageIds, sessionId) {
     timestamp: nowIso(),
     context: ctx(sessionId),
   };
-  emit(stmt);
+  emit(stmt, actor);
   return stmt;
 }
 
@@ -192,7 +192,7 @@ export function completedStage(actor, stage, stageName, durationMs, outputCharCo
     timestamp: nowIso(),
     context: ctx(sessionId),
   };
-  emit(stmt);
+  emit(stmt, actor);
   return stmt;
 }
 
@@ -213,7 +213,7 @@ export function completedDeliberation(actor, totalDurationMs, stagesCompleted, s
     timestamp: nowIso(),
     context: ctx(sessionId),
   };
-  emit(stmt);
+  emit(stmt, actor);
   return stmt;
 }
 
@@ -263,6 +263,6 @@ export function frontendEvent(actor, verbKey, sessionId, resultExt) {
     timestamp: nowIso(),
     context: ctx(sessionId),
   };
-  emit(stmt);
+  emit(stmt, actor);
   return stmt;
 }

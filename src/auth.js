@@ -39,9 +39,19 @@ const oauthClient = GOOGLE_CLIENT_ID ? new OAuth2Client(GOOGLE_CLIENT_ID) : null
 const gatewayClient = GATEWAY_ENABLED ? getGatewayClient() : null;
 
 export class Actor {
-  constructor(identity, source) {
+  #learner;
+  constructor(identity, source, profile) {
+    const email = typeof profile?.email === 'string' ? profile.email.trim() : '';
+    if (source !== 'anon' && /^[^@\s?#]+@[^@\s?#]+$/.test(email)) {
+      const name = typeof profile.name === 'string' ? profile.name.trim() : '';
+      this.#learner = { objectType: 'Agent', mbox: 'mailto:' + email, name: name || email };
+    }
     this.identity = identity;
     this.source = source; // 'gateway' | 'google' | 'anon'
+  }
+  // Only the dedicated Studio request receives the verified display identity.
+  toLrsAgent() {
+    return this.#learner || this.toXapi();
   }
   toXapi() {
     return {
@@ -88,7 +98,7 @@ export async function resolveActor(req, { verifySession = verifySessionUser } = 
     req.studioSessionBinding = sessionCookie
       ? crypto.createHash('sha256').update(sessionCookie).digest('hex')
       : '';
-    const actor = new Actor(hash(`gateway:${user.email}`), 'gateway');
+    const actor = new Actor(hash(`gateway:${user.email}`), 'gateway', user);
     actor.email = user.email;
     return actor;
   }
@@ -105,7 +115,7 @@ export async function resolveActor(req, { verifySession = verifySessionUser } = 
         // Identity keyed on lower-cased email so the same human is the
         // same actor regardless of which provider (google/microsoft/github)
         // they used at the gateway.
-        const actor = new Actor(hash(`gateway:${user.email}`), 'gateway');
+        const actor = new Actor(hash(`gateway:${user.email}`), 'gateway', user);
         actor.email = user.email;
         return actor;
       }
@@ -120,7 +130,9 @@ export async function resolveActor(req, { verifySession = verifySessionUser } = 
           audience: GOOGLE_CLIENT_ID,
         });
         const payload = ticket.getPayload();
-        if (payload?.sub) return new Actor(hash(payload.sub), 'google');
+        if (payload?.sub) {
+          return new Actor(hash(payload.sub), 'google', payload.email_verified === true ? payload : null);
+        }
       } catch (err) {
         if (REQUIRE_AUTH) throw new HttpError(401, `Invalid Bearer token: ${err.message}`);
         // else fall through to anon
