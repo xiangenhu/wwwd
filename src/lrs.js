@@ -18,9 +18,10 @@ const LRS_VERSION = '1.0.3';
 const LRS_TIMEOUT_MS = Number(process.env.LRS_TIMEOUT_MS || 2000);
 const LRS_AUTH_TYPE = 'basic';
 const { PROXY_CLIENT_ID, PROXY_CLIENT_SECRET, USE_SYSTEM_LRS } = process.env;
-const LRS_AUTH_HEADER = USE_SYSTEM_LRS !== 'false' && PROXY_CLIENT_ID && PROXY_CLIENT_SECRET
-  ? 'Basic ' + Buffer.from(PROXY_CLIENT_ID + ':' + PROXY_CLIENT_SECRET).toString('base64')
-  : '';
+const LRS_AUTH_HEADER =
+  USE_SYSTEM_LRS !== 'false' && PROXY_CLIENT_ID && PROXY_CLIENT_SECRET
+    ? 'Basic ' + Buffer.from(PROXY_CLIENT_ID + ':' + PROXY_CLIENT_SECRET).toString('base64')
+    : '';
 
 // Sliding-window log limiter: at most 5 warnings per LRS_ERROR_WINDOW_MS.
 // Without this, a brief LRS outage produces 5 warnings and then the sink
@@ -44,7 +45,9 @@ function recordLrsErrorAndShouldLog() {
 async function postToLrs(stmt) {
   const result = await probeLrs(stmt);
   if (!result.ok && recordLrsErrorAndShouldLog()) {
-    console.warn(`[lrs] Studio delivery unconfirmed ${result.status || 'unavailable'} (total=${lrsTotalErrors})`);
+    console.warn(
+      `[lrs] Studio delivery unconfirmed ${result.status || 'unavailable'} (total=${lrsTotalErrors})`,
+    );
   }
 }
 
@@ -96,13 +99,16 @@ export const lrsConfig = {
 export async function probeLrs(stmt) {
   if (!LRS_AUTH_HEADER) return { ok: false, reason: 'Studio Activity unavailable' };
   try {
-    const res = await fetch(`${LRS_ENDPOINT}/statements?statementId=${encodeURIComponent(stmt.id)}`, {
-      method: 'PUT',
-      redirect: 'error',
-      signal: AbortSignal.timeout(LRS_TIMEOUT_MS),
-      headers: { 'Content-Type': 'application/json', Authorization: LRS_AUTH_HEADER },
-      body: JSON.stringify(stmt),
-    });
+    const res = await fetch(
+      `${LRS_ENDPOINT}/statements?statementId=${encodeURIComponent(stmt.id)}`,
+      {
+        method: 'PUT',
+        redirect: 'error',
+        signal: AbortSignal.timeout(LRS_TIMEOUT_MS),
+        headers: { 'Content-Type': 'application/json', Authorization: LRS_AUTH_HEADER },
+        body: JSON.stringify(stmt),
+      },
+    );
     return { ok: res.status === 204, status: res.status };
   } catch {
     return { ok: false, reason: 'Studio Activity transport unavailable' };
