@@ -17,8 +17,8 @@ const LRS_ENDPOINT = 'https://oauth.skoonline.org/genai/services/activity/wwwd';
 const LRS_VERSION = '1.0.3';
 const LRS_TIMEOUT_MS = Number(process.env.LRS_TIMEOUT_MS || 2000);
 const LRS_AUTH_TYPE = 'basic';
-const { PROXY_CLIENT_ID, PROXY_CLIENT_SECRET, USE_OAUTH_LRS } = process.env;
-const LRS_AUTH_HEADER = USE_OAUTH_LRS !== 'false' && PROXY_CLIENT_ID && PROXY_CLIENT_SECRET
+const { PROXY_CLIENT_ID, PROXY_CLIENT_SECRET, USE_SYSTEM_LRS, USE_OAUTH_LRS } = process.env;
+const LRS_AUTH_HEADER = USE_SYSTEM_LRS !== 'false' && USE_OAUTH_LRS !== 'false' && PROXY_CLIENT_ID && PROXY_CLIENT_SECRET
   ? 'Basic ' + Buffer.from(PROXY_CLIENT_ID + ':' + PROXY_CLIENT_SECRET).toString('base64')
   : '';
 
