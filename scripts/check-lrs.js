@@ -1,8 +1,6 @@
 // LRS connectivity smoke test
 //
-// Builds one minimal xAPI statement and POSTs it to {LRS_ENDPOINT}/statements
-// using whatever auth is configured. Prints status + first ~500 chars of the
-// LRS response so you can diagnose 401/404/415/etc.
+// Sends one synthetic statement through the registered Studio client.
 //
 // Usage:
 //   node scripts/check-lrs.js
@@ -20,8 +18,8 @@ console.log(
 console.log('version   ·', lrsConfig.xapiVersion);
 
 if (!lrsConfig.forwardToLrs) {
-  console.error('\n✗ LRS not configured. Set LRS_ENDPOINT and either');
-  console.error('  LRS_USERNAME+LRS_PASSWORD or LRS_BASIC_AUTH in .env.');
+  console.error('\n✗ Studio Activity not configured. Set');
+  console.error('  PROXY_CLIENT_ID and PROXY_CLIENT_SECRET in .env.');
   process.exit(1);
 }
 
