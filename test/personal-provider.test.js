@@ -118,3 +118,45 @@ test('hosted selected provider consumes only its central proxy and preserves nat
   assert.equal(chunks.join(''), 'Buffered central text');
   assert.equal(calls, 1);
 });
+
+test('actual retained streaming adapter surfaces confirmed credit refusal without retry or private details', async () => {
+  const runtime = {
+    execution: 'direct',
+    credentialStorage: 'application',
+    expiresAt: null,
+    connection: {
+      model: 'fixture-model',
+      provider: 'deepseek',
+      endpoint: 'https://provider.test/v1',
+      apiKey: 'synthetic-key',
+      maxTokens: 2000,
+    },
+  };
+  let calls = 0;
+  const provider = makeRetainedProvider(runtime, {
+    transport: () => async () => {
+      calls++;
+      return new Response(
+        JSON.stringify({
+          error: { code: 'insufficient_balance', message: 'fixture private detail' },
+        }),
+        { status: 402 },
+      );
+    },
+  });
+  await assert.rejects(
+    async () => {
+      for await (const chunk of provider.streamText({
+        system: 'fixture system',
+        messages: [{ role: 'user', content: 'fixture' }],
+      }))
+        assert.fail('A credit refusal cannot yield successful text');
+    },
+    (e) =>
+      e.code === 'provider_credit_exhausted' &&
+      e.status === 402 &&
+      e.retryable === false &&
+      !e.message.includes('fixture private'),
+  );
+  assert.equal(calls, 1);
+});
