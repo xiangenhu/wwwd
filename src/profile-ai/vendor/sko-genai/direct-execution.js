@@ -1,4 +1,78 @@
 'use strict';
+// Keep this downloadable SDK standalone. Match server/ai-credit.js.
+// A generic 429, a token context limit and an uncertain payment are not evidence
+// of exhausted funds. Never return the provider's raw text or account details.
+const codes = new Set([
+  'credit_required',
+  'provider_credit_exhausted',
+  'guest_credit_exhausted',
+  'insufficient_quota',
+  'insufficient_credits',
+  'insufficient_balance',
+  'billing_hard_limit_reached',
+  'quota_exhausted',
+  'built_in_token_limit',
+  'guest_token_limit',
+  'guest_limit',
+]);
+const creditCode = (value) => typeof value === 'string' && codes.has(value.toLowerCase());
+function isCredit(e) {
+  if ([e?.code, e?.type, e?.error?.code, e?.error?.type, e?.error?.error?.type].some(creditCode))
+    return true;
+  return [e?.message, e?.error?.message, e?.error?.error?.message].some(
+    (m) =>
+      typeof m === 'string' &&
+      /\b(?:no (?:api )?credits? (?:left|remaining)|insufficient (?:credit(?:s| balance)?|balance)|credit balance is too low|(?:credits?|credit balance) (?:is |are |has been )?(?:depleted|exhausted)|exceeded your current quota,? please check your plan and billing)\b|余额不足|餘額不足/i.test(
+        m.slice(0, 1024),
+      ),
+  );
+}
+const creditNotice = (guest = false) =>
+  guest
+    ? {
+        code: 'guest_credit_exhausted',
+        message:
+          'Guest AI has run out of credit. Sign in to use your own AI connection or contact the app administrator.',
+      }
+    : {
+        code: 'provider_credit_exhausted',
+        message:
+          'This AI connection has insufficient credit. Choose another connection in Profile & AI, replenish your provider balance, or contact the administrator if the connection is shared.',
+      };
+
+function creditError() {
+  const notice = creditNotice();
+  return Object.assign(new Error(notice.message), {
+    code: notice.code,
+    status: 402,
+    retryable: false,
+  });
+}
+// Read only a bounded provider error envelope. Never echo it, even when a
+// provider includes prompts, credentials or an account identifier.
+async function creditEnvelope(response) {
+  if (![400, 402, 403, 429].includes(response.status)) return false;
+  let reader;
+  try {
+    reader = response.body?.getReader();
+    if (!reader) return false;
+    const decoder = new TextDecoder();
+    let bytes = 0,
+      text = '';
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) return isCredit(JSON.parse(text + decoder.decode()));
+      bytes += value.byteLength;
+      if (bytes > 16384) return false;
+      text += decoder.decode(value, { stream: true });
+    }
+  } catch {
+    return false;
+  } finally {
+    reader?.cancel().catch(() => {});
+  }
+}
+
 const crypto = require('node:crypto');
 
 // Server-only cache. The caller supplies an authenticated local session identity;
@@ -151,6 +225,7 @@ async function directComplete(session, { messages, maxTokens = 'max' }, onChunk,
     signal: AbortSignal.timeout(600000),
   });
   if (!response.ok) {
+    if (await creditEnvelope(response)) throw creditError();
     // Provider bodies can echo request data. Keep errors free of keys/prompts.
     const error = new Error(
       'Direct provider request failed (HTTP ' +
@@ -177,6 +252,7 @@ async function directComplete(session, { messages, maxTokens = 'max' }, onChunk,
   };
   if (!onChunk) {
     const value = await response.json();
+    if ((value.error || value.type === 'error') && isCredit(value)) throw creditError();
     content = anthropic
       ? (value.content || [])
           .filter((b) => b.type === 'text')
@@ -203,6 +279,7 @@ async function directComplete(session, { messages, maxTokens = 'max' }, onChunk,
         return;
       }
       const event = JSON.parse(data);
+      if ((event.error || event.type === 'error') && isCredit(event)) throw creditError();
       if (event.error || event.type === 'error')
         throw Error('The provider interrupted the stream. No automatic retry was attempted.');
       let delta;

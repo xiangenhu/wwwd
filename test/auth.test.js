@@ -83,7 +83,11 @@ test('resolveActor: encrypted app session preserves the existing actor identity 
   const actor = await auth.resolveActor(request, { verifySession });
   assert.equal(actor.source, 'gateway');
   assert.equal(request.gatewayUser.email, user.email);
-  assert.deepEqual(actor.toLrsAgent(), { objectType: 'Agent', name: 'Alice', mbox: 'mailto:alice@example.com' });
+  assert.deepEqual(actor.toLrsAgent(), {
+    objectType: 'Agent',
+    name: 'Alice',
+    mbox: 'mailto:alice@example.com',
+  });
   assert.ok(!JSON.stringify(actor.toXapi()).includes(user.email));
   await assert.rejects(
     auth.resolveActor(
@@ -111,7 +115,11 @@ test('resolveActor: gateway path attaches gatewayUser and returns gateway actor'
   const a = await auth.resolveActor(req);
   assert.equal(a.source, 'gateway');
   assert.equal(a.email, 'alice@example.com');
-  assert.deepEqual(a.toLrsAgent(), { objectType: 'Agent', name: 'Alice', mbox: 'mailto:alice@example.com' });
+  assert.deepEqual(a.toLrsAgent(), {
+    objectType: 'Agent',
+    name: 'Alice',
+    mbox: 'mailto:alice@example.com',
+  });
   assert.equal(req.gatewayUser.email, 'alice@example.com');
   assert.equal(req.gatewayToken, 'gw-token-aaaaaaaaaa');
   assert.equal(a.identity.length, 32);
@@ -147,7 +155,7 @@ test('Actor profile is limited to the forwarded statement, never stdout or guest
   process.env.PROXY_CLIENT_SECRET = 'fixture';
   const submitted = [];
   const logs = [];
-  t.mock.method(console, 'log', line => logs.push(line));
+  t.mock.method(console, 'log', (line) => logs.push(line));
   t.mock.method(globalThis, 'fetch', async (_url, options) => {
     submitted.push(JSON.parse(options.body));
     return new Response(null, { status: 204 });
@@ -155,9 +163,18 @@ test('Actor profile is limited to the forwarded statement, never stdout or guest
   const api = await import('../src/lrs.js?actor-test');
   const profile = { email: 'example@example.org', name: 'Test Learner' };
   for (const source of ['gateway', 'anon']) {
-    api.completedDeliberation(new auth.Actor('local-subject', source, profile), 1000, 4, 'test-session');
+    api.completedDeliberation(
+      new auth.Actor('local-subject', source, profile),
+      1000,
+      4,
+      'test-session',
+    );
   }
-  assert.deepEqual(submitted[0].actor, { objectType: 'Agent', name: profile.name, mbox: 'mailto:' + profile.email });
+  assert.deepEqual(submitted[0].actor, {
+    objectType: 'Agent',
+    name: profile.name,
+    mbox: 'mailto:' + profile.email,
+  });
   assert.deepEqual(submitted[1].actor, JSON.parse(logs[1]).statement.actor);
   assert.ok(!logs.join('').includes(profile.email) && !logs.join('').includes(profile.name));
 });

@@ -131,7 +131,11 @@ export async function resolveActor(req, { verifySession = verifySessionUser } = 
         });
         const payload = ticket.getPayload();
         if (payload?.sub) {
-          return new Actor(hash(payload.sub), 'google', payload.email_verified === true ? payload : null);
+          return new Actor(
+            hash(payload.sub),
+            'google',
+            payload.email_verified === true ? payload : null,
+          );
         }
       } catch (err) {
         if (REQUIRE_AUTH) throw new HttpError(401, `Invalid Bearer token: ${err.message}`);
