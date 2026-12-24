@@ -219,7 +219,7 @@ export function installStudioLogin(
           code_challenge: challenge,
           code_challenge_method: 'S256',
           ...(prompt ? { prompt } : {}),
-          ...(req.query.method === 'email' ? { login_method: 'email' } : {}),
+          ...(req.query.method === 'email' ? { accepts_wechat_subject:true,login_method: 'email' } : {}),
         },
         config,
         fetchImpl,
@@ -261,8 +261,10 @@ export function installStudioLogin(
         fetchImpl,
       );
       const u = result.user;
+      const wxKey = studioWechatKey(u);
+      if (wxKey) u.email = wxKey;
       if (
-        u?.emailVerified !== true ||
+        (!wxKey && u?.emailVerified !== true) ||
         typeof u.sub !== 'string' ||
         !u.sub ||
         typeof u.email !== 'string' ||
@@ -341,4 +343,21 @@ export function installStudioLogin(
       return { ...user, subject: user.sub };
     },
   };
+}
+
+
+// Only call with the server's authenticated Studio OAuth token response.
+// Existing records need a case-insensitive lookup key. This reserved key
+// cannot receive mail or establish mailbox ownership or a privileged role.
+function studioWechatKey(user) {
+  if (user?.provider !== 'wechat') {
+    if (typeof user?.email === 'string' && user.email.trim().toLowerCase().endsWith('@wechat.invalid')) throw Error('Reserved Studio identity');
+    return null;
+  }
+  if (user.authenticationMethod !== 'wechat' || user.appOrigin !== 'https://wwwd.skoonline.org' ||
+      user.emailVerified !== false || user.email != null || user.id !== user.sub ||
+      typeof user.sub !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(user.sub) ||
+      Buffer.from(user.sub, 'base64url').toString('base64url') !== user.sub)
+    throw Error('Invalid Studio WeChat identity');
+  return 'wx-' + Buffer.from(user.sub, 'base64url').subarray(0, 24).toString('hex') + '@wechat.invalid';
 }
