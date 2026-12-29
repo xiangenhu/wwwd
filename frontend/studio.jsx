@@ -94,20 +94,23 @@ export function StudioHeader() {
     appUrl: window.location.origin,
     pageKey: page,
     identity: { name: t('阳明何为'), subtitle: t('知行合一 · 活态门户'), home: '/' },
-    navigation: [...[
-      ['deliberate', '问心'],
-      ['cases', '案例馆'],
-      ['concepts', '要义'],
-      ['corpus', '良知库'],
-      ['architecture', '架构'],
-      ['cultivation', '修行'],
-      ['public-demo', 'Public AI demo'],
-    ].map(([id, label]) => ({
-      id,
-      label: t(label),
-      href: id === 'public-demo' ? '/guest-demo.html' : '#' + id,
-      active: id === page,
-    })), publicStoryLink(script === 'tw' ? 'zh-Hant' : 'zh-Hans')],
+    navigation: [
+      ...[
+        ['deliberate', '问心'],
+        ['cases', '案例馆'],
+        ['concepts', '要义'],
+        ['corpus', '良知库'],
+        ['architecture', '架构'],
+        ['cultivation', '修行'],
+        ['public-demo', 'Public AI demo'],
+      ].map(([id, label]) => ({
+        id,
+        label: t(label),
+        href: id === 'public-demo' ? '/guest-demo.html' : '#' + id,
+        active: id === page,
+      })),
+      publicStoryLink(script === 'tw' ? 'zh-Hant' : 'zh-Hans'),
+    ],
     language: {
       value: script === 'tw' ? 'zh-Hant' : 'zh-Hans',
       options: [
@@ -275,7 +278,6 @@ export function StudioHeader() {
     </>
   );
 }
-
 
 // The public story is a static document, outside the application router.
 function publicStoryLink(locale) {
