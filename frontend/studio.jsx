@@ -95,19 +95,22 @@ export function StudioHeader() {
     pageKey: page,
     identity: { name: t('阳明何为'), subtitle: t('知行合一 · 活态门户'), home: '/' },
     navigation: [
-      ['deliberate', '问心'],
-      ['cases', '案例馆'],
-      ['concepts', '要义'],
-      ['corpus', '良知库'],
-      ['architecture', '架构'],
-      ['cultivation', '修行'],
-      ['public-demo', 'Public AI demo'],
-    ].map(([id, label]) => ({
-      id,
-      label: t(label),
-      href: id === 'public-demo' ? '/guest-demo.html' : '#' + id,
-      active: id === page,
-    })),
+      ...[
+        ['deliberate', '问心'],
+        ['cases', '案例馆'],
+        ['concepts', '要义'],
+        ['corpus', '良知库'],
+        ['architecture', '架构'],
+        ['cultivation', '修行'],
+        ['public-demo', 'Public AI demo'],
+      ].map(([id, label]) => ({
+        id,
+        label: t(label),
+        href: id === 'public-demo' ? '/guest-demo.html' : '#' + id,
+        active: id === page,
+      })),
+      publicStoryLink(script === 'tw' ? 'zh-Hant' : 'zh-Hans'),
+    ],
     language: {
       value: script === 'tw' ? 'zh-Hant' : 'zh-Hans',
       options: [
@@ -274,4 +277,16 @@ export function StudioHeader() {
       <div ref={loginHost} />
     </>
   );
+}
+
+// The public story is a static document, outside the application router.
+function publicStoryLink(locale) {
+  const lang = String(locale || 'en').toLowerCase();
+  if (/^zh[-_](?:tw|hk|hant)/.test(lang)) {
+    return { id: 'usecases', label: '應用案例', href: '/usecases#zh-Hant' };
+  }
+  if (/^zh(?:$|[-_])/.test(lang)) {
+    return { id: 'usecases', label: '应用案例', href: '/usecases#zh' };
+  }
+  return { id: 'usecases', label: 'Use cases', href: '/usecases' };
 }
