@@ -111,6 +111,8 @@ nav.topbar .brand {
   display: flex;
   align-items: center;
   gap: 14px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 nav.topbar .brand .seal {
   transform: rotate(-2deg);
@@ -160,6 +162,40 @@ nav.topbar .nav-mid a:hover {
   display: flex;
   align-items: center;
   gap: 14px;
+  flex-shrink: 0;
+}
+
+/* Give the mobile brand and controls their own rows. Keep the header in
+   document flow so it cannot cover the start of the page. */
+@media (max-width: 800px) {
+  nav.topbar {
+    position: sticky;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 16px;
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  nav.topbar .brand {
+    gap: 10px;
+  }
+  nav.topbar .brand-text small {
+    letter-spacing: 0.2em;
+  }
+  nav.topbar .nav-right {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  nav.topbar .script-toggle {
+    flex-shrink: 0;
+  }
+  nav.topbar .script-toggle button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 10px;
+  }
 }
 
 .script-toggle {
